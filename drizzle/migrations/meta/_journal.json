@@ -1,5 +1,13 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795562210985,
+      "tag": "0000_farcoins_tasks_updates",
+      "breakpoints": true
+    }
+  ]
 }

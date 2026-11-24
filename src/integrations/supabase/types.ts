@@ -44,6 +44,9 @@ export type Database = {
           description: string
           game_id: string
           id: string
+          min_seconds: number
+          pending_update: boolean
+          reward_coins: number
           task_date: string
           title: string
         }
@@ -52,6 +55,9 @@ export type Database = {
           description?: string
           game_id: string
           id?: string
+          min_seconds?: number
+          pending_update?: boolean
+          reward_coins?: number
           task_date: string
           title: string
         }
@@ -60,6 +66,9 @@ export type Database = {
           description?: string
           game_id?: string
           id?: string
+          min_seconds?: number
+          pending_update?: boolean
+          reward_coins?: number
           task_date?: string
           title?: string
         }
@@ -72,6 +81,24 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      farcoin_balances: {
+        Row: {
+          balance: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          balance?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          balance?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       game_players: {
         Row: {
@@ -163,8 +190,11 @@ export type Database = {
           created_by: string | null
           description: string
           id: string
+          is_paid: boolean
+          pending_update: boolean
           player_count: number
           plays: number
+          price: number | null
           published: boolean
           redirect_url: string | null
           slug: string
@@ -181,8 +211,11 @@ export type Database = {
           created_by?: string | null
           description?: string
           id?: string
+          is_paid?: boolean
+          pending_update?: boolean
           player_count?: number
           plays?: number
+          price?: number | null
           published?: boolean
           redirect_url?: string | null
           slug: string
@@ -199,8 +232,11 @@ export type Database = {
           created_by?: string | null
           description?: string
           id?: string
+          is_paid?: boolean
+          pending_update?: boolean
           player_count?: number
           plays?: number
+          price?: number | null
           published?: boolean
           redirect_url?: string | null
           slug?: string
@@ -243,6 +279,7 @@ export type Database = {
           body: string
           created_at: string
           id: string
+          pending_update: boolean
           published: boolean
           title: string
         }
@@ -250,6 +287,7 @@ export type Database = {
           body: string
           created_at?: string
           id?: string
+          pending_update?: boolean
           published?: boolean
           title: string
         }
@@ -257,6 +295,7 @@ export type Database = {
           body?: string
           created_at?: string
           id?: string
+          pending_update?: boolean
           published?: boolean
           title?: string
         }
@@ -288,6 +327,32 @@ export type Database = {
           },
         ]
       }
+      task_sessions: {
+        Row: {
+          started_at: string
+          task_id: string
+          user_id: string
+        }
+        Insert: {
+          started_at?: string
+          task_id: string
+          user_id: string
+        }
+        Update: {
+          started_at?: string
+          task_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "task_sessions_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "daily_tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
@@ -311,6 +376,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_adjust_farcoins: {
+        Args: { _amount: number; _email: string; _set: boolean }
+        Returns: number
+      }
+      admin_get_farcoins: {
+        Args: { _email: string }
+        Returns: {
+          balance: number
+          email: string
+          user_id: string
+        }[]
+      }
+      claim_task_reward: { Args: { _task_id: string }; Returns: number }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -319,6 +397,7 @@ export type Database = {
         Returns: boolean
       }
       increment_plays: { Args: { _game_id: string }; Returns: undefined }
+      publish_pending_update: { Args: never; Returns: number }
       record_game_visit: {
         Args: { _game_id: string; _player_key: string }
         Returns: undefined
@@ -327,6 +406,7 @@ export type Database = {
         Args: { _approve: boolean; _submission_id: string }
         Returns: string
       }
+      start_task_session: { Args: { _task_id: string }; Returns: string }
     }
     Enums: {
       app_role: "admin" | "user"
