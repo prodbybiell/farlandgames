@@ -20,7 +20,7 @@ export function GameCard({ game }: { game: Game }) {
         <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-accent-foreground">{t(catKey(game.category))}</span>
       </div>
       <div className="px-3 pb-3">
-        <GameActivity id={game.id} players={game.player_count} visits={game.plays} />
+        <GameActivity id={game.id} />
       </div>
       <p className="break-words px-3 pb-3 text-xs text-muted-foreground">{t('by')}: {game.author_name}</p>
     </Link>

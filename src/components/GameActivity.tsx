@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react';
-import { Eye, Users } from 'lucide-react';
-import { usePrefs } from '@/lib/i18n';
-import { illustrativeCounts } from '@/lib/submissions';
+import { useEffect, useState } from "react";
+import { Eye, Users } from "lucide-react";
+import { usePrefs } from "@/lib/i18n";
+import { illustrativeCounts } from "@/lib/submissions";
 
 const samples = new Map<string, ReturnType<typeof illustrativeCounts>>();
 
-export function GameActivity({ id, players, visits }: { id: string; players: number; visits: number }) {
+export function GameActivity({ id }: { id: string }) {
   const { t } = usePrefs();
   const [sample, setSample] = useState<ReturnType<typeof illustrativeCounts> | null>(null);
   useEffect(() => {
@@ -21,6 +21,5 @@ export function GameActivity({ id, players, visits }: { id: string; players: num
       </div>
       <p>{t('illustrative')}</p>
     </>}
-    <p className="break-words">{t('actualActivity')}: {players.toLocaleString()} {t('players')} · {visits.toLocaleString()} {t('visits')}</p>
   </div>;
 }

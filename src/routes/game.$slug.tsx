@@ -69,7 +69,7 @@ function PlayGame() {
         <div>
           <h1 className="text-2xl font-bold">{g.title}</h1>
           <span className="mt-2 inline-block rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-foreground">{t(catKey(g.category))}</span>
-          <div className="mt-2"><GameActivity id={g.id} players={g.player_count} visits={g.plays} /></div>
+          <div className="mt-2"><GameActivity id={g.id} /></div>
           <p className="mt-2 break-words text-sm text-muted-foreground">{t('by')}: {g.author_name}</p>
         </div>
         <Button onClick={() => frameWrap.current?.requestFullscreen()}><Maximize />{t("fullscreen")}</Button>

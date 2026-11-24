@@ -8,4 +8,4 @@
 - [ ] Adicionar notícias editáveis no Admin ao lado da logo, sem temporizador; deixar vazio até o proprietário publicar.
 - [ ] Adicionar chat para jogadores autenticados e tarefas diárias criadas pelo Admin.
 - [ ] Verificar notícias, chat e tarefas com sessão autorizada e no celular.
-- [ ] Simplificar contadores nos jogos, removendo a linha de atividade real sem alterar os registros persistidos.
+- [x] Simplificar contadores nos jogos, removendo a linha de atividade real sem alterar os registros persistidos.
