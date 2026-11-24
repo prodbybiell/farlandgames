@@ -1,0 +1,11 @@
+- [x] Portal /developers com envios, edição, exclusão e aprovação no Admin.
+- [x] Crédito do autor nos jogos e e-mail de contato atualizado.
+- [x] Colocar contadores ilustrativos nos jogos, não no topo; preservar contadores reais.
+- [x] Testar envio, aprovação e exclusão com sessão autorizada; conferir celular e testes.
+- [x] Preparar plano de publicidade discreta e indicação de cadastro no Admin, sem anúncios fictícios.
+- [ ] Ativar publicidade: aguarda conta AdSense aprovada e códigos de editor/blocos; preparar consentimento antes da ativação.
+- [ ] Ligar domínio e retomar divulgação: aguarda domínio conectado e decisão do proprietário após monetização.
+- [ ] Adicionar notícias editáveis no Admin ao lado da logo, sem temporizador; deixar vazio até o proprietário publicar.
+- [ ] Adicionar chat para jogadores autenticados e tarefas diárias criadas pelo Admin.
+- [ ] Verificar notícias, chat e tarefas com sessão autorizada e no celular.
+- [ ] Simplificar contadores nos jogos, removendo a linha de atividade real sem alterar os registros persistidos.

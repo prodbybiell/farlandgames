@@ -1,0 +1,51 @@
+import { useEffect, useState } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { recordPlay } from "@/lib/games";
+
+export const Route = createFileRoute("/embed/$slug")({
+  head: () => ({
+    meta: [
+      { title: "FarlandGames Embed" },
+      { name: "description", content: "Embedded game from FarlandGames." },
+      { property: "og:title", content: "FarlandGames Embed" },
+      { property: "og:description", content: "Embedded game from FarlandGames." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: EmbedGame,
+});
+
+function EmbedGame() {
+  const { slug } = Route.useParams();
+  const [html, setHtml] = useState<string | null>(null);
+  const { data: g, isLoading } = useQuery({
+    queryKey: ["embed", slug],
+    queryFn: async () => (await supabase.from("games").select("*").eq("slug", slug).eq("published", true).maybeSingle()).data,
+  });
+  useEffect(() => {
+    if (g?.redirect_url) (window.top ?? window).location.href = g.redirect_url;
+  }, [g?.redirect_url]);
+
+  useEffect(() => {
+    if (!g) return;
+    recordPlay(g.id, null).catch(() => {});
+    if (g.source_type === "html") fetch(g.source_url).then((r) => r.text()).then(setHtml);
+  }, [g?.id]);
+
+  const box = "fixed inset-0 flex items-center justify-center bg-background text-muted-foreground";
+  if (isLoading) return <div className={box}>Loading…</div>;
+  if (!g) return <div className={box}>Game not found</div>;
+  return (
+    <div className="fixed inset-0 bg-background">
+      {g.source_type === "html" ? (
+        html !== null ? <iframe title={g.title} srcDoc={html} className="h-full w-full border-0" allow="autoplay; fullscreen; gamepad" sandbox="allow-scripts allow-pointer-lock allow-same-origin" /> : <div className={box}>Loading…</div>
+      ) : (
+        <iframe title={g.title} src={g.source_url} className="h-full w-full border-0" allow="autoplay; fullscreen; gamepad" allowFullScreen />
+      )}
+      <a href={`/game/${g.slug}`} target="_blank" rel="noopener" className="absolute bottom-2 right-2 rounded-md bg-card/80 px-2 py-1 text-xs font-semibold text-foreground ring-1 ring-border">FarlandGames</a>
+    </div>
+  );
+}

@@ -1,0 +1,181 @@
+import { useState } from "react";
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { Pencil, Trash2 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { usePrefs } from "@/lib/i18n";
+import { CATEGORIES, catKey, slugify, type Game } from "@/lib/games";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { SubmissionReviews } from '@/components/SubmissionReviews';
+import { AD_PLAN } from '@/lib/advertising';
+import { CommunityAdmin } from '@/components/CommunityAdmin';
+
+export const Route = createFileRoute("/admin")({
+  ssr: false,
+  beforeLoad: async () => {
+    const { data } = await supabase.auth.getUser();
+    if (!data.user) throw redirect({ to: "/auth" });
+    const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: data.user.id, _role: "admin" });
+    if (!isAdmin) throw redirect({ to: "/home", search: {} });
+  },
+  head: () => ({
+    meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { title: "Admin Panel — FarlandGames" },
+      { name: "description", content: "Manage the FarlandGames catalog." },
+      { property: "og:title", content: "Admin Panel — FarlandGames" },
+      { property: "og:description", content: "Manage the FarlandGames catalog." },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
+  component: Admin,
+});
+
+const LONG = 60 * 60 * 24 * 365 * 10;
+async function upload(file: File, folder: string, contentType?: string) {
+  const path = `${folder}/${crypto.randomUUID()}-${file.name.replace(/[^\w.-]/g, "_")}`;
+  const { error } = await supabase.storage.from("game-assets").upload(path, file, { contentType: contentType ?? file.type, upsert: false });
+  if (error) throw error;
+  const { data, error: e2 } = await supabase.storage.from("game-assets").createSignedUrl(path, LONG);
+  if (e2) throw e2;
+  return data.signedUrl;
+}
+
+const blank = { title: "", author_name: "FarlandGames", description: "", category: "action", thumbnail_url: "", source_type: "url", source_url: "", redirect_url: "", published: true };
+
+function Admin() {
+  const { t } = usePrefs();
+  const qc = useQueryClient();
+  const [form, setForm] = useState<typeof blank>(blank);
+  const [editId, setEditId] = useState<string | null>(null);
+  const [thumbMode, setThumbMode] = useState<"file" | "url">("file");
+  const [thumbFile, setThumbFile] = useState<File | null>(null);
+  const [htmlFile, setHtmlFile] = useState<File | null>(null);
+  const [busy, setBusy] = useState(false);
+  const games = useQuery({ queryKey: ["admin-games"], queryFn: async () => (await supabase.from("games").select("*").order("created_at", { ascending: false })).data ?? [] });
+
+  const set = <K extends keyof typeof blank>(k: K, v: (typeof blank)[K]) => setForm((f) => ({ ...f, [k]: v }));
+  const reset = () => { setForm(blank); setEditId(null); setThumbFile(null); setHtmlFile(null); };
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      const row = { ...form, thumbnail_url: form.thumbnail_url || null, redirect_url: form.redirect_url.trim() || null, slug: slugify(form.title) };
+      if (thumbMode === "file" && thumbFile) row.thumbnail_url = await upload(thumbFile, "thumbs");
+      if (form.source_type === "html" && htmlFile) row.source_url = await upload(htmlFile, "html", "text/html");
+      if (!row.source_url) throw new Error(form.source_type === "html" ? t("htmlFile") : t("gameUrl"));
+      let { error } = editId ? await supabase.from("games").update({ ...row, updated_at: new Date().toISOString() }).eq("id", editId) : await supabase.from("games").insert(row);
+      if (error?.code === "23505") {
+        row.slug = `${row.slug}-${Date.now().toString(36)}`;
+        ({ error } = editId ? await supabase.from("games").update({ ...row, updated_at: new Date().toISOString() }).eq("id", editId) : await supabase.from("games").insert(row));
+      }
+      if (error) throw error;
+      toast.success(t("saved"));
+      reset();
+      qc.invalidateQueries();
+    } catch (err) {
+      toast.error((err as Error).message);
+    }
+    setBusy(false);
+  };
+
+  const startEdit = (g: Game) => {
+    setEditId(g.id);
+    setForm({ title: g.title, author_name: g.author_name, description: g.description, category: g.category, thumbnail_url: g.thumbnail_url ?? "", source_type: g.source_type, source_url: g.source_url, redirect_url: g.redirect_url ?? "", published: g.published });
+    setThumbMode("url");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const remove = async (id: string) => {
+    if (!confirm(t("confirmDelete"))) return;
+    const { error } = await supabase.from("games").delete().eq("id", id);
+    if (error) toast.error(error.message); else qc.invalidateQueries();
+  };
+
+  return (
+    <div className="space-y-10">
+      <CommunityAdmin />
+      {!AD_PLAN.active && <section className="space-y-3 border-b pb-6">
+        <h2 className="text-xl font-bold">{t('advertising')}</h2>
+        <p className="text-sm font-medium text-cyan">{t('adsInactive')}</p>
+        <p className="text-sm text-muted-foreground">{t('adsPlan')}</p>
+        <p className="max-w-2xl text-sm text-muted-foreground">{t('adsNext')}</p>
+        <Button asChild variant="outline"><a href="https://adsense.google.com/start/" target="_blank" rel="noopener noreferrer">{t('adsRegister')}</a></Button>
+      </section>}
+      <SubmissionReviews />
+      <form onSubmit={save} className="space-y-5 rounded-2xl bg-card p-6 ring-1 ring-border">
+        <h1 className="text-2xl font-bold">{editId ? t("editGame") : t("addGame")}</h1>
+        <div className="grid gap-5 md:grid-cols-2">
+          <div className="space-y-1"><Label>{t("title")}</Label><Input required value={form.title} onChange={(e) => set("title", e.target.value)} /></div>
+          <div className="space-y-1">
+            <Label>{t("category")}</Label>
+            <select value={form.category} onChange={(e) => set("category", e.target.value)} className="h-9 w-full rounded-md border bg-background px-3 text-sm">
+              {CATEGORIES.map((c) => <option key={c} value={c}>{t(catKey(c))}</option>)}
+            </select>
+          </div>
+        </div>
+        <div className="space-y-1"><Label htmlFor="admin-author">{t('authorName')}</Label><Input id="admin-author" required maxLength={80} value={form.author_name} onChange={e => set('author_name', e.target.value)} /></div>
+        <div className="space-y-1"><Label>{t("description")}</Label><Textarea rows={4} value={form.description} onChange={(e) => set("description", e.target.value)} /></div>
+
+        <div className="space-y-2">
+          <Label>{t("thumbnail")}</Label>
+          <Tabs value={thumbMode} onValueChange={(v) => setThumbMode(v as "file" | "url")}>
+            <TabsList><TabsTrigger value="file">{t("uploadFile")}</TabsTrigger><TabsTrigger value="url">{t("imageUrl")}</TabsTrigger></TabsList>
+          </Tabs>
+          {thumbMode === "file" ? <Input type="file" accept="image/*" onChange={(e) => setThumbFile(e.target.files?.[0] ?? null)} /> : <Input type="url" placeholder="https://..." value={form.thumbnail_url} onChange={(e) => set("thumbnail_url", e.target.value)} />}
+        </div>
+
+        <div className="space-y-2">
+          <Label>{t("sourceType")}</Label>
+          <Tabs value={form.source_type} onValueChange={(v) => set("source_type", v)}>
+            <TabsList><TabsTrigger value="url">{t("external")}</TabsTrigger><TabsTrigger value="html">{t("htmlFile")}</TabsTrigger></TabsList>
+          </Tabs>
+          {form.source_type === "url" ? (
+            <Input type="url" required placeholder="https://..." value={form.source_url} onChange={(e) => set("source_url", e.target.value)} />
+          ) : (
+            <Input type="file" accept=".html,text/html" onChange={(e) => setHtmlFile(e.target.files?.[0] ?? null)} />
+          )}
+        </div>
+
+        <div className="space-y-1">
+          <Label>{t("redirectUrl")}</Label>
+          <Input type="url" placeholder="https://..." value={form.redirect_url} onChange={(e) => set("redirect_url", e.target.value)} />
+          <p className="text-xs text-muted-foreground">{t("redirectHint")}</p>
+        </div>
+
+        <label className="flex items-center gap-2 text-sm"><Switch checked={form.published} onCheckedChange={(v) => set("published", v)} />{t("published")}</label>
+        <div className="flex gap-2">
+          <Button type="submit" disabled={busy}>{busy ? t("loading") : t("save")}</Button>
+          {editId && <Button type="button" variant="outline" onClick={reset}>{t("cancel")}</Button>}
+        </div>
+      </form>
+
+      <section>
+        <h2 className="mb-4 text-xl font-bold">{t("existing")}</h2>
+        {!games.data?.length ? <p className="text-muted-foreground">{t("noGamesAdmin")}</p> : (
+          <div className="divide-y rounded-2xl bg-card ring-1 ring-border">
+            {games.data.map((g) => (
+              <div key={g.id} className="flex items-center gap-4 p-3">
+                <div className="aspect-video w-24 shrink-0 overflow-hidden rounded-md bg-muted">{g.thumbnail_url && <img src={g.thumbnail_url} alt="" className="h-full w-full object-cover" />}</div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-semibold">{g.title}</p>
+                  <p className="text-xs text-muted-foreground">{t(catKey(g.category))} · {g.source_type.toUpperCase()} · {g.published ? t("published") : "—"}</p>
+                </div>
+                <Button size="sm" variant="outline" onClick={() => startEdit(g)}><Pencil />{t("edit")}</Button>
+                <Button size="sm" variant="destructive" onClick={() => remove(g.id)}><Trash2 />{t("delete")}</Button>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
