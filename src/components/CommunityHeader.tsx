@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { MessageCircle, Newspaper, Send, Trash2 } from 'lucide-react';
+import { Coins, MessageCircle, Newspaper, Send, Trash2 } from 'lucide-react';
+import { useFarcoins } from '@/lib/farcoins';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/lib/auth';
@@ -15,6 +16,8 @@ export function CommunityHeader() {
   const { t, lang } = usePrefs();
   const { user, isAdmin } = useAuth();
   const qc = useQueryClient();
+  const balance = useFarcoins();
+  const coins = <span className="flex items-center gap-1 text-xs font-semibold" title={t('farcoins')} aria-live="polite"><Coins className="h-4 w-4 text-primary" />{balance.isError ? '—' : balance.isPending ? '…' : balance.data?.toLocaleString(lang)}</span>;
   const [newsOpen, setNewsOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [name, setName] = useState('');
@@ -22,7 +25,7 @@ export function CommunityHeader() {
   const [busy, setBusy] = useState(false);
   const list = useRef<HTMLDivElement>(null);
   const news = useQuery({ queryKey: ['latest-news'], enabled: newsOpen, queryFn: async () => {
-    const { data, error } = await supabase.from('site_news').select('*').eq('published', true).order('created_at', { ascending: false }).limit(1);
+    const { data, error } = await supabase.from('site_news').select('*').eq('published', true).eq('pending_update', false).order('created_at', { ascending: false }).limit(1);
     if (error) throw error; return data?.[0] ?? null;
   }});
   const messages = useQuery({ queryKey: ['chat', user?.id], enabled: chatOpen && !!user, queryFn: async () => {
@@ -53,7 +56,7 @@ export function CommunityHeader() {
     <Dialog open={chatOpen} onOpenChange={setChatOpen}>
       <DialogTrigger asChild><Button variant="ghost" size="icon" title={t('chat')} aria-label={t('chat')}><MessageCircle className="h-5 w-5" /></Button></DialogTrigger>
       <DialogContent className="w-[calc(100%-2rem)] rounded-lg">
-        <DialogTitle>{t('chat')}</DialogTitle><DialogDescription>{user ? 'FarlandGames' : t('signInChat')}</DialogDescription>
+        <DialogTitle className="flex items-center gap-3">{t('chat')}{user && <span className="flex items-center gap-1">{coins} Farcoins</span>}</DialogTitle><DialogDescription>{user ? 'FarlandGames' : t('signInChat')}</DialogDescription>
         {!user ? <Button asChild><Link to="/auth">{t('login')}</Link></Button> : <>
           <div ref={list} className="h-[min(40dvh,360px)] space-y-3 overflow-y-auto border-y py-3" aria-live="polite">
             {messages.isPending ? <p>{t('loading')}</p> : messages.isError ? <Button variant="outline" onClick={() => messages.refetch()}>{t('retry')}</Button> : !messages.data?.length ? <p className="text-sm text-muted-foreground">{t('noMessages')}</p> : messages.data.map(m => <div key={m.id} className="flex items-start gap-2">
@@ -68,5 +71,6 @@ export function CommunityHeader() {
         </>}
       </DialogContent>
     </Dialog>
+    {user && coins}
   </div>;
 }

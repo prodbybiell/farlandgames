@@ -1,0 +1,3 @@
+ALTER POLICY "Anyone reads published games" ON public.games USING ((published AND NOT pending_update) OR public.has_role(auth.uid(), 'admin'));
+ALTER POLICY "Read published news" ON public.site_news USING ((published AND NOT pending_update) OR public.has_role(auth.uid(), 'admin'));
+ALTER POLICY "Read daily tasks" ON public.daily_tasks USING ((NOT pending_update AND EXISTS (SELECT 1 FROM public.games g WHERE g.id = daily_tasks.game_id AND g.published AND NOT g.pending_update)) OR public.has_role(auth.uid(), 'admin'));

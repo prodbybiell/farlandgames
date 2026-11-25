@@ -9,6 +9,7 @@ import { usePrefs } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
 import { catKey, recordPlay } from "@/lib/games";
 import { Button } from "@/components/ui/button";
+import { PaidGameBadge } from '@/components/PaidGameBadge';
 
 export const Route = createFileRoute("/game/$slug")({
   head: () => ({
@@ -16,9 +17,9 @@ export const Route = createFileRoute("/game/$slug")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { title: "Play — FarlandGames" },
-      { name: "description", content: "Play this game for free in your browser on FarlandGames." },
+      { name: "description", content: "Discover and play this browser game on FarlandGames." },
       { property: "og:title", content: "Play — FarlandGames" },
-      { property: "og:description", content: "Play this game for free in your browser on FarlandGames." },
+      { property: "og:description", content: "Discover and play this browser game on FarlandGames." },
     ],
   }),
   component: PlayGame,
@@ -68,6 +69,8 @@ function PlayGame() {
       <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold">{g.title}</h1>
+          <div className="mt-2"><PaidGameBadge paid={g.is_paid} price={g.price} /></div>
+          {g.is_paid && <p className="mt-2 text-sm text-muted-foreground">{t('mustBuy')}</p>}
           <span className="mt-2 inline-block rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-foreground">{t(catKey(g.category))}</span>
           <div className="mt-2"><GameActivity id={g.id} /></div>
           <p className="mt-2 break-words text-sm text-muted-foreground">{t('by')}: {g.author_name}</p>

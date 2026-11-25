@@ -15,6 +15,9 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SubmissionReviews } from '@/components/SubmissionReviews';
 import { AD_PLAN } from '@/lib/advertising';
 import { CommunityAdmin } from '@/components/CommunityAdmin';
+import { FarcoinsAdmin } from '@/components/FarcoinsAdmin';
+import { VisibilitySelect } from '@/components/VisibilitySelect';
+import { visibilityFields, visibilityOf } from '@/lib/community';
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
@@ -48,7 +51,7 @@ async function upload(file: File, folder: string, contentType?: string) {
   return data.signedUrl;
 }
 
-const blank = { title: "", author_name: "FarlandGames", description: "", category: "action", thumbnail_url: "", source_type: "url", source_url: "", redirect_url: "", published: true };
+const blank = { title: "", author_name: "FarlandGames", description: "", category: "action", thumbnail_url: "", source_type: "url", source_url: "", redirect_url: "", published: true, pending_update: false, is_paid: false, price: "" };
 
 function Admin() {
   const { t } = usePrefs();
@@ -68,7 +71,7 @@ function Admin() {
     e.preventDefault();
     setBusy(true);
     try {
-      const row = { ...form, thumbnail_url: form.thumbnail_url || null, redirect_url: form.redirect_url.trim() || null, slug: slugify(form.title) };
+      const row = { ...form, price: form.is_paid && form.price !== "" ? Number(form.price) : null, thumbnail_url: form.thumbnail_url || null, redirect_url: form.redirect_url.trim() || null, slug: slugify(form.title) };
       if (thumbMode === "file" && thumbFile) row.thumbnail_url = await upload(thumbFile, "thumbs");
       if (form.source_type === "html" && htmlFile) row.source_url = await upload(htmlFile, "html", "text/html");
       if (!row.source_url) throw new Error(form.source_type === "html" ? t("htmlFile") : t("gameUrl"));
@@ -89,7 +92,7 @@ function Admin() {
 
   const startEdit = (g: Game) => {
     setEditId(g.id);
-    setForm({ title: g.title, author_name: g.author_name, description: g.description, category: g.category, thumbnail_url: g.thumbnail_url ?? "", source_type: g.source_type, source_url: g.source_url, redirect_url: g.redirect_url ?? "", published: g.published });
+    setForm({ title: g.title, author_name: g.author_name, description: g.description, category: g.category, thumbnail_url: g.thumbnail_url ?? "", source_type: g.source_type, source_url: g.source_url, redirect_url: g.redirect_url ?? "", published: g.published, pending_update: g.pending_update, is_paid: g.is_paid, price: g.price === null ? "" : String(g.price) });
     setThumbMode("url");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -102,6 +105,7 @@ function Admin() {
 
   return (
     <div className="space-y-10">
+      <FarcoinsAdmin />
       <CommunityAdmin />
       {!AD_PLAN.active && <section className="space-y-3 border-b pb-6">
         <h2 className="text-xl font-bold">{t('advertising')}</h2>
@@ -151,7 +155,8 @@ function Admin() {
           <p className="text-xs text-muted-foreground">{t("redirectHint")}</p>
         </div>
 
-        <label className="flex items-center gap-2 text-sm"><Switch checked={form.published} onCheckedChange={(v) => set("published", v)} />{t("published")}</label>
+        <VisibilitySelect id="game-visibility" value={visibilityOf(form)} onChange={v => setForm(f => ({ ...f, ...visibilityFields(v) }))} />
+        <div className="space-y-3"><div className="flex items-center gap-2"><Switch id="game-paid" checked={form.is_paid} onCheckedChange={v => set("is_paid", v)} /><Label htmlFor="game-paid">{t("paidGame")}</Label></div>{form.is_paid && <div className="space-y-1"><Label htmlFor="game-price">{t("price")}</Label><Input id="game-price" type="number" min="0" step="0.01" value={form.price} onChange={e => set("price", e.target.value)} /></div>}</div>
         <div className="flex gap-2">
           <Button type="submit" disabled={busy}>{busy ? t("loading") : t("save")}</Button>
           {editId && <Button type="button" variant="outline" onClick={reset}>{t("cancel")}</Button>}
@@ -167,7 +172,7 @@ function Admin() {
                 <div className="aspect-video w-24 shrink-0 overflow-hidden rounded-md bg-muted">{g.thumbnail_url && <img src={g.thumbnail_url} alt="" className="h-full w-full object-cover" />}</div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{g.title}</p>
-                  <p className="text-xs text-muted-foreground">{t(catKey(g.category))} · {g.source_type.toUpperCase()} · {g.published ? t("published") : "—"}</p>
+                  <p className="text-xs text-muted-foreground">{t(catKey(g.category))} · {g.source_type.toUpperCase()} · {g.pending_update ? t("awaitingUpdate") : g.published ? t("published") : t("hiddenDraft")} {g.is_paid ? ` · ${t("paidGame")}` : ""}</p>
                 </div>
                 <Button size="sm" variant="outline" onClick={() => startEdit(g)}><Pencil />{t("edit")}</Button>
                 <Button size="sm" variant="destructive" onClick={() => remove(g.id)}><Trash2 />{t("delete")}</Button>

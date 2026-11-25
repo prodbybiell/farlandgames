@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Gamepad2 } from "lucide-react";
 import { GameActivity } from '@/components/GameActivity';
+import { PaidGameBadge } from '@/components/PaidGameBadge';
 import { usePrefs } from "@/lib/i18n";
 import { catKey, type Game } from "@/lib/games";
 
@@ -20,6 +21,7 @@ export function GameCard({ game }: { game: Game }) {
         <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-accent-foreground">{t(catKey(game.category))}</span>
       </div>
       <div className="px-3 pb-3">
+        {game.is_paid && <div className="mb-2"><PaidGameBadge paid={game.is_paid} price={game.price} /></div>}
         <GameActivity id={game.id} />
       </div>
       <p className="break-words px-3 pb-3 text-xs text-muted-foreground">{t('by')}: {game.author_name}</p>

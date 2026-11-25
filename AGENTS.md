@@ -34,5 +34,7 @@ use the editor.
 - Submission assets use user-ID storage folders and owner/admin access; signed URLs enable the approved game's player to fetch the file.
 - Use shared GameActivity for illustrative game-level numbers; never overwrite persisted visits or distinct-player counters.
 - Publisher ads stay disabled until verified publisher setup and consent are ready; limit placements to one below the catalog or game content, never inside the player.
-- Community news and daily tasks are admin-managed through RLS; task days use UTC and completions are self-reported once per user/task, so no game telemetry or rewards are implied.
+- Community content is admin-managed through RLS; UTC task rewards use atomic database claims after a server timestamp and minimum wait, preventing duplicate awards without implying gameplay telemetry.
+- Farcoin balances subscribe to owner-filtered changes with effect cleanup; this keeps the header and open chat synchronized without exposing other players' balances.
+- Queued content uses shared visibility fields and an admin-checked atomic publication function; this keeps catalog, news and tasks hidden until release.
 - Chat is member-only with database validation and one uniquely named Realtime subscription per open chat, cleaned up on close; display names never determine privileges.
