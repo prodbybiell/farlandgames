@@ -18,6 +18,7 @@ import { CommunityAdmin } from '@/components/CommunityAdmin';
 import { FarcoinsAdmin } from '@/components/FarcoinsAdmin';
 import { VisibilitySelect } from '@/components/VisibilitySelect';
 import { visibilityFields, visibilityOf } from '@/lib/community';
+import { BackgroundAdmin } from '@/components/BackgroundAdmin';
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
@@ -105,6 +106,7 @@ function Admin() {
 
   return (
     <div className="space-y-10">
+      <BackgroundAdmin />
       <FarcoinsAdmin />
       <CommunityAdmin />
       {!AD_PLAN.active && <section className="space-y-3 border-b pb-6">

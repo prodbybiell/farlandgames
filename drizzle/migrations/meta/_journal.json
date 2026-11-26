@@ -15,6 +15,20 @@
       "when": 1795599693152,
       "tag": "0001_queued_content_visibility",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795695937202,
+      "tag": "0002_site_background_themes",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795696048710,
+      "tag": "0003_background_image_read_scope",
+      "breakpoints": true
     }
   ]
 }

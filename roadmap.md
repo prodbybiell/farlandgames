@@ -11,3 +11,4 @@
 - [ ] Verificar notícias, chat e tarefas com sessão autorizada e no celular.
 - [ ] Promover bxelseven@gmail.com: aguarda cadastro dessa conta.
 - [x] Simplificar contadores nos jogos, removendo a linha de atividade real sem alterar os registros persistidos.
+- [x] Adicionar fundos publicados pelo Admin e escolha pessoal de tema; verificar publicação e seleção.

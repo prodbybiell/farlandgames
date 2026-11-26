@@ -10,6 +10,7 @@ import { CATEGORIES, catKey } from "@/lib/games";
 import { supabase } from "@/integrations/supabase/client";
 import { CONTACT_EMAIL } from '@/lib/submissions';
 import { CommunityHeader } from '@/components/CommunityHeader';
+import { BackgroundPicker } from '@/components/BackgroundPicker';
 
 const ICONS: Record<string, typeof Home> = { action: Swords, adventure: Compass, puzzle: Puzzle, racing: Car, sports: Trophy, shooting: Crosshair, casual: Smile, multiplayer: Users };
 const CONTACT = CONTACT_EMAIL;
@@ -27,7 +28,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const active = { className: "bg-accent text-accent-foreground" };
 
   return (
-    <div className="min-h-screen">
+    <div className="site-shell min-h-screen">
       <header className="fixed inset-x-0 top-0 z-40 flex h-16 items-center gap-1 border-b bg-background/90 px-2 backdrop-blur sm:gap-3 sm:px-3">
         <Button variant="ghost" size="icon" className="shrink-0" onClick={() => setOpen((o) => !o)} aria-label="Menu"><Menu /></Button>
         <Link to="/home" search={{}} className="flex items-center gap-2 font-display text-xl font-extrabold">
@@ -43,6 +44,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             className="h-10 w-full rounded-full border bg-card pl-9 pr-4 text-sm outline-none focus:ring-2 focus:ring-ring"
           />
         </div>
+        <BackgroundPicker />
         <Button variant="ghost" size="icon" className="shrink-0" onClick={toggleTheme} aria-label="Theme">{theme === "dark" ? <Sun /> : <Moon />}</Button>
         <div className="flex rounded-full border p-0.5 text-xs font-bold">
           {(["en", "pt"] as const).map((l) => (

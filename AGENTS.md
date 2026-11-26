@@ -38,3 +38,4 @@ use the editor.
 - Farcoin balances subscribe to owner-filtered changes with effect cleanup; this keeps the header and open chat synchronized without exposing other players' balances.
 - Queued content uses shared visibility fields and an admin-checked atomic publication function; this keeps catalog, news and tasks hidden until release.
 - Chat is member-only with database validation and one uniquely named Realtime subscription per open chat, cleaned up on close; display names never determine privileges.
+- Site backgrounds use admin-only writes and publication-scoped private storage reads; personal selection stays local and falls back to default when unpublished, keeping drafts hidden and content readable.

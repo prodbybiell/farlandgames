@@ -274,6 +274,30 @@ export type Database = {
           },
         ]
       }
+      site_backgrounds: {
+        Row: {
+          created_at: string
+          id: string
+          image_path: string
+          name: string
+          published: boolean
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          image_path: string
+          name: string
+          published?: boolean
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          image_path?: string
+          name?: string
+          published?: boolean
+        }
+        Relationships: []
+      }
       site_news: {
         Row: {
           body: string

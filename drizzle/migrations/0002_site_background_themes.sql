@@ -1,0 +1,10 @@
+CREATE TABLE public.site_backgrounds (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), name text NOT NULL CHECK (char_length(name) BETWEEN 1 AND 80), image_path text NOT NULL UNIQUE, published boolean NOT NULL DEFAULT false, created_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT ON public.site_backgrounds TO anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.site_backgrounds TO authenticated;
+GRANT ALL ON public.site_backgrounds TO service_role;
+ALTER TABLE public.site_backgrounds ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Read published backgrounds" ON public.site_backgrounds FOR SELECT TO anon, authenticated USING (published OR public.has_role(auth.uid(), 'admin'));
+CREATE POLICY "Admins manage backgrounds" ON public.site_backgrounds FOR ALL TO authenticated USING (public.has_role(auth.uid(), 'admin')) WITH CHECK (public.has_role(auth.uid(), 'admin'));
+CREATE POLICY "Read published background images" ON storage.objects FOR SELECT TO anon, authenticated USING (bucket_id = 'site-backgrounds' AND (public.has_role(auth.uid(), 'admin') OR EXISTS (SELECT 1 FROM public.site_backgrounds b WHERE b.image_path = name AND b.published)));
+CREATE POLICY "Admins upload background images" ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id = 'site-backgrounds' AND public.has_role(auth.uid(), 'admin'));
+CREATE POLICY "Admins delete background images" ON storage.objects FOR DELETE TO authenticated USING (bucket_id = 'site-backgrounds' AND public.has_role(auth.uid(), 'admin'));
