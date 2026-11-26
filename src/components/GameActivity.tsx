@@ -19,7 +19,6 @@ export function GameActivity({ id }: { id: string }) {
         <span className="flex items-center gap-1"><Users className="h-3.5 w-3.5" />{sample.players.toLocaleString()} {t('players')}</span>
         <span className="flex items-center gap-1"><Eye className="h-3.5 w-3.5" />{sample.visits.toLocaleString()} {t('visits')}</span>
       </div>
-      <p>{t('illustrative')}</p>
     </>}
   </div>;
 }
