@@ -5,10 +5,10 @@ import { Check, Palette } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { backgroundOptions, resolveBackground } from '@/lib/backgrounds';
-import { usePrefs } from '@/lib/i18n';
+import { usePrefs, HUES } from '@/lib/i18n';
 
 export function BackgroundPicker() {
-  const { t } = usePrefs();
+  const { t, hue, setHue } = usePrefs();
   const [selected, setSelected] = useState('');
   const backgrounds = useQuery(backgroundOptions());
   useEffect(() => { setSelected(localStorage.getItem('fg-background') ?? ''); }, []);
@@ -20,6 +20,8 @@ export function BackgroundPicker() {
       <DialogTrigger asChild><Button variant="ghost" size="icon" className="shrink-0" aria-label={t('siteThemes')} title={t('siteThemes')}><Palette /></Button></DialogTrigger>
       <DialogContent className="max-h-[80vh] overflow-y-auto">
         <DialogHeader><DialogTitle>{t('siteThemes')}</DialogTitle></DialogHeader>
+        <p className="text-sm font-semibold">{t('themeColor')}</p>
+        <div className="flex flex-wrap gap-2">{HUES.map(h => <button key={h} type="button" onClick={() => setHue(h)} aria-label={`${t('themeColor')} ${h}`} aria-pressed={hue === h} className={`grid h-9 w-9 place-items-center rounded-full border-2 ${hue === h ? 'border-foreground' : 'border-transparent'}`} style={{ background: `oklch(0.6 0.21 ${h})` }}>{hue === h && <Check className="h-4 w-4 text-primary-foreground" />}</button>)}</div>
         <div className="grid grid-cols-2 gap-3">
           <Button variant={!active ? 'default' : 'outline'} className="h-28 whitespace-normal" onClick={() => choose('')}>{!active && <Check />}{t('defaultBackground')}</Button>
           {backgrounds.data?.map(bg => <Button key={bg.id} variant={active?.id === bg.id ? 'default' : 'outline'} className="h-auto min-w-0 flex-col overflow-hidden p-0" onClick={() => choose(bg.id)} aria-pressed={active?.id === bg.id}>

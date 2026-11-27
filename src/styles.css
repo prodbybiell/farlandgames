@@ -35,6 +35,7 @@
 }
 
 :root {
+  --hue: 285;
   --radius: 0.75rem;
   --background: oklch(0.972 0.007 265);
   --foreground: oklch(0.2 0.03 275);
@@ -42,20 +43,20 @@
   --card-foreground: oklch(0.2 0.03 275);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.2 0.03 275);
-  --primary: oklch(0.56 0.21 285);
+  --primary: oklch(0.56 0.21 var(--hue));
   --primary-foreground: oklch(0.99 0 0);
   --secondary: oklch(0.93 0.015 270);
   --secondary-foreground: oklch(0.25 0.03 275);
   --muted: oklch(0.94 0.01 270);
   --muted-foreground: oklch(0.5 0.03 270);
-  --accent: oklch(0.92 0.03 285);
-  --accent-foreground: oklch(0.35 0.15 285);
+  --accent: oklch(0.92 0.03 var(--hue));
+  --accent-foreground: oklch(0.35 0.15 var(--hue));
   --cyan: oklch(0.62 0.13 210);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.99 0 0);
   --border: oklch(0.9 0.012 270);
   --input: oklch(0.9 0.012 270);
-  --ring: oklch(0.56 0.21 285);
+  --ring: oklch(0.56 0.21 var(--hue));
   --gradient-brand: linear-gradient(120deg, var(--primary), var(--cyan));
   --shadow-glow: 0 10px 30px -10px color-mix(in oklab, var(--primary) 55%, transparent);
 }
@@ -67,19 +68,19 @@
   --card-foreground: oklch(0.95 0.01 270);
   --popover: oklch(0.23 0.03 278);
   --popover-foreground: oklch(0.95 0.01 270);
-  --primary: oklch(0.6 0.21 285);
+  --primary: oklch(0.6 0.21 var(--hue));
   --primary-foreground: oklch(0.99 0 0);
   --secondary: oklch(0.27 0.03 278);
   --secondary-foreground: oklch(0.95 0.01 270);
   --muted: oklch(0.27 0.03 278);
   --muted-foreground: oklch(0.68 0.03 270);
-  --accent: oklch(0.3 0.06 285);
-  --accent-foreground: oklch(0.9 0.08 285);
+  --accent: oklch(0.3 0.06 var(--hue));
+  --accent-foreground: oklch(0.9 0.08 var(--hue));
   --cyan: oklch(0.82 0.14 200);
   --destructive: oklch(0.65 0.2 22);
   --border: oklch(1 0 0 / 9%);
   --input: oklch(1 0 0 / 13%);
-  --ring: oklch(0.6 0.21 285);
+  --ring: oklch(0.6 0.21 var(--hue));
 }
 
 @utility bg-brand-gradient { background-image: var(--gradient-brand); }

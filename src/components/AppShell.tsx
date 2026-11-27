@@ -4,7 +4,7 @@ import { Clock, Gamepad2, Home, Menu, Moon, Search, Shield, Sun, LogOut, User, S
 import { toast } from "sonner";
 import { Copy, Code2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { usePrefs } from "@/lib/i18n";
+import { usePrefs, LANGS, type Lang } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
 import { CATEGORIES, catKey } from "@/lib/games";
 import { supabase } from "@/integrations/supabase/client";
@@ -46,11 +46,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
         <BackgroundPicker />
         <Button variant="ghost" size="icon" className="shrink-0" onClick={toggleTheme} aria-label="Theme">{theme === "dark" ? <Sun /> : <Moon />}</Button>
-        <div className="flex rounded-full border p-0.5 text-xs font-bold">
-          {(["en", "pt"] as const).map((l) => (
-            <button key={l} onClick={() => setLang(l)} className={`rounded-full px-2 py-1 ${lang === l ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>{l.toUpperCase()}</button>
-          ))}
-        </div>
+        <select aria-label={t("language")} title={t("language")} value={lang} onChange={(e) => setLang(e.target.value as Lang)} className="h-9 shrink-0 rounded-full border bg-card px-2 text-xs font-bold">
+          {(Object.keys(LANGS) as Lang[]).map((l) => <option key={l} value={l}>{l.toUpperCase()} · {LANGS[l]}</option>)}
+        </select>
         {isAdmin && <Button asChild variant="outline" size="sm" className="hidden md:inline-flex"><Link to="/admin"><Shield />{t("admin")}</Link></Button>}
         {user ? (
           <Button variant="ghost" size="sm" onClick={() => supabase.auth.signOut()} title={user.email ?? ""}><User /><span className="hidden lg:inline">{t("logout")}</span><LogOut className="lg:hidden" /></Button>
