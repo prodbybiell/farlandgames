@@ -10,6 +10,10 @@ import { useAuth } from "@/lib/auth";
 import { catKey, recordPlay } from "@/lib/games";
 import { Button } from "@/components/ui/button";
 import { PaidGameBadge } from '@/components/PaidGameBadge';
+import { Link } from "@tanstack/react-router";
+import { Coins, Lock } from "lucide-react";
+import { toast } from "sonner";
+import { useFarcoins } from "@/lib/farcoins";
 
 export const Route = createFileRoute("/game/$slug")({
   head: () => ({
@@ -35,6 +39,20 @@ function PlayGame() {
 
   const game = useQuery({ queryKey: ["game", slug], queryFn: async () => (await supabase.from("games").select("*").eq("slug", slug).maybeSingle()).data });
   const g = game.data;
+  const coins = useFarcoins();
+  const [buying, setBuying] = useState(false);
+  const owned = useQuery({ queryKey: ["purchase", g?.id, user?.id], enabled: !!g?.is_paid && !!user, queryFn: async () => {
+    const { data, error } = await supabase.from("game_purchases").select("game_id").eq("game_id", g!.id).eq("user_id", user!.id).maybeSingle();
+    if (error) throw error; return !!data;
+  }});
+  const cost = Math.ceil(g?.price ?? 0);
+  const locked = !!g?.is_paid && !owned.data;
+  const buy = async () => {
+    if (!g || !user) return; setBuying(true);
+    try { const { data, error } = await supabase.rpc("purchase_game", { _game_id: g.id }); if (error) throw error;
+      qc.setQueryData(["farcoins", user.id], data); qc.setQueryData(["purchase", g.id, user.id], true); toast.success(t("purchased")); }
+    catch (e) { toast.error((e as Error).message.includes("not_enough") ? t("notEnoughCoins") : (e as Error).message); } finally { setBuying(false); }
+  };
 
   useEffect(() => {
     if (g?.redirect_url) (window.top ?? window).location.href = g.redirect_url;
@@ -51,8 +69,8 @@ function PlayGame() {
 
   useEffect(() => {
     setHtml(null);
-    if (g?.source_type === "html") fetch(g.source_url).then((r) => r.text()).then(setHtml);
-  }, [g?.id]);
+    if (g?.source_type === "html" && !locked) fetch(g.source_url).then((r) => r.text()).then(setHtml);
+  }, [g?.id, locked]);
 
   if (game.isLoading) return <p className="text-muted-foreground">{t("loading")}</p>;
   if (!g) return <p className="text-lg">{t("notFound")}</p>;
@@ -60,7 +78,16 @@ function PlayGame() {
   return (
     <div className="mx-auto max-w-5xl">
       <div ref={frameWrap} className="aspect-video overflow-hidden rounded-xl bg-card ring-1 ring-border shadow-glow">
-        {g.source_type === "html" ? (
+        {locked ? (
+          <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
+            <Lock className="h-10 w-10 text-primary" />
+            <p className="text-lg font-semibold">{t("paidGame")} · {cost} Farcoins</p>
+            {!user ? <Button asChild><Link to="/auth">{t("signInToBuy")}</Link></Button>
+            : owned.isPending || coins.isPending ? <p className="text-muted-foreground">{t("loading")}</p>
+            : (coins.data ?? 0) >= cost ? <Button disabled={buying} onClick={buy}><Coins />{t("buyFor")} {cost} Farcoins</Button>
+            : <><p className="max-w-md text-sm text-muted-foreground">{t("notEnoughCoins")} ({coins.data ?? 0}/{cost})</p><Button asChild variant="outline"><Link to="/home" search={{}}>{t("dailyTasks")}</Link></Button></>}
+          </div>
+        ) : g.source_type === "html" ? (
           html !== null ? <iframe title={g.title} srcDoc={html} className="h-full w-full" allow="autoplay; fullscreen; gamepad" sandbox="allow-scripts allow-pointer-lock allow-same-origin" /> : <div className="flex h-full items-center justify-center text-muted-foreground">{t("loading")}</div>
         ) : (
           <iframe title={g.title} src={g.source_url} className="h-full w-full" allow="autoplay; fullscreen; gamepad" allowFullScreen />
@@ -75,7 +102,7 @@ function PlayGame() {
           <div className="mt-2"><GameActivity id={g.id} /></div>
           <p className="mt-2 break-words text-sm text-muted-foreground">{t('by')}: {g.author_name}</p>
         </div>
-        <Button onClick={() => frameWrap.current?.requestFullscreen()}><Maximize />{t("fullscreen")}</Button>
+        <Button disabled={locked} onClick={() => frameWrap.current?.requestFullscreen()}><Maximize />{t("fullscreen")}</Button>
       </div>
       {g.description && <p className="mt-4 whitespace-pre-line text-muted-foreground">{g.description}</p>}
       <AdvertisingPlacement placement="game" />

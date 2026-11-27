@@ -29,6 +29,13 @@
       "when": 1795696048710,
       "tag": "0003_background_image_read_scope",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795779220647,
+      "tag": "0004_game_purchases",
+      "breakpoints": true
     }
   ]
 }

@@ -23,14 +23,21 @@ function EmbedGame() {
   const [html, setHtml] = useState<string | null>(null);
   const { data: g, isLoading } = useQuery({
     queryKey: ["embed", slug],
-    queryFn: async () => (await supabase.from("games").select("*").eq("slug", slug).eq("published", true).maybeSingle()).data,
+    queryFn: async () => {
+      const game = (await supabase.from("games").select("*").eq("slug", slug).eq("published", true).maybeSingle()).data;
+      if (!game?.is_paid) return game ? { ...game, locked: false } : null;
+      const { data: s } = await supabase.auth.getSession();
+      const uid = s.session?.user.id;
+      const owned = uid ? !!(await supabase.from("game_purchases").select("game_id").eq("game_id", game.id).eq("user_id", uid).maybeSingle()).data : false;
+      return { ...game, locked: !owned };
+    },
   });
   useEffect(() => {
     if (g?.redirect_url) (window.top ?? window).location.href = g.redirect_url;
   }, [g?.redirect_url]);
 
   useEffect(() => {
-    if (!g) return;
+    if (!g || g.locked) return;
     recordPlay(g.id, null).catch(() => {});
     if (g.source_type === "html") fetch(g.source_url).then((r) => r.text()).then(setHtml);
   }, [g?.id]);
@@ -38,6 +45,7 @@ function EmbedGame() {
   const box = "fixed inset-0 flex items-center justify-center bg-background text-muted-foreground";
   if (isLoading) return <div className={box}>Loading…</div>;
   if (!g) return <div className={box}>Game not found</div>;
+  if (g.locked) return <div className={box}><a href={`/game/${g.slug}`} target="_top" className="text-center font-semibold text-foreground underline">🔒 Paid game · {Math.ceil(g.price ?? 0)} Farcoins</a></div>;
   return (
     <div className="fixed inset-0 bg-background">
       {g.source_type === "html" ? (

@@ -126,6 +126,35 @@ export type Database = {
           },
         ]
       }
+      game_purchases: {
+        Row: {
+          created_at: string
+          game_id: string
+          price: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          game_id: string
+          price?: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          game_id?: string
+          price?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_purchases_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "games"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       game_submissions: {
         Row: {
           author_name: string
@@ -422,6 +451,7 @@ export type Database = {
       }
       increment_plays: { Args: { _game_id: string }; Returns: undefined }
       publish_pending_update: { Args: never; Returns: number }
+      purchase_game: { Args: { _game_id: string }; Returns: number }
       record_game_visit: {
         Args: { _game_id: string; _player_key: string }
         Returns: undefined
