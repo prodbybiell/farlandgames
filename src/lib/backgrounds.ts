@@ -18,7 +18,7 @@ export const backgroundOptions = (admin = false) => queryOptions({
     const { data, error } = await query;
     if (error) throw error;
     return Promise.all((data ?? []).map(async row => {
-      const { data: image, error: imageError } = await supabase.storage.from('site-backgrounds').createSignedUrl(row.image_path, 3600);
+      const { data: image, error: imageError } = await supabase.storage.from('site-backgrounds').createSignedUrl(row.image_path, 300);
       if (imageError) throw imageError;
       return { ...row, url: image.signedUrl };
     }));
