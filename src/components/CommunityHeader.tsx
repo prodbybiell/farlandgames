@@ -10,6 +10,8 @@ import { usePrefs } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { AssistantChat } from '@/components/AssistantChat';
+import { SupportChat } from '@/components/SupportChat';
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
 
 export function CommunityHeader() {
@@ -71,6 +73,8 @@ export function CommunityHeader() {
         </>}
       </DialogContent>
     </Dialog>
+    <AssistantChat />
+    <SupportChat />
     {user && coins}
   </div>;
 }

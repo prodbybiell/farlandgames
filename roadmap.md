@@ -12,3 +12,4 @@
 - [ ] Promover bxelseven@gmail.com: aguarda cadastro dessa conta.
 - [x] Simplificar contadores nos jogos, removendo a linha de atividade real sem alterar os registros persistidos.
 - [x] Adicionar fundos publicados pelo Admin e escolha pessoal de tema; verificar publicação e seleção.
+- [x] Fundos só para admins; chat com IA (some ao fechar) e chat de suporte com admins.

@@ -305,6 +305,7 @@ export type Database = {
       }
       site_backgrounds: {
         Row: {
+          admin_only: boolean
           created_at: string
           id: string
           image_path: string
@@ -312,6 +313,7 @@ export type Database = {
           published: boolean
         }
         Insert: {
+          admin_only?: boolean
           created_at?: string
           id?: string
           image_path: string
@@ -319,6 +321,7 @@ export type Database = {
           published?: boolean
         }
         Update: {
+          admin_only?: boolean
           created_at?: string
           id?: string
           image_path?: string
@@ -351,6 +354,33 @@ export type Database = {
           pending_update?: boolean
           published?: boolean
           title?: string
+        }
+        Relationships: []
+      }
+      support_messages: {
+        Row: {
+          body: string
+          created_at: string
+          from_admin: boolean
+          id: string
+          sender_id: string
+          thread_user_id: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          from_admin?: boolean
+          id?: string
+          sender_id: string
+          thread_user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          from_admin?: boolean
+          id?: string
+          sender_id?: string
+          thread_user_id?: string
         }
         Relationships: []
       }

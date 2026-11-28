@@ -17,6 +17,7 @@ export function BackgroundAdmin() {
   const [name, setName] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [published, setPublished] = useState(true);
+  const [adminOnly, setAdminOnly] = useState(false);
   const [busy, setBusy] = useState(false);
   const refresh = () => qc.invalidateQueries({ queryKey: ['backgrounds'] });
   const save = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -29,15 +30,15 @@ export function BackgroundAdmin() {
     try {
       const { error: uploadError } = await supabase.storage.from('site-backgrounds').upload(path, file);
       if (uploadError) throw uploadError;
-      const { error } = await supabase.from('site_backgrounds').insert({ name: name.trim(), image_path: path, published });
+      const { error } = await supabase.from('site_backgrounds').insert({ name: name.trim(), image_path: path, published, admin_only: adminOnly });
       if (error) { await supabase.storage.from('site-backgrounds').remove([path]); throw error; }
       setName(''); setFile(null); form.reset(); await refresh(); toast.success(t('saved'));
     } catch (error) { toast.error((error as Error).message); }
     finally { setBusy(false); }
   };
-  const toggle = async (bg: Background, value: boolean) => {
+  const toggle = async (bg: Background, value: boolean, field: 'published' | 'admin_only' = 'published') => {
     setBusy(true);
-    const { error } = await supabase.from('site_backgrounds').update({ published: value }).eq('id', bg.id);
+    const { error } = await supabase.from('site_backgrounds').update(field === 'published' ? { published: value } : { admin_only: value }).eq('id', bg.id);
     if (error) toast.error(error.message); else await refresh();
     setBusy(false);
   };
@@ -58,7 +59,7 @@ export function BackgroundAdmin() {
     <form onSubmit={save} className="grid gap-4 sm:grid-cols-2">
       <div className="space-y-1"><Label htmlFor="background-name">{t('backgroundName')}</Label><Input id="background-name" required maxLength={80} value={name} onChange={e => setName(e.target.value)} /></div>
       <div className="space-y-1"><Label htmlFor="background-file">{t('backgroundImage')}</Label><Input id="background-file" type="file" required accept="image/png,image/jpeg,image/webp" onChange={e => setFile(e.target.files?.[0] ?? null)} /></div>
-      <div className="flex items-center gap-2"><Switch id="background-published" checked={published} onCheckedChange={setPublished} /><Label htmlFor="background-published">{t('published')}</Label></div>
+      <div className="flex items-center gap-2"><Switch id="background-published" checked={published} onCheckedChange={setPublished} /><Label htmlFor="background-published">{t('published')}</Label><Switch id="background-admin-only" checked={adminOnly} onCheckedChange={setAdminOnly} /><Label htmlFor="background-admin-only">Só admins</Label></div>
       <Button type="submit" disabled={busy} className="sm:justify-self-end"><Upload />{busy ? t('loading') : t('save')}</Button>
     </form>
     {backgrounds.isError && <Button variant="outline" onClick={() => backgrounds.refetch()}>{t('retry')}</Button>}
@@ -67,6 +68,7 @@ export function BackgroundAdmin() {
         <img src={bg.url} alt={bg.name} className="aspect-video w-full object-cover" />
         <div className="space-y-3 p-3"><p className="break-words font-semibold">{bg.name}</p><div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2"><Switch id={`bg-${bg.id}`} checked={bg.published} disabled={busy} onCheckedChange={v => toggle(bg, v)} /><Label htmlFor={`bg-${bg.id}`}>{bg.published ? t('published') : t('hiddenDraft')}</Label></div>
+          <div className="flex items-center gap-2"><Switch id={`bga-${bg.id}`} checked={bg.admin_only} disabled={busy} onCheckedChange={v => toggle(bg, v, 'admin_only')} /><Label htmlFor={`bga-${bg.id}`}>Só admins</Label></div>
           <Button variant="ghost" size="icon" disabled={busy} aria-label={`${t('delete')} ${bg.name}`} title={t('delete')} onClick={() => remove(bg)}><Trash2 /></Button>
         </div></div>
       </article>)}
