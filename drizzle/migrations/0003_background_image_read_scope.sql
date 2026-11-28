@@ -1,1 +1,0 @@
-ALTER POLICY "Read published background images" ON storage.objects USING (bucket_id = 'site-backgrounds' AND (public.has_role(auth.uid(), 'admin') OR EXISTS (SELECT 1 FROM public.site_backgrounds b WHERE b.image_path = storage.objects.name AND b.published)));

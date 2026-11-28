@@ -1,55 +1,5 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": [
-    {
-      "idx": 0,
-      "version": "7",
-      "when": 1795562210985,
-      "tag": "0000_farcoins_tasks_updates",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1795599693152,
-      "tag": "0001_queued_content_visibility",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1795695937202,
-      "tag": "0002_site_background_themes",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1795696048710,
-      "tag": "0003_background_image_read_scope",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1795779220647,
-      "tag": "0004_game_purchases",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "7",
-      "when": 1795779341758,
-      "tag": "0005_harden_roles",
-      "breakpoints": true
-    },
-    {
-      "idx": 6,
-      "version": "7",
-      "when": 1795865982034,
-      "tag": "0006_admin_backgrounds_support_chat",
-      "breakpoints": true
-    }
-  ]
+  "entries": []
 }
