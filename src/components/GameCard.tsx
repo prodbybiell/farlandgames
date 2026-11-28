@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Gamepad2 } from "lucide-react";
 import { GameActivity } from '@/components/GameActivity';
 import { PaidGameBadge } from '@/components/PaidGameBadge';
+import { FavoriteButton } from '@/components/FavoriteButton';
 import { usePrefs } from "@/lib/i18n";
 import { catKey, type Game } from "@/lib/games";
 
@@ -9,12 +10,13 @@ export function GameCard({ game }: { game: Game }) {
   const { t } = usePrefs();
   return (
     <Link to="/game/$slug" params={{ slug: game.slug }} className="group block overflow-hidden rounded-xl bg-card ring-1 ring-border transition hover:ring-primary hover:shadow-glow">
-      <div className="aspect-video overflow-hidden bg-muted">
+      <div className="relative aspect-video overflow-hidden bg-muted">
         {game.thumbnail_url ? (
           <img src={game.thumbnail_url} alt={game.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110" />
         ) : (
           <div className="flex h-full items-center justify-center bg-brand-gradient transition-transform duration-300 group-hover:scale-110"><Gamepad2 className="h-10 w-10 text-primary-foreground" /></div>
         )}
+        <FavoriteButton gameId={game.id} className="absolute right-2 top-2 h-8 w-8 rounded-full bg-background/80 backdrop-blur hover:bg-background" />
       </div>
       <div className="flex items-center justify-between gap-2 p-3">
         <h3 className="truncate text-sm font-semibold">{game.title}</h3>

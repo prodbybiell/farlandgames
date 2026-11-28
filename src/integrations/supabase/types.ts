@@ -100,6 +100,32 @@ export type Database = {
         }
         Relationships: []
       }
+      game_favorites: {
+        Row: {
+          created_at: string
+          game_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          game_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          game_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_favorites_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "games"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       game_players: {
         Row: {
           first_played_at: string
@@ -277,6 +303,57 @@ export type Database = {
         }
         Relationships: []
       }
+      moderation_logs: {
+        Row: {
+          action: string
+          actor_id: string
+          created_at: string
+          details: Json
+          id: string
+          target_user_id: string | null
+        }
+        Insert: {
+          action: string
+          actor_id: string
+          created_at?: string
+          details?: Json
+          id?: string
+          target_user_id?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string
+          created_at?: string
+          details?: Json
+          id?: string
+          target_user_id?: string | null
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_path: string | null
+          created_at: string
+          updated_at: string
+          user_id: string
+          username: string
+        }
+        Insert: {
+          avatar_path?: string | null
+          created_at?: string
+          updated_at?: string
+          user_id: string
+          username: string
+        }
+        Update: {
+          avatar_path?: string | null
+          created_at?: string
+          updated_at?: string
+          user_id?: string
+          username?: string
+        }
+        Relationships: []
+      }
       recently_played: {
         Row: {
           game_id: string
@@ -302,6 +379,30 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      role_configs: {
+        Row: {
+          badge_bg: string
+          color: string
+          label: string
+          role: Database["public"]["Enums"]["app_role"]
+          updated_at: string
+        }
+        Insert: {
+          badge_bg: string
+          color: string
+          label: string
+          role: Database["public"]["Enums"]["app_role"]
+          updated_at?: string
+        }
+        Update: {
+          badge_bg?: string
+          color?: string
+          label?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          updated_at?: string
+        }
+        Relationships: []
       }
       site_backgrounds: {
         Row: {
@@ -436,6 +537,48 @@ export type Database = {
           },
         ]
       }
+      user_bans: {
+        Row: {
+          banned_by: string
+          created_at: string
+          duration_key: string
+          expires_at: string | null
+          id: string
+          reason: string
+          revoke_reason: string | null
+          revoked_at: string | null
+          revoked_by: string | null
+          starts_at: string
+          user_id: string
+        }
+        Insert: {
+          banned_by: string
+          created_at?: string
+          duration_key: string
+          expires_at?: string | null
+          id?: string
+          reason: string
+          revoke_reason?: string | null
+          revoked_at?: string | null
+          revoked_by?: string | null
+          starts_at?: string
+          user_id: string
+        }
+        Update: {
+          banned_by?: string
+          created_at?: string
+          duration_key?: string
+          expires_at?: string | null
+          id?: string
+          reason?: string
+          revoke_reason?: string | null
+          revoked_at?: string | null
+          revoked_by?: string | null
+          starts_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
@@ -463,6 +606,18 @@ export type Database = {
         Args: { _amount: number; _email: string; _set: boolean }
         Returns: number
       }
+      admin_ban_user: {
+        Args: {
+          _duration_key: string
+          _reason: string
+          _target_user_id: string
+        }
+        Returns: string
+      }
+      admin_delete_chat_message: {
+        Args: { _message_id: string; _reason?: string }
+        Returns: undefined
+      }
       admin_get_farcoins: {
         Args: { _email: string }
         Returns: {
@@ -471,7 +626,114 @@ export type Database = {
           user_id: string
         }[]
       }
+      admin_list_bans: {
+        Args: { _only_active?: boolean }
+        Returns: {
+          banned_by: string
+          banned_by_name: string
+          duration_key: string
+          email: string
+          expires_at: string
+          id: string
+          reason: string
+          revoke_reason: string
+          revoked_at: string
+          revoked_by: string
+          revoked_by_name: string
+          starts_at: string
+          status: string
+          user_id: string
+          username: string
+        }[]
+      }
+      admin_list_moderation_logs: {
+        Args: { _limit?: number }
+        Returns: {
+          action: string
+          actor_id: string
+          actor_name: string
+          created_at: string
+          details: Json
+          id: string
+          target_name: string
+          target_user_id: string
+        }[]
+      }
+      admin_list_users: {
+        Args: { _search?: string }
+        Returns: {
+          active_ban_id: string
+          avatar_path: string
+          ban_duration: string
+          ban_expires_at: string
+          ban_reason: string
+          created_at: string
+          email: string
+          is_banned: boolean
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+          username: string
+        }[]
+      }
+      admin_unban_user: {
+        Args: { _ban_id: string; _note?: string }
+        Returns: undefined
+      }
       claim_task_reward: { Args: { _task_id: string }; Returns: number }
+      get_game_favorite_counts: {
+        Args: never
+        Returns: {
+          favorite_count: number
+          game_id: string
+        }[]
+      }
+      get_my_active_ban: {
+        Args: never
+        Returns: {
+          duration_key: string
+          expires_at: string
+          id: string
+          reason: string
+          starts_at: string
+        }[]
+      }
+      get_profile_recent_games: {
+        Args: { _user_id: string }
+        Returns: {
+          author_name: string
+          category: string
+          created_at: string
+          created_by: string | null
+          description: string
+          id: string
+          is_paid: boolean
+          pending_update: boolean
+          player_count: number
+          plays: number
+          price: number | null
+          published: boolean
+          redirect_url: string | null
+          slug: string
+          source_type: string
+          source_url: string
+          thumbnail_url: string | null
+          title: string
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "games"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      get_public_roles: {
+        Args: { _user_ids: string[] }
+        Returns: {
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -480,6 +742,24 @@ export type Database = {
         Returns: boolean
       }
       increment_plays: { Args: { _game_id: string }; Returns: undefined }
+      is_user_banned: { Args: { _user_id: string }; Returns: boolean }
+      is_username_available: { Args: { _username: string }; Returns: boolean }
+      owner_set_user_role: {
+        Args: {
+          _new_role: Database["public"]["Enums"]["app_role"]
+          _target_user_id: string
+        }
+        Returns: undefined
+      }
+      owner_update_role_style: {
+        Args: {
+          _badge_bg: string
+          _color: string
+          _label: string
+          _role: Database["public"]["Enums"]["app_role"]
+        }
+        Returns: undefined
+      }
       publish_pending_update: { Args: never; Returns: number }
       purchase_game: { Args: { _game_id: string }; Returns: number }
       record_game_visit: {
@@ -490,10 +770,14 @@ export type Database = {
         Args: { _approve: boolean; _submission_id: string }
         Returns: string
       }
+      role_rank: {
+        Args: { _role: Database["public"]["Enums"]["app_role"] }
+        Returns: number
+      }
       start_task_session: { Args: { _task_id: string }; Returns: string }
     }
     Enums: {
-      app_role: "admin" | "user"
+      app_role: "admin" | "user" | "mod" | "owner"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -621,7 +905,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "user"],
+      app_role: ["admin", "user", "mod", "owner"],
     },
   },
 } as const

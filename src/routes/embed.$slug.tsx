@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth";
 import { recordPlay } from "@/lib/games";
+import { BannedScreen } from "@/components/BannedScreen";
 
 export const Route = createFileRoute("/embed/$slug")({
   head: () => ({
@@ -20,9 +22,11 @@ export const Route = createFileRoute("/embed/$slug")({
 
 function EmbedGame() {
   const { slug } = Route.useParams();
+  const { activeBan } = useAuth();
   const [html, setHtml] = useState<string | null>(null);
   const { data: g, isLoading } = useQuery({
     queryKey: ["embed", slug],
+    enabled: !activeBan,
     queryFn: async () => {
       const game = (await supabase.from("games").select("*").eq("slug", slug).eq("published", true).maybeSingle()).data;
       if (!game?.is_paid) return game ? { ...game, locked: false } : null;
@@ -42,6 +46,7 @@ function EmbedGame() {
     if (g.source_type === "html") fetch(g.source_url).then((r) => r.text()).then(setHtml);
   }, [g?.id]);
 
+  if (activeBan) return <BannedScreen />;
   const box = "fixed inset-0 flex items-center justify-center bg-background text-muted-foreground";
   if (isLoading) return <div className={box}>Loading…</div>;
   if (!g) return <div className={box}>Game not found</div>;

@@ -1,5 +1,34 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795881361074,
+      "tag": "0000_add_mod_owner_roles",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795881492224,
+      "tag": "0001_accounts_roles_favorites_moderation",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795881912677,
+      "tag": "0002_harden_ban_check_and_triggers",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795881954689,
+      "tag": "0003_attach_auth_user_trigger",
+      "breakpoints": true
+    }
+  ]
 }

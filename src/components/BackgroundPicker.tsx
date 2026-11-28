@@ -19,7 +19,7 @@ export function BackgroundPicker() {
   return <>
     {active && createPortal(<div className="site-wallpaper" aria-hidden="true"><img src={active.url} alt="" onError={() => choose('')} /></div>, document.body)}
     <Dialog>
-      <DialogTrigger asChild><Button variant="ghost" size="icon" className="shrink-0" aria-label={t('siteThemes')} title={t('siteThemes')}><Palette /></Button></DialogTrigger>
+      <DialogTrigger asChild><Button variant="ghost" size="icon" className="h-8 w-8 shrink-0 sm:h-9 sm:w-9" aria-label={t('siteThemes')} title={t('siteThemes')}><Palette className="h-4 w-4 sm:h-5 sm:w-5" /></Button></DialogTrigger>
       <DialogContent className="max-h-[80vh] overflow-y-auto">
         <DialogHeader><DialogTitle>{t('siteThemes')}</DialogTitle></DialogHeader>
         <p className="text-sm font-semibold">{t('themeColor')}</p>

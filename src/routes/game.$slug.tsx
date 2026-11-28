@@ -10,6 +10,7 @@ import { useAuth } from "@/lib/auth";
 import { catKey, recordPlay } from "@/lib/games";
 import { Button } from "@/components/ui/button";
 import { PaidGameBadge } from '@/components/PaidGameBadge';
+import { FavoriteButton } from '@/components/FavoriteButton';
 import { Link } from "@tanstack/react-router";
 import { Coins, Lock } from "lucide-react";
 import { toast } from "sonner";
@@ -102,7 +103,10 @@ function PlayGame() {
           <div className="mt-2"><GameActivity id={g.id} /></div>
           <p className="mt-2 break-words text-sm text-muted-foreground">{t('by')}: {g.author_name}</p>
         </div>
-        <Button disabled={locked} onClick={() => frameWrap.current?.requestFullscreen()}><Maximize />{t("fullscreen")}</Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <FavoriteButton gameId={g.id} size="sm" />
+          <Button disabled={locked} onClick={() => frameWrap.current?.requestFullscreen()}><Maximize />{t("fullscreen")}</Button>
+        </div>
       </div>
       {g.description && <p className="mt-4 whitespace-pre-line text-muted-foreground">{g.description}</p>}
       <AdvertisingPlacement placement="game" />

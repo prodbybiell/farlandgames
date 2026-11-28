@@ -1,41 +1,49 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Clock, Gamepad2, Home, Menu, Moon, Search, Shield, Sun, LogOut, User, Swords, Compass, Puzzle, Car, Trophy, Crosshair, Smile, Users } from "lucide-react";
+import { Ban, Clock, Coins, Gamepad2, History, Home, Menu, MessageSquareWarning, Moon, Search, Settings, Shield, Sun, LogOut, User, UserCog, Swords, Compass, Puzzle, Car, Trophy, Crosshair, Smile, Users } from "lucide-react";
 import { toast } from "sonner";
 import { Copy, Code2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePrefs, LANGS, type Lang } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
 import { CATEGORIES, catKey } from "@/lib/games";
-import { supabase } from "@/integrations/supabase/client";
 import { CONTACT_EMAIL } from '@/lib/submissions';
 import { CommunityHeader } from '@/components/CommunityHeader';
 import { BackgroundPicker } from '@/components/BackgroundPicker';
+import { BannedScreen } from '@/components/BannedScreen';
+import { UserAvatar } from '@/components/RoleBadge';
 
 const ICONS: Record<string, typeof Home> = { action: Swords, adventure: Compass, puzzle: Puzzle, racing: Car, sports: Trophy, shooting: Crosshair, casual: Smile, multiplayer: Users };
 const CONTACT = CONTACT_EMAIL;
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { t, lang, setLang, theme, toggleTheme } = usePrefs();
-  const { user, isAdmin } = useAuth();
+  const { user, profile, isMod, isAdmin, activeBan, signOut } = useAuth();
   const [open, setOpen] = useState(false);
   useEffect(() => { setOpen(window.matchMedia('(min-width: 768px)').matches); }, []);
   const navigate = useNavigate();
   const loc = useRouterState({ select: (s) => s.location });
   const q = (loc.search as { q?: string }).q ?? "";
 
+  if (activeBan) return <BannedScreen />;
+
   const item = "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground";
   const active = { className: "bg-accent text-accent-foreground" };
 
+  const handleSignOut = async () => {
+    await signOut();
+    navigate({ to: "/auth", replace: true });
+  };
+
   return (
     <div className="site-shell min-h-screen">
-      <header className="fixed inset-x-0 top-0 z-40 flex h-16 items-center gap-1 border-b bg-background/90 px-2 backdrop-blur sm:gap-3 sm:px-3">
-        <Button variant="ghost" size="icon" className="shrink-0" onClick={() => setOpen((o) => !o)} aria-label="Menu"><Menu /></Button>
-        <Link to="/home" search={{}} className="flex items-center gap-2 font-display text-xl font-extrabold">
-          <Gamepad2 className="h-7 w-7 text-primary" /><span className="hidden sm:inline text-brand-gradient">FarlandGames</span>
+      <header className="fixed inset-x-0 top-0 z-40 flex h-16 items-center gap-0.5 border-b bg-background/90 px-1.5 backdrop-blur sm:gap-2 sm:px-3">
+        <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0 sm:h-9 sm:w-9" onClick={() => setOpen((o) => !o)} aria-label="Menu"><Menu className="h-4 w-4 sm:h-5 sm:w-5" /></Button>
+        <Link to="/home" search={{}} className="flex shrink-0 items-center gap-2 font-display text-xl font-extrabold">
+          <Gamepad2 className="h-6 w-6 text-primary sm:h-7 sm:w-7" /><span className="hidden sm:inline text-brand-gradient">FarlandGames</span>
         </Link>
         <CommunityHeader />
-        <div className="relative mx-auto min-w-0 flex-1 max-w-xl">
+        <div className="relative mx-auto hidden min-w-0 flex-1 max-w-xl sm:block">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <input
             value={q}
@@ -44,16 +52,25 @@ export function AppShell({ children }: { children: ReactNode }) {
             className="h-10 w-full rounded-full border bg-card pl-9 pr-4 text-sm outline-none focus:ring-2 focus:ring-ring"
           />
         </div>
+        <div className="flex-1 sm:hidden" />
         <BackgroundPicker />
-        <Button variant="ghost" size="icon" className="shrink-0" onClick={toggleTheme} aria-label="Theme">{theme === "dark" ? <Sun /> : <Moon />}</Button>
-        <select aria-label={t("language")} title={t("language")} value={lang} onChange={(e) => setLang(e.target.value as Lang)} className="h-9 shrink-0 rounded-full border bg-card px-2 text-xs font-bold">
+        <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0 sm:h-9 sm:w-9" onClick={toggleTheme} aria-label="Theme">{theme === "dark" ? <Sun className="h-4 w-4 sm:h-5 sm:w-5" /> : <Moon className="h-4 w-4 sm:h-5 sm:w-5" />}</Button>
+        <select aria-label={t("language")} title={t("language")} value={lang} onChange={(e) => setLang(e.target.value as Lang)} className="h-8 w-11 shrink-0 rounded-full border bg-card px-1 text-[11px] font-bold sm:h-9 sm:w-auto sm:px-2 sm:text-xs">
           {(Object.keys(LANGS) as Lang[]).map((l) => <option key={l} value={l}>{l.toUpperCase()} · {LANGS[l]}</option>)}
         </select>
-        {isAdmin && <Button asChild variant="outline" size="sm" className="hidden md:inline-flex"><Link to="/admin"><Shield />{t("admin")}</Link></Button>}
+        {isMod && <Button asChild variant="outline" size="sm" className="hidden md:inline-flex"><Link to="/admin" search={{ tab: isAdmin ? "catalog" : "users" }}><Shield />{t("admin")}</Link></Button>}
         {user ? (
-          <Button variant="ghost" size="sm" onClick={() => supabase.auth.signOut()} title={user.email ?? ""}><User /><span className="hidden lg:inline">{t("logout")}</span><LogOut className="lg:hidden" /></Button>
+          <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
+            {profile && (
+              <Link to="/profile/$username" params={{ username: profile.username }} className="hidden items-center gap-2 rounded-full px-2 py-1 text-sm font-medium hover:bg-accent sm:flex" title={t("myProfile")}>
+                <UserAvatar username={profile.username} avatarUrl={profile.avatar_url} size="sm" />
+                <span className="max-w-[110px] truncate">{profile.username}</span>
+              </Link>
+            )}
+            <Button variant="ghost" size="icon" className="h-8 w-8 sm:h-9 sm:w-auto sm:px-3" onClick={handleSignOut} title={t("logout")} aria-label={t("logout")}><LogOut className="h-4 w-4" /><span className="hidden lg:inline">{t("logout")}</span></Button>
+          </div>
         ) : (
-          <Button asChild size="sm"><Link to="/auth">{t("login")}</Link></Button>
+          <Button asChild size="sm" className="h-8 px-2 text-xs sm:h-9 sm:px-3 sm:text-sm"><Link to="/auth">{t("login")}</Link></Button>
         )}
       </header>
 
@@ -62,8 +79,25 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link to="/home" search={{}} className={item} activeProps={active} activeOptions={{ exact: true, includeSearch: true }}><Home className="h-5 w-5 shrink-0" />{open && t("home")}</Link>
           <Link to="/recent" className={item} activeProps={active}><Clock className="h-5 w-5 shrink-0" />{open && t("recent")}</Link>
           <Link to="/embed-html" className={item} activeProps={active}><Code2 className="h-5 w-5 shrink-0" />{open && t("embedNav")}</Link>
+          <Link to="/buy-farcoins" className={item} activeProps={active}><Coins className="h-5 w-5 shrink-0 text-primary" />{open && t("buyFarcoins")}</Link>
           <Link to="/developers" className={item} activeProps={active}><Code2 className="h-5 w-5 shrink-0" />{open && t('developerPortal')}</Link>
-          {isAdmin && <Link to="/admin" className={item} activeProps={active}><Shield className="h-5 w-5 shrink-0" />{open && t("admin")}</Link>}
+          {user && (
+            <>
+              {open && <p className="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t("myProfile")}</p>}
+              {profile && <Link to="/profile/$username" params={{ username: profile.username }} className={item} activeProps={active}><User className="h-5 w-5 shrink-0" />{open && t("myProfile")}</Link>}
+              <Link to="/settings" className={item} activeProps={active}><Settings className="h-5 w-5 shrink-0" />{open && t("accountSettings")}</Link>
+            </>
+          )}
+          {isMod && (
+            <>
+              {open && <p className="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t("admin")}</p>}
+              {isAdmin && <Link to="/admin" search={{ tab: "catalog" }} className={item} activeProps={active} activeOptions={{ includeSearch: true }}><Shield className="h-5 w-5 shrink-0" />{open && t("admin")}</Link>}
+              <Link to="/admin" search={{ tab: "users" }} className={item} activeProps={active} activeOptions={{ includeSearch: true }}><UserCog className="h-5 w-5 shrink-0" />{open && t("userManagement")}</Link>
+              <Link to="/admin" search={{ tab: "chat" }} className={item} activeProps={active} activeOptions={{ includeSearch: true }}><MessageSquareWarning className="h-5 w-5 shrink-0" />{open && t("chatModeration")}</Link>
+              <Link to="/admin" search={{ tab: "bans" }} className={item} activeProps={active} activeOptions={{ includeSearch: true }}><Ban className="h-5 w-5 shrink-0" />{open && t("activeBans")}</Link>
+              <Link to="/admin" search={{ tab: "logs" }} className={item} activeProps={active} activeOptions={{ includeSearch: true }}><History className="h-5 w-5 shrink-0" />{open && t("moderationHistory")}</Link>
+            </>
+          )}
           {open && <p className="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t("categories")}</p>}
           {CATEGORIES.map((c) => {
             const Icon = ICONS[c] ?? Home;

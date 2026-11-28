@@ -12,13 +12,16 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as BuyFarcoinsRouteImport } from './routes/buy-farcoins'
 import { Route as DevelopersRouteImport } from './routes/developers'
 import { Route as EmbedHtmlRouteImport } from './routes/embed-html'
 import { Route as HomeRouteImport } from './routes/home'
 import { Route as RecentRouteImport } from './routes/recent'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as EmbedSlugRouteImport } from './routes/embed.$slug'
 import { Route as GameSlugRouteImport } from './routes/game.$slug'
 import { Route as PlayIdRouteImport } from './routes/play.$id'
+import { Route as ProfileUsernameRouteImport } from './routes/profile.$username'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -33,6 +36,11 @@ const AdminRoute = AdminRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BuyFarcoinsRoute = BuyFarcoinsRouteImport.update({
+  id: '/buy-farcoins',
+  path: '/buy-farcoins',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DevelopersRoute = DevelopersRouteImport.update({
@@ -55,6 +63,11 @@ const RecentRoute = RecentRouteImport.update({
   path: '/recent',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EmbedSlugRoute = EmbedSlugRouteImport.update({
   id: '/embed/$slug',
   path: '/embed/$slug',
@@ -70,43 +83,57 @@ const PlayIdRoute = PlayIdRouteImport.update({
   path: '/play/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProfileUsernameRoute = ProfileUsernameRouteImport.update({
+  id: '/profile/$username',
+  path: '/profile/$username',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
+  '/buy-farcoins': typeof BuyFarcoinsRoute
   '/developers': typeof DevelopersRoute
   '/embed-html': typeof EmbedHtmlRoute
   '/home': typeof HomeRoute
   '/recent': typeof RecentRoute
+  '/settings': typeof SettingsRoute
   '/embed/$slug': typeof EmbedSlugRoute
   '/game/$slug': typeof GameSlugRoute
   '/play/$id': typeof PlayIdRoute
+  '/profile/$username': typeof ProfileUsernameRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
+  '/buy-farcoins': typeof BuyFarcoinsRoute
   '/developers': typeof DevelopersRoute
   '/embed-html': typeof EmbedHtmlRoute
   '/home': typeof HomeRoute
   '/recent': typeof RecentRoute
+  '/settings': typeof SettingsRoute
   '/embed/$slug': typeof EmbedSlugRoute
   '/game/$slug': typeof GameSlugRoute
   '/play/$id': typeof PlayIdRoute
+  '/profile/$username': typeof ProfileUsernameRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
+  '/buy-farcoins': typeof BuyFarcoinsRoute
   '/developers': typeof DevelopersRoute
   '/embed-html': typeof EmbedHtmlRoute
   '/home': typeof HomeRoute
   '/recent': typeof RecentRoute
+  '/settings': typeof SettingsRoute
   '/embed/$slug': typeof EmbedSlugRoute
   '/game/$slug': typeof GameSlugRoute
   '/play/$id': typeof PlayIdRoute
+  '/profile/$username': typeof ProfileUsernameRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -114,50 +141,62 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/auth'
+    | '/buy-farcoins'
     | '/developers'
     | '/embed-html'
     | '/home'
     | '/recent'
+    | '/settings'
     | '/embed/$slug'
     | '/game/$slug'
     | '/play/$id'
+    | '/profile/$username'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/admin'
     | '/auth'
+    | '/buy-farcoins'
     | '/developers'
     | '/embed-html'
     | '/home'
     | '/recent'
+    | '/settings'
     | '/embed/$slug'
     | '/game/$slug'
     | '/play/$id'
+    | '/profile/$username'
   id:
     | '__root__'
     | '/'
     | '/admin'
     | '/auth'
+    | '/buy-farcoins'
     | '/developers'
     | '/embed-html'
     | '/home'
     | '/recent'
+    | '/settings'
     | '/embed/$slug'
     | '/game/$slug'
     | '/play/$id'
+    | '/profile/$username'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
   AuthRoute: typeof AuthRoute
+  BuyFarcoinsRoute: typeof BuyFarcoinsRoute
   DevelopersRoute: typeof DevelopersRoute
   EmbedHtmlRoute: typeof EmbedHtmlRoute
   HomeRoute: typeof HomeRoute
   RecentRoute: typeof RecentRoute
+  SettingsRoute: typeof SettingsRoute
   EmbedSlugRoute: typeof EmbedSlugRoute
   GameSlugRoute: typeof GameSlugRoute
   PlayIdRoute: typeof PlayIdRoute
+  ProfileUsernameRoute: typeof ProfileUsernameRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -181,6 +220,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/buy-farcoins': {
+      id: '/buy-farcoins'
+      path: '/buy-farcoins'
+      fullPath: '/buy-farcoins'
+      preLoaderRoute: typeof BuyFarcoinsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/developers': {
@@ -211,6 +257,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RecentRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/embed/$slug': {
       id: '/embed/$slug'
       path: '/embed/$slug'
@@ -232,6 +285,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlayIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/profile/$username': {
+      id: '/profile/$username'
+      path: '/profile/$username'
+      fullPath: '/profile/$username'
+      preLoaderRoute: typeof ProfileUsernameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -239,13 +299,16 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
   AuthRoute: AuthRoute,
+  BuyFarcoinsRoute: BuyFarcoinsRoute,
   DevelopersRoute: DevelopersRoute,
   EmbedHtmlRoute: EmbedHtmlRoute,
   HomeRoute: HomeRoute,
   RecentRoute: RecentRoute,
+  SettingsRoute: SettingsRoute,
   EmbedSlugRoute: EmbedSlugRoute,
   GameSlugRoute: GameSlugRoute,
   PlayIdRoute: PlayIdRoute,
+  ProfileUsernameRoute: ProfileUsernameRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

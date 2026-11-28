@@ -13,3 +13,8 @@
 - [x] Simplificar contadores nos jogos, removendo a linha de atividade real sem alterar os registros persistidos.
 - [x] Adicionar fundos publicados pelo Admin e escolha pessoal de tema; verificar publicação e seleção.
 - [x] Fundos só para admins; chat com IA (some ao fechar) e chat de suporte com admins.
+- [x] Buy Farcoins abaixo de Embed/HTML + página de pacotes ilustrativos (aguarda upgrade de plano para Paddle integrada ou ligação Stripe BYOK).
+- [x] Perfis com username único (2–50), avatar editável, perfil público, configurações, saldo privado e cargos visuais (Utilizador/MOD/ADMIN/OWNER) com gestão exclusiva do Owner.
+- [x] Atribuir cargo OWNER a bxelseven@gmail.com.
+- [x] Favoritos sincronizados (botão de coração) e secções na /home (favoritos, populares, recomendados, mais bem avaliados).
+- [x] Banimentos temporários/permanentes com bloqueio imediato, unban automático/manual, gestão de utilizadores, moderação do chat em tempo real e histórico de moderação.

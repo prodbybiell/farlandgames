@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } 
 
 type Row = { id: string; thread_user_id: string; sender_id: string; from_admin: boolean; body: string; created_at: string };
 
-export function SupportChat() {
+export function SupportChat({ triggerLabel }: { triggerLabel?: string } = {}) {
   const { user, isAdmin } = useAuth();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -40,7 +40,13 @@ export function SupportChat() {
     setBusy(false);
   };
   return <Dialog open={open} onOpenChange={v => { setOpen(v); if (!v) setThread(null); }}>
-    <DialogTrigger asChild><Button variant="ghost" size="icon" title="Falar com os admins" aria-label="Falar com os admins"><Headset className="h-5 w-5" /></Button></DialogTrigger>
+    <DialogTrigger asChild>
+      {triggerLabel ? (
+        <Button variant="default"><Headset className="h-4 w-4" />{triggerLabel}</Button>
+      ) : (
+        <Button variant="ghost" size="icon" title="Falar com os admins" aria-label="Falar com os admins"><Headset className="h-5 w-5" /></Button>
+      )}
+    </DialogTrigger>
     <DialogContent className="w-[calc(100%-2rem)] rounded-lg">
       <DialogTitle>{isAdmin ? 'Suporte · conversas' : 'Falar com os admins'}</DialogTitle>
       <DialogDescription>{!user ? 'Entre para falar com a equipe.' : isAdmin ? 'Responda quem abriu o suporte.' : 'Só você e os admins veem esta conversa.'}</DialogDescription>

@@ -39,3 +39,5 @@ use the editor.
 - Queued content uses shared visibility fields and an admin-checked atomic publication function; this keeps catalog, news and tasks hidden until release.
 - Chat is member-only with database validation and one uniquely named Realtime subscription per open chat, cleaned up on close; display names never determine privileges.
 - Site backgrounds use admin-only writes and publication-scoped private storage reads; personal selection stays local and falls back to default when unpublished, keeping drafts hidden and content readable.
+- User accounts store unique usernames and avatar paths in `profiles` while keeping permissions strictly in `user_roles` (`user`, `mod`, `admin`, `owner`) with Owner-only role/style RPCs; username sign-in resolves email only inside a server function to avoid exposing emails to anonymous clients.
+- Bans enforce immediate restriction both via Realtime-driven UI replacement (`BannedScreen`) and server-side RLS/RPC guards (`is_user_banned`), keeping only admin support chat and sign-out reachable while automatically expiring temporary bans by timestamp.

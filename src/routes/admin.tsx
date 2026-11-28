@@ -2,9 +2,10 @@ import { useState } from "react";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Pencil, Trash2 } from "lucide-react";
+import { Ban, Crown, History, LayoutGrid, MessageSquareWarning, Pencil, Trash2, UserCog } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { usePrefs } from "@/lib/i18n";
+import { useAuth } from "@/lib/auth";
 import { CATEGORIES, catKey, slugify, type Game } from "@/lib/games";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,14 +20,25 @@ import { FarcoinsAdmin } from '@/components/FarcoinsAdmin';
 import { VisibilitySelect } from '@/components/VisibilitySelect';
 import { visibilityFields, visibilityOf } from '@/lib/community';
 import { BackgroundAdmin } from '@/components/BackgroundAdmin';
+import { UserManagementAdmin } from '@/components/UserManagementAdmin';
+import { ChatModerationAdmin } from '@/components/ChatModerationAdmin';
+import { ActiveBansAdmin, ModerationHistoryAdmin } from '@/components/BansAndLogsAdmin';
+import { RoleStylesAdmin } from '@/components/RoleStylesAdmin';
+
+type AdminTab = "catalog" | "users" | "chat" | "bans" | "logs" | "roles";
+const VALID_TABS: AdminTab[] = ["catalog", "users", "chat", "bans", "logs", "roles"];
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
+  validateSearch: (s: Record<string, unknown>): { tab?: AdminTab } => {
+    const raw = typeof s["tab"] === "string" ? s["tab"] : undefined;
+    return raw && VALID_TABS.includes(raw as AdminTab) ? { tab: raw as AdminTab } : {};
+  },
   beforeLoad: async () => {
     const { data } = await supabase.auth.getUser();
     if (!data.user) throw redirect({ to: "/auth" });
-    const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: data.user.id, _role: "admin" });
-    if (!isAdmin) throw redirect({ to: "/home", search: {} });
+    const { data: isStaff } = await supabase.rpc("has_role", { _user_id: data.user.id, _role: "mod" });
+    if (!isStaff) throw redirect({ to: "/home", search: {} });
   },
   head: () => ({
     meta: [
@@ -56,6 +68,16 @@ const blank = { title: "", author_name: "FarlandGames", description: "", categor
 
 function Admin() {
   const { t } = usePrefs();
+  const { isAdmin, isOwner } = useAuth();
+  const navigate = Route.useNavigate();
+  const { tab } = Route.useSearch();
+  const activeTab: AdminTab = tab
+    ? (tab === "catalog" && !isAdmin) || (tab === "roles" && !isOwner)
+      ? "users"
+      : tab
+    : isAdmin
+      ? "catalog"
+      : "users";
   const qc = useQueryClient();
   const [form, setForm] = useState<typeof blank>(blank);
   const [editId, setEditId] = useState<string | null>(null);
@@ -63,7 +85,7 @@ function Admin() {
   const [thumbFile, setThumbFile] = useState<File | null>(null);
   const [htmlFile, setHtmlFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
-  const games = useQuery({ queryKey: ["admin-games"], queryFn: async () => (await supabase.from("games").select("*").order("created_at", { ascending: false })).data ?? [] });
+  const games = useQuery({ queryKey: ["admin-games"], enabled: isAdmin && activeTab === "catalog", queryFn: async () => (await supabase.from("games").select("*").order("created_at", { ascending: false })).data ?? [] });
 
   const set = <K extends keyof typeof blank>(k: K, v: (typeof blank)[K]) => setForm((f) => ({ ...f, [k]: v }));
   const reset = () => { setForm(blank); setEditId(null); setThumbFile(null); setHtmlFile(null); };
@@ -104,8 +126,43 @@ function Admin() {
     if (error) toast.error(error.message); else qc.invalidateQueries();
   };
 
+  const setTab = (next: AdminTab) => navigate({ search: { tab: next }, replace: true });
+
   return (
-    <div className="space-y-10">
+    <div className="space-y-8">
+      <nav className="flex flex-wrap gap-2 border-b pb-4" aria-label={t("admin")}>
+        {isAdmin && (
+          <Button size="sm" variant={activeTab === "catalog" ? "default" : "outline"} onClick={() => setTab("catalog")}>
+            <LayoutGrid className="h-4 w-4" />{t("catalogAdmin")}
+          </Button>
+        )}
+        <Button size="sm" variant={activeTab === "users" ? "default" : "outline"} onClick={() => setTab("users")}>
+          <UserCog className="h-4 w-4" />{t("userManagement")}
+        </Button>
+        <Button size="sm" variant={activeTab === "chat" ? "default" : "outline"} onClick={() => setTab("chat")}>
+          <MessageSquareWarning className="h-4 w-4" />{t("chatModeration")}
+        </Button>
+        <Button size="sm" variant={activeTab === "bans" ? "default" : "outline"} onClick={() => setTab("bans")}>
+          <Ban className="h-4 w-4" />{t("activeBans")}
+        </Button>
+        <Button size="sm" variant={activeTab === "logs" ? "default" : "outline"} onClick={() => setTab("logs")}>
+          <History className="h-4 w-4" />{t("moderationHistory")}
+        </Button>
+        {isOwner && (
+          <Button size="sm" variant={activeTab === "roles" ? "default" : "outline"} onClick={() => setTab("roles")}>
+            <Crown className="h-4 w-4" />{t("roleManagement")}
+          </Button>
+        )}
+      </nav>
+
+      {activeTab === "users" && <UserManagementAdmin />}
+      {activeTab === "chat" && <ChatModerationAdmin />}
+      {activeTab === "bans" && <ActiveBansAdmin />}
+      {activeTab === "logs" && <ModerationHistoryAdmin />}
+      {activeTab === "roles" && isOwner && <RoleStylesAdmin />}
+
+      {activeTab === "catalog" && isAdmin && (
+      <div className="space-y-10">
       <BackgroundAdmin />
       <FarcoinsAdmin />
       <CommunityAdmin />
@@ -183,6 +240,8 @@ function Admin() {
           </div>
         )}
       </section>
+      </div>
+      )}
     </div>
   );
 }

@@ -1,10 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Gamepad2 } from "lucide-react";
+import { Flame, Gamepad2, Heart, Sparkles, Star } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { usePrefs } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
 import { catKey, fetchRecent } from "@/lib/games";
+import { computeHomeSections, useFavoriteCounts, useFavoriteIds } from "@/lib/favorites";
 import { GameGrid } from "@/components/GameCard";
 import { AdvertisingPlacement } from '@/components/AdvertisingPlacement';
 import { DailyTasks } from '@/components/DailyTasks';
@@ -36,23 +37,54 @@ function Home() {
     queryFn: async () => (await supabase.from("games").select("*").eq("published", true).order("created_at", { ascending: false })).data ?? [],
   });
   const recent = useQuery({ queryKey: ["recent", user?.id ?? null], queryFn: () => fetchRecent(user?.id ?? null), enabled: ready });
+  const favoriteIds = useFavoriteIds();
+  const favoriteCounts = useFavoriteCounts();
 
   const all = games.data ?? [];
   const term = (q ?? "").toLowerCase().trim();
   const filtered = all.filter((g) => (!category || g.category === category) && (!term || g.title.toLowerCase().includes(term)));
   const filtering = !!term || !!category;
+  const sections = computeHomeSections(all, recent.data ?? [], favoriteIds.data ?? [], favoriteCounts.data ?? {});
 
   return (
     <div className="space-y-10">
       {!filtering && <DailyTasks />}
       {!filtering && !!recent.data?.length && (
         <section>
-          <h2 className="mb-4 text-xl font-bold">{t("recent")}</h2>
+          <h2 className="mb-4 text-xl font-bold">{t("continuePlaying")}</h2>
           <GameGrid games={recent.data.slice(0, 5)} />
         </section>
       )}
+      {!filtering && (user || sections.favorites.length > 0) && (
+        <section>
+          <h2 className="mb-4 flex items-center gap-2 text-xl font-bold"><Heart className="h-5 w-5 text-primary" />{t("favoriteGames")}</h2>
+          {sections.favorites.length > 0 ? (
+            <GameGrid games={sections.favorites} />
+          ) : (
+            <p className="rounded-xl border border-dashed bg-card p-6 text-sm text-muted-foreground">{t("noFavorites")}</p>
+          )}
+        </section>
+      )}
+      {!filtering && sections.popular.length > 0 && (
+        <section>
+          <h2 className="mb-4 flex items-center gap-2 text-xl font-bold"><Flame className="h-5 w-5 text-primary" />{t("popularGames")}</h2>
+          <GameGrid games={sections.popular.slice(0, 5)} />
+        </section>
+      )}
+      {!filtering && sections.recommended.length > 0 && (
+        <section>
+          <h2 className="mb-4 flex items-center gap-2 text-xl font-bold"><Sparkles className="h-5 w-5 text-primary" />{t("recommendedGames")}</h2>
+          <GameGrid games={sections.recommended.slice(0, 5)} />
+        </section>
+      )}
+      {!filtering && sections.topRated.length > 0 && (
+        <section>
+          <h2 className="mb-4 flex items-center gap-2 text-xl font-bold"><Star className="h-5 w-5 text-primary" />{t("topRatedGames")}</h2>
+          <GameGrid games={sections.topRated.slice(0, 5)} />
+        </section>
+      )}
       <section>
-        <h2 className="mb-4 text-xl font-bold">{category ? t(catKey(category)) : t("allGames")}</h2>
+        <h2 className="mb-4 text-xl font-bold">{category ? t(catKey(category)) : t("recentlyAdded")}</h2>
         {games.isLoading ? (
           <p className="text-muted-foreground">{t("loading")}</p>
         ) : filtered.length ? (
