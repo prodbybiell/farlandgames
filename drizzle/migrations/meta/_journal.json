@@ -29,6 +29,13 @@
       "when": 1795881954689,
       "tag": "0003_attach_auth_user_trigger",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795943581506,
+      "tag": "0004_shared_game_activity_and_scoped_chat",
+      "breakpoints": true
     }
   ]
 }

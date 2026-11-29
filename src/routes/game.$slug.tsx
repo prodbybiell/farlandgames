@@ -15,6 +15,7 @@ import { Link } from "@tanstack/react-router";
 import { Coins, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { useFarcoins } from "@/lib/farcoins";
+import { GameChat } from '@/components/GameChat';
 
 export const Route = createFileRoute("/game/$slug")({
   head: () => ({
@@ -43,7 +44,8 @@ function PlayGame() {
   const coins = useFarcoins();
   const [buying, setBuying] = useState(false);
   const owned = useQuery({ queryKey: ["purchase", g?.id, user?.id], enabled: !!g?.is_paid && !!user, queryFn: async () => {
-    const { data, error } = await supabase.from("game_purchases").select("game_id").eq("game_id", g!.id).eq("user_id", user!.id).maybeSingle();
+    if (!g || !user) return false;
+    const { data, error } = await supabase.from("game_purchases").select("game_id").eq("game_id", g.id).eq("user_id", user.id).maybeSingle();
     if (error) throw error; return !!data;
   }});
   const cost = Math.ceil(g?.price ?? 0);
@@ -109,6 +111,7 @@ function PlayGame() {
         </div>
       </div>
       {g.description && <p className="mt-4 whitespace-pre-line text-muted-foreground">{g.description}</p>}
+      <GameChat key={g.id} gameId={g.id} title={g.title} />
       <AdvertisingPlacement placement="game" />
     </div>
   );

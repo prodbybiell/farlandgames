@@ -18,3 +18,8 @@
 - [x] Atribuir cargo OWNER a bxelseven@gmail.com.
 - [x] Favoritos sincronizados (botão de coração) e secções na /home (favoritos, populares, recomendados, mais bem avaliados).
 - [x] Banimentos temporários/permanentes com bloqueio imediato, unban automático/manual, gestão de utilizadores, moderação do chat em tempo real e histórico de moderação.
+
+- [ ] Ativar compras Paddle: aguarda atualização para plano pago, escolhida pelo utilizador; depois criar produtos e ligar checkout.
+- [ ] Chats privados por jogo entre membros, mantendo chat público e suporte.
+- [ ] Contadores partilhados crescentes de playing/visits e likes/dislikes, preservando atividade real.
+- [ ] Testar sincronização, persistência e chats por jogo.

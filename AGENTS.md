@@ -32,7 +32,8 @@ use the editor.
 - Developer submissions are separate from the public catalog; approval uses an admin-checked atomic database function so authors cannot publish themselves.
 - Editing or deleting an approved submission unpublishes its linked game, preventing stale approvals from exposing unreviewed changes.
 - Submission assets use user-ID storage folders and owner/admin access; signed URLs enable the approved game's player to fetch the file.
-- Use shared GameActivity for illustrative game-level numbers; never overwrite persisted visits or distinct-player counters.
+- Use shared GameActivity with one cached get_game_activity query and immutable database time origins for illustrative counters; never overwrite real visits or distinct-player records, so displays stay synchronized and monotonic across sessions.
+- Game chats reuse chat_messages with nullable game_id; global chat filters null and per-game chats filter their game ID, preserving history, server moderation and ban validation.
 - Publisher ads stay disabled until verified publisher setup and consent are ready; limit placements to one below the catalog or game content, never inside the player.
 - Community content is admin-managed through RLS; UTC task rewards use atomic database claims after a server timestamp and minimum wait, preventing duplicate awards without implying gameplay telemetry.
 - Farcoin balances subscribe to owner-filtered changes with effect cleanup; this keeps the header and open chat synchronized without exposing other players' balances.

@@ -19,6 +19,7 @@ export type Database = {
           author_name: string
           body: string
           created_at: string
+          game_id: string | null
           id: string
           user_id: string
         }
@@ -26,6 +27,7 @@ export type Database = {
           author_name: string
           body: string
           created_at?: string
+          game_id?: string | null
           id?: string
           user_id?: string
         }
@@ -33,10 +35,19 @@ export type Database = {
           author_name?: string
           body?: string
           created_at?: string
+          game_id?: string | null
           id?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "chat_messages_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "games"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       daily_tasks: {
         Row: {
@@ -99,6 +110,41 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      game_activity: {
+        Row: {
+          dislikes_base: number
+          game_id: string
+          likes_base: number
+          playing_base: number
+          started_at: string
+          visits_base: number
+        }
+        Insert: {
+          dislikes_base?: number
+          game_id: string
+          likes_base?: number
+          playing_base?: number
+          started_at?: string
+          visits_base?: number
+        }
+        Update: {
+          dislikes_base?: number
+          game_id?: string
+          likes_base?: number
+          playing_base?: number
+          started_at?: string
+          visits_base?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_activity_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: true
+            referencedRelation: "games"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       game_favorites: {
         Row: {
@@ -680,6 +726,16 @@ export type Database = {
         Returns: undefined
       }
       claim_task_reward: { Args: { _task_id: string }; Returns: number }
+      get_game_activity: {
+        Args: never
+        Returns: {
+          dislikes: number
+          game_id: string
+          likes: number
+          playing: number
+          visits: number
+        }[]
+      }
       get_game_favorite_counts: {
         Args: never
         Returns: {

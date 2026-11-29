@@ -31,7 +31,7 @@ export function CommunityHeader() {
     if (error) throw error; return data?.[0] ?? null;
   }});
   const messages = useQuery({ queryKey: ['chat', user?.id], enabled: chatOpen && !!user, queryFn: async () => {
-    const { data, error } = await supabase.from('chat_messages').select('*').order('created_at', { ascending: false }).limit(100);
+    const { data, error } = await supabase.from('chat_messages').select('*').is('game_id', null).order('created_at', { ascending: false }).limit(100);
     if (error) throw error; return (data ?? []).reverse();
   }});
   const roles = usePublicRoles((messages.data ?? []).map((m) => m.user_id));
