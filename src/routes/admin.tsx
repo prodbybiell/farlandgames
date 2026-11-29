@@ -24,6 +24,7 @@ import { UserManagementAdmin } from '@/components/UserManagementAdmin';
 import { ChatModerationAdmin } from '@/components/ChatModerationAdmin';
 import { ActiveBansAdmin, ModerationHistoryAdmin } from '@/components/BansAndLogsAdmin';
 import { RoleStylesAdmin } from '@/components/RoleStylesAdmin';
+import { SiteTextsAdmin } from '@/components/SiteTextsAdmin';
 
 type AdminTab = "catalog" | "users" | "chat" | "bans" | "logs" | "roles";
 const VALID_TABS: AdminTab[] = ["catalog", "users", "chat", "bans", "logs", "roles"];
@@ -64,7 +65,7 @@ async function upload(file: File, folder: string, contentType?: string) {
   return data.signedUrl;
 }
 
-const blank = { title: "", author_name: "FarlandGames", description: "", category: "action", thumbnail_url: "", source_type: "url", source_url: "", redirect_url: "", published: true, pending_update: false, is_paid: false, price: "" };
+const blank = { title: "", author_name: "FarlandGames", description: "", category: "action", thumbnail_url: "", source_type: "url", source_url: "", redirect_url: "", published: true, pending_update: false, is_paid: false, price: "", show_play_button: true, preview_video_url: "" };
 
 function Admin() {
   const { t } = usePrefs();
@@ -94,7 +95,7 @@ function Admin() {
     e.preventDefault();
     setBusy(true);
     try {
-      const row = { ...form, price: form.is_paid && form.price !== "" ? Number(form.price) : null, thumbnail_url: form.thumbnail_url || null, redirect_url: form.redirect_url.trim() || null, slug: slugify(form.title) };
+      const row = { ...form, price: form.is_paid && form.price !== "" ? Number(form.price) : null, thumbnail_url: form.thumbnail_url || null, redirect_url: form.redirect_url.trim() || null, preview_video_url: form.preview_video_url.trim() || null, slug: slugify(form.title) };
       if (thumbMode === "file" && thumbFile) row.thumbnail_url = await upload(thumbFile, "thumbs");
       if (form.source_type === "html" && htmlFile) row.source_url = await upload(htmlFile, "html", "text/html");
       if (!row.source_url) throw new Error(form.source_type === "html" ? t("htmlFile") : t("gameUrl"));
@@ -115,7 +116,7 @@ function Admin() {
 
   const startEdit = (g: Game) => {
     setEditId(g.id);
-    setForm({ title: g.title, author_name: g.author_name, description: g.description, category: g.category, thumbnail_url: g.thumbnail_url ?? "", source_type: g.source_type, source_url: g.source_url, redirect_url: g.redirect_url ?? "", published: g.published, pending_update: g.pending_update, is_paid: g.is_paid, price: g.price === null ? "" : String(g.price) });
+    setForm({ title: g.title, author_name: g.author_name, description: g.description, category: g.category, thumbnail_url: g.thumbnail_url ?? "", source_type: g.source_type, source_url: g.source_url, redirect_url: g.redirect_url ?? "", published: g.published, pending_update: g.pending_update, is_paid: g.is_paid, price: g.price === null ? "" : String(g.price), show_play_button: g.show_play_button, preview_video_url: g.preview_video_url ?? "" });
     setThumbMode("url");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -164,6 +165,7 @@ function Admin() {
       {activeTab === "catalog" && isAdmin && (
       <div className="space-y-10">
       <BackgroundAdmin />
+      <SiteTextsAdmin />
       <FarcoinsAdmin />
       <CommunityAdmin />
       {!AD_PLAN.active && <section className="space-y-3 border-b pb-6">
@@ -214,6 +216,8 @@ function Admin() {
           <p className="text-xs text-muted-foreground">{t("redirectHint")}</p>
         </div>
 
+        <div className="flex items-center gap-2"><Switch id="game-play-screen" checked={form.show_play_button} onCheckedChange={v => set('show_play_button', v)} /><Label htmlFor="game-play-screen">{t('showPlayButton')}</Label></div>
+        {form.show_play_button && <div className="space-y-1"><Label htmlFor="game-preview-video">{t('previewVideo')}</Label><Input id="game-preview-video" type="url" value={form.preview_video_url} onChange={e => set('preview_video_url', e.target.value)} /></div>}
         <VisibilitySelect id="game-visibility" value={visibilityOf(form)} onChange={v => setForm(f => ({ ...f, ...visibilityFields(v) }))} />
         <div className="space-y-3"><div className="flex items-center gap-2"><Switch id="game-paid" checked={form.is_paid} onCheckedChange={v => set("is_paid", v)} /><Label htmlFor="game-paid">{t("paidGame")}</Label></div>{form.is_paid && <div className="space-y-1"><Label htmlFor="game-price">{t("price")}</Label><Input id="game-price" type="number" min="0" step="0.01" value={form.price} onChange={e => set("price", e.target.value)} /></div>}</div>
         <div className="flex gap-2">

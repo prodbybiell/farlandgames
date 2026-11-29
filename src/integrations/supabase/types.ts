@@ -19,6 +19,7 @@ export type Database = {
           author_name: string
           body: string
           created_at: string
+          edited_at: string | null
           game_id: string | null
           id: string
           user_id: string
@@ -27,6 +28,7 @@ export type Database = {
           author_name: string
           body: string
           created_at?: string
+          edited_at?: string | null
           game_id?: string | null
           id?: string
           user_id?: string
@@ -35,6 +37,7 @@ export type Database = {
           author_name?: string
           body?: string
           created_at?: string
+          edited_at?: string | null
           game_id?: string | null
           id?: string
           user_id?: string
@@ -295,9 +298,11 @@ export type Database = {
           pending_update: boolean
           player_count: number
           plays: number
+          preview_video_url: string | null
           price: number | null
           published: boolean
           redirect_url: string | null
+          show_play_button: boolean
           slug: string
           source_type: string
           source_url: string
@@ -316,9 +321,11 @@ export type Database = {
           pending_update?: boolean
           player_count?: number
           plays?: number
+          preview_video_url?: string | null
           price?: number | null
           published?: boolean
           redirect_url?: string | null
+          show_play_button?: boolean
           slug: string
           source_type?: string
           source_url: string
@@ -337,9 +344,11 @@ export type Database = {
           pending_update?: boolean
           player_count?: number
           plays?: number
+          preview_video_url?: string | null
           price?: number | null
           published?: boolean
           redirect_url?: string | null
+          show_play_button?: boolean
           slug?: string
           source_type?: string
           source_url?: string
@@ -504,6 +513,24 @@ export type Database = {
         }
         Relationships: []
       }
+      site_texts: {
+        Row: {
+          content: string
+          lang: string
+          text_key: string
+        }
+        Insert: {
+          content: string
+          lang: string
+          text_key: string
+        }
+        Update: {
+          content?: string
+          lang?: string
+          text_key?: string
+        }
+        Relationships: []
+      }
       support_messages: {
         Row: {
           body: string
@@ -664,6 +691,10 @@ export type Database = {
         Args: { _message_id: string; _reason?: string }
         Returns: undefined
       }
+      admin_edit_chat_message: {
+        Args: { _body: string; _message_id: string }
+        Returns: undefined
+      }
       admin_get_farcoins: {
         Args: { _email: string }
         Returns: {
@@ -766,9 +797,11 @@ export type Database = {
           pending_update: boolean
           player_count: number
           plays: number
+          preview_video_url: string | null
           price: number | null
           published: boolean
           redirect_url: string | null
+          show_play_button: boolean
           slug: string
           source_type: string
           source_url: string

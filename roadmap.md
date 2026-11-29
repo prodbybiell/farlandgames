@@ -23,3 +23,6 @@
 - [ ] Chats privados por jogo entre membros, mantendo chat público e suporte.
 - [ ] Contadores partilhados crescentes de playing/visits e likes/dislikes, preservando atividade real.
 - [ ] Testar sincronização, persistência e chats por jogo.
+
+- [ ] Admin: editar textos do site e mensagens do chat sem usar créditos.
+- [ ] Jogos: apresentação com imagem/vídeo, nome e botão Play opcional configurável pelo Admin.

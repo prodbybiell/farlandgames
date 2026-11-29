@@ -16,6 +16,8 @@ import { Coins, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { useFarcoins } from "@/lib/farcoins";
 import { GameChat } from '@/components/GameChat';
+import { GameIntro } from '@/components/GameIntro';
+import { waitsForPlay } from '@/lib/game-presentation';
 
 export const Route = createFileRoute("/game/$slug")({
   head: () => ({
@@ -38,6 +40,7 @@ function PlayGame() {
   const qc = useQueryClient();
   const frameWrap = useRef<HTMLDivElement>(null);
   const [html, setHtml] = useState<string | null>(null);
+  const [startedGameId, setStartedGameId] = useState<string | null>(null);
 
   const game = useQuery({ queryKey: ["game", slug], queryFn: async () => (await supabase.from("games").select("*").eq("slug", slug).maybeSingle()).data });
   const g = game.data;
@@ -50,6 +53,7 @@ function PlayGame() {
   }});
   const cost = Math.ceil(g?.price ?? 0);
   const locked = !!g?.is_paid && !owned.data;
+  const waiting = !!g && waitsForPlay(g.show_play_button, g.id, startedGameId);
   const buy = async () => {
     if (!g || !user) return; setBuying(true);
     try { const { data, error } = await supabase.rpc("purchase_game", { _game_id: g.id }); if (error) throw error;
@@ -58,8 +62,8 @@ function PlayGame() {
   };
 
   useEffect(() => {
-    if (g?.redirect_url) (window.top ?? window).location.href = g.redirect_url;
-  }, [g?.redirect_url]);
+    if (g?.redirect_url && !locked && !waiting) (window.top ?? window).location.href = g.redirect_url;
+  }, [g?.redirect_url, locked, waiting]);
 
   useEffect(() => {
     if (!g || !ready) return;
@@ -72,15 +76,18 @@ function PlayGame() {
 
   useEffect(() => {
     setHtml(null);
-    if (g?.source_type === "html" && !locked) fetch(g.source_url).then((r) => r.text()).then(setHtml);
-  }, [g?.id, locked]);
+    if (g?.source_type !== 'html' || locked || waiting) return;
+    const controller = new AbortController();
+    fetch(g.source_url, { signal: controller.signal }).then((r) => r.text()).then(setHtml).catch(e => { if (!controller.signal.aborted) toast.error((e as Error).message); });
+    return () => controller.abort();
+  }, [g?.id, g?.source_url, locked, waiting]);
 
   if (game.isLoading) return <p className="text-muted-foreground">{t("loading")}</p>;
   if (!g) return <p className="text-lg">{t("notFound")}</p>;
 
   return (
     <div className="mx-auto max-w-5xl">
-      <div ref={frameWrap} className="aspect-video overflow-hidden rounded-xl bg-card ring-1 ring-border shadow-glow">
+      <div ref={frameWrap} className="aspect-video min-h-[280px] overflow-hidden rounded-xl bg-card ring-1 ring-border shadow-glow sm:min-h-0">
         {locked ? (
           <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
             <Lock className="h-10 w-10 text-primary" />
@@ -90,7 +97,7 @@ function PlayGame() {
             : (coins.data ?? 0) >= cost ? <Button disabled={buying} onClick={buy}><Coins />{t("buyFor")} {cost} Farcoins</Button>
             : <><p className="max-w-md text-sm text-muted-foreground">{t("notEnoughCoins")} ({coins.data ?? 0}/{cost})</p><Button asChild variant="outline"><Link to="/home" search={{}}>{t("dailyTasks")}</Link></Button></>}
           </div>
-        ) : g.source_type === "html" ? (
+        ) : waiting ? <GameIntro game={g} onPlay={() => setStartedGameId(g.id)} /> : g.source_type === "html" ? (
           html !== null ? <iframe title={g.title} srcDoc={html} className="h-full w-full" allow="autoplay; fullscreen; gamepad" sandbox="allow-scripts allow-pointer-lock allow-same-origin" /> : <div className="flex h-full items-center justify-center text-muted-foreground">{t("loading")}</div>
         ) : (
           <iframe title={g.title} src={g.source_url} className="h-full w-full" allow="autoplay; fullscreen; gamepad" allowFullScreen />

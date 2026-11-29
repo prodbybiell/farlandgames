@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { useSiteTexts } from '@/lib/site-texts';
 
 const en = {
+  siteTexts: 'Site texts', textField: 'Text to change', textContent: 'Text content', restoreText: 'Restore default', showPlayButton: 'Show Play before starting', previewVideo: 'Preview video URL (optional)', editedMessage: 'edited', composeChat: 'Write in chat', chatChannel: 'Chat destination', globalChat: 'Global chat',
   themeColor: 'Theme color', language: 'Language', siteThemes: 'Site themes', defaultBackground: 'Default background', manageBackgrounds: 'Site backgrounds', backgroundName: 'Background name', backgroundImage: 'Background image', noBackgrounds: 'No backgrounds published yet.', backgroundFileError: 'Choose a PNG, JPG or WebP image up to 10 MB.', deleteBackgroundConfirm: 'Delete this background?',
   farcoins: 'Farcoins', reward: 'Reward', minSeconds: 'Minimum time in game (seconds)', rewardCoins: 'Farcoins reward', playGame: 'Play / Open game', claimCoins: 'Claim Farcoins', claimed: 'Claimed', secondsLeft: 's left', openFirst: 'Open the game to start the timer', readyClaim: 'Ready to claim!', manageCoins: 'Manage user Farcoins', userEmail: 'User e-mail', find: 'Find', currentBalance: 'Current balance', setBalance: 'Set balance', addRemove: 'Add / remove', amount: 'Amount', userNotFound: 'No user with this e-mail.', publishNow: 'Publish now', nextUpdate: 'Save for next update', hiddenDraft: 'Hidden', awaitingUpdate: 'Awaiting update', publishUpdate: 'Publish update', publishUpdateConfirm: 'Publish every queued item now?', publishedCount: 'items published', nothingQueued: 'Nothing queued.', visibility: 'Visibility', paidGame: 'Paid game', price: 'Price (optional)', mustBuy: 'This game must be purchased before playing.', purchased: 'Game unlocked!', buyFor: 'Buy for', signInToBuy: 'Sign in to buy', notEnoughCoins: 'You don\'t have enough Farcoins. Complete daily tasks to earn more!',
   news: 'Latest update', noNews: 'No updates published yet.', newsTitle: 'Update title', newsBody: 'What changed?', manageNews: 'Site updates', dailyTasks: 'Daily game tasks', noTasks: 'No tasks for today.', taskTitle: 'Task title', taskDescription: 'Goal', taskDate: 'Day (UTC)', taskGame: 'Game', completeTask: 'Mark completed', completedTask: 'Completed', signInTasks: 'Log in to complete tasks', chat: 'Player chat', noMessages: 'No messages yet.', chatName: 'Display name', chatMessage: 'Message', sendMessage: 'Send message', signInChat: 'Log in to join the chat', loadError: 'Could not load. Try again.', retry: 'Retry', confirmCommunityDelete: 'Delete this item?', taskSelfReported: 'Self-reported completion', todayUtc: 'Today · UTC',
@@ -58,6 +60,7 @@ const en = {
   badgeTextColor: "Text color", badgeBgColor: "Badge background", roleLabel: "Badge label",
 };
 const pt: typeof en = {
+  siteTexts: 'Textos do site', textField: 'Texto a alterar', textContent: 'Conteúdo do texto', restoreText: 'Restaurar padrão', showPlayButton: 'Mostrar Play antes de iniciar', previewVideo: 'URL do vídeo de apresentação (opcional)', editedMessage: 'editada', composeChat: 'Escrever no chat', chatChannel: 'Destino da mensagem', globalChat: 'Chat geral',
   themeColor: 'Cor do tema', language: 'Idioma', siteThemes: 'Temas do site', defaultBackground: 'Fundo padrão', manageBackgrounds: 'Fundos do site', backgroundName: 'Nome do fundo', backgroundImage: 'Imagem do fundo', noBackgrounds: 'Nenhum fundo publicado ainda.', backgroundFileError: 'Escolha uma imagem PNG, JPG ou WebP de até 10 MB.', deleteBackgroundConfirm: 'Excluir este fundo?',
   farcoins: 'Farcoins', reward: 'Recompensa', minSeconds: 'Tempo mínimo no jogo (segundos)', rewardCoins: 'Recompensa em Farcoins', playGame: 'Jogar / Abrir jogo', claimCoins: 'Resgatar Farcoins', claimed: 'Resgatado', secondsLeft: 's restantes', openFirst: 'Abra o jogo para iniciar a contagem', readyClaim: 'Pronto para resgatar!', manageCoins: 'Gerenciar Farcoins de usuários', userEmail: 'E-mail do usuário', find: 'Buscar', currentBalance: 'Saldo atual', setBalance: 'Definir saldo', addRemove: 'Adicionar / remover', amount: 'Quantidade', userNotFound: 'Nenhum usuário com este e-mail.', publishNow: 'Publicar agora', nextUpdate: 'Guardar para próxima update', hiddenDraft: 'Oculto', awaitingUpdate: 'Aguardando update', publishUpdate: 'Publicar update', publishUpdateConfirm: 'Publicar agora todos os itens da fila?', publishedCount: 'itens publicados', nothingQueued: 'Nada na fila.', visibility: 'Visibilidade', paidGame: 'Jogo pago', price: 'Preço (opcional)', mustBuy: 'Este jogo precisa ser comprado antes de jogar.', purchased: 'Jogo liberado!', buyFor: 'Comprar por', signInToBuy: 'Entre para comprar', notEnoughCoins: 'Você não tem Farcoins suficientes. Faça as tarefas diárias para ganhar mais!',
   news: 'Última atualização', noNews: 'Nenhuma novidade publicada ainda.', newsTitle: 'Título da atualização', newsBody: 'O que mudou?', manageNews: 'Novidades do site', dailyTasks: 'Tarefas diárias de jogos', noTasks: 'Nenhuma tarefa para hoje.', taskTitle: 'Título da tarefa', taskDescription: 'Objetivo', taskDate: 'Dia (UTC)', taskGame: 'Jogo', completeTask: 'Marcar concluída', completedTask: 'Concluída', signInTasks: 'Entrar para concluir tarefas', chat: 'Chat dos jogadores', noMessages: 'Nenhuma mensagem ainda.', chatName: 'Nome no chat', chatMessage: 'Mensagem', sendMessage: 'Enviar mensagem', signInChat: 'Entrar para participar do chat', loadError: 'Não foi possível carregar. Tente novamente.', retry: 'Tentar novamente', confirmCommunityDelete: 'Excluir este item?', taskSelfReported: 'Conclusão informada pelo jogador', todayUtc: 'Hoje · UTC',
@@ -128,12 +131,15 @@ export const LANGS = { en: "English", pt: "Português", es: "Español", fr: "Fra
 export type Lang = keyof typeof LANGS;
 export type TKey = keyof typeof en;
 const dicts: Record<Lang, Partial18> = { en, pt, es, fr, de, it, ja, ru };
+export const TEXT_KEYS = Object.keys(en) as TKey[];
+export const baseText = (lang: Lang, key: TKey): string => dicts[lang][key] ?? en[key];
 export const HUES = [285, 0, 25, 50, 90, 145, 175, 200, 230, 255, 320, 345];
 
 type Ctx = { lang: Lang; setLang: (l: Lang) => void; t: (k: TKey) => string; theme: "dark" | "light"; toggleTheme: () => void; hue: number; setHue: (h: number) => void };
 const PrefsContext = createContext<Ctx | null>(null);
 
 export function PrefsProvider({ children }: { children: ReactNode }) {
+  const texts = useSiteTexts();
   const [lang, setLangState] = useState<Lang>("en");
   const [hue, setHueState] = useState(285);
   useEffect(() => { document.documentElement.style.setProperty("--hue", String(hue)); }, [hue]);
@@ -151,7 +157,7 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
   }, [theme, lang]);
   const setLang = (l: Lang) => { setLangState(l); localStorage.setItem("fg-lang", l); };
   const toggleTheme = () => setTheme((p) => { const n = p === "dark" ? "light" : "dark"; localStorage.setItem("fg-theme", n); return n; });
-  return <PrefsContext.Provider value={{ lang, setLang, t: (k) => dicts[lang][k] ?? en[k], theme, toggleTheme, hue, setHue }}>{children}</PrefsContext.Provider>;
+  return <PrefsContext.Provider value={{ lang, setLang, t: (k) => texts.data?.[`${lang}:${k}`] ?? baseText(lang, k), theme, toggleTheme, hue, setHue }}>{children}</PrefsContext.Provider>;
 }
 export function usePrefs() {
   const c = useContext(PrefsContext);

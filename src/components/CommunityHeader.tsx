@@ -76,6 +76,7 @@ export function CommunityHeader() {
                 <div className="flex flex-wrap items-center gap-2">
                   <UserIdentity username={m.author_name} role={roles.data?.[m.user_id] ?? 'user'} />
                   <time className="shrink-0 text-xs text-muted-foreground">{new Date(m.created_at).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' })}</time>
+                  {m.edited_at && <span className="text-xs text-muted-foreground">{t('editedMessage')}</span>}
                 </div>
                 <p className="mt-0.5 whitespace-pre-wrap break-words text-sm">{m.body}</p>
               </div>

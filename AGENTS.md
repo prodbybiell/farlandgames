@@ -34,6 +34,9 @@ use the editor.
 - Submission assets use user-ID storage folders and owner/admin access; signed URLs enable the approved game's player to fetch the file.
 - Use shared GameActivity with one cached get_game_activity query and immutable database time origins for illustrative counters; never overwrite real visits or distinct-player records, so displays stay synchronized and monotonic across sessions.
 - Game chats reuse chat_messages with nullable game_id; global chat filters null and per-game chats filter their game ID, preserving history, server moderation and ban validation.
+- Site text overrides are plain strings keyed by translation key and language with admin-only writes; sharing them through PrefsProvider allows content changes without executable code.
+- Chat edits use an admin-checked RPC that preserves authorship and logs before/after text; ordinary users cannot update messages directly.
+- Game and embed players share GameIntro and honor each game's optional Play gate before loading or redirecting to gameplay, preserving purchase locks.
 - Publisher ads stay disabled until verified publisher setup and consent are ready; limit placements to one below the catalog or game content, never inside the player.
 - Community content is admin-managed through RLS; UTC task rewards use atomic database claims after a server timestamp and minimum wait, preventing duplicate awards without implying gameplay telemetry.
 - Farcoin balances subscribe to owner-filtered changes with effect cleanup; this keeps the header and open chat synchronized without exposing other players' balances.
