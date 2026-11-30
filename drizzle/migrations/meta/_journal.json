@@ -43,6 +43,13 @@
       "when": 1795943786107,
       "tag": "0005_admin_text_editor_chat_edits_and_game_intro",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796027430604,
+      "tag": "0006_festivals_rewards_friends_achievements",
+      "breakpoints": true
     }
   ]
 }

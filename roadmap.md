@@ -26,3 +26,11 @@
 
 - [ ] Admin: editar textos do site e mensagens do chat sem usar créditos.
 - [ ] Jogos: apresentação com imagem/vídeo, nome e botão Play opcional configurável pelo Admin.
+
+- [ ] Festa del Henricaco: ativação ao vivo, pacotes editáveis, distribuição e cinco desafios com entrada de 15 e recompensa de 25 Farcoins.
+- [ ] Festa do Tejo: votações criadas por Admin/Owner, com até dez opções e avisos ao vivo.
+- [ ] Loja: criadores apoiados e códigos de Farcoins/jogos administrados com resgate seguro.
+- [ ] Amigos: pedidos pelo perfil ou link, aceitar/remover amizades.
+- [ ] Conquistas: definições no Admin, seis raridades, desbloqueio por ações verificadas e aba pessoal.
+- [ ] Apresentação de jogos: fundo separado, Play, capa e trailer por link ou MP4.
+- [ ] Verificar novos fluxos autenticados, permissões, regras de recompensas e layout móvel.

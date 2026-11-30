@@ -14,6 +14,80 @@ export type Database = {
   }
   public: {
     Tables: {
+      achievements: {
+        Row: {
+          action: string
+          created_at: string
+          description: string
+          id: string
+          published: boolean
+          rarity: string
+          title: string
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          description?: string
+          id?: string
+          published?: boolean
+          rarity: string
+          title: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          description?: string
+          id?: string
+          published?: boolean
+          rarity?: string
+          title?: string
+        }
+        Relationships: []
+      }
+      challenge_entries: {
+        Row: {
+          activation_id: string
+          challenge_id: string
+          completed_at: string | null
+          created_at: string
+          evidence: string
+          id: string
+          reviewed_by: string | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          activation_id: string
+          challenge_id: string
+          completed_at?: string | null
+          created_at?: string
+          evidence?: string
+          id?: string
+          reviewed_by?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          activation_id?: string
+          challenge_id?: string
+          completed_at?: string | null
+          created_at?: string
+          evidence?: string
+          id?: string
+          reviewed_by?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "challenge_entries_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "festival_challenges"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       chat_messages: {
         Row: {
           author_name: string
@@ -48,6 +122,76 @@ export type Database = {
             columns: ["game_id"]
             isOneToOne: false
             referencedRelation: "games"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      code_redemptions: {
+        Row: {
+          code_id: string
+          created_at: string
+          user_id: string
+        }
+        Insert: {
+          code_id: string
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          code_id?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "code_redemptions_code_id_fkey"
+            columns: ["code_id"]
+            isOneToOne: false
+            referencedRelation: "reward_codes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      content_creators: {
+        Row: {
+          code: string
+          id: string
+          name: string
+          published: boolean
+        }
+        Insert: {
+          code: string
+          id?: string
+          name: string
+          published?: boolean
+        }
+        Update: {
+          code?: string
+          id?: string
+          name?: string
+          published?: boolean
+        }
+        Relationships: []
+      }
+      creator_support: {
+        Row: {
+          creator_id: string
+          user_id: string
+        }
+        Insert: {
+          creator_id: string
+          user_id: string
+        }
+        Update: {
+          creator_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "creator_support_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: false
+            referencedRelation: "content_creators"
             referencedColumns: ["id"]
           },
         ]
@@ -111,6 +255,220 @@ export type Database = {
           balance?: number
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      farcoin_orders: {
+        Row: {
+          coins: number
+          created_at: string
+          creator_id: string | null
+          id: string
+          package_id: string | null
+          price_cents: number
+          provider_transaction_id: string
+          user_id: string
+        }
+        Insert: {
+          coins: number
+          created_at?: string
+          creator_id?: string | null
+          id?: string
+          package_id?: string | null
+          price_cents: number
+          provider_transaction_id: string
+          user_id: string
+        }
+        Update: {
+          coins?: number
+          created_at?: string
+          creator_id?: string | null
+          id?: string
+          package_id?: string | null
+          price_cents?: number
+          provider_transaction_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "farcoin_orders_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: false
+            referencedRelation: "content_creators"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "farcoin_orders_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "farcoin_packages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      farcoin_packages: {
+        Row: {
+          coins: number
+          festival_coins: number | null
+          festival_price_cents: number | null
+          id: string
+          price_cents: number
+          published: boolean
+          sort_order: number
+        }
+        Insert: {
+          coins: number
+          festival_coins?: number | null
+          festival_price_cents?: number | null
+          id: string
+          price_cents: number
+          published?: boolean
+          sort_order?: number
+        }
+        Update: {
+          coins?: number
+          festival_coins?: number | null
+          festival_price_cents?: number | null
+          id?: string
+          price_cents?: number
+          published?: boolean
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      festival_challenges: {
+        Row: {
+          description: string
+          game_id: string | null
+          id: string
+          slot: number
+          title: string
+        }
+        Insert: {
+          description?: string
+          game_id?: string | null
+          id?: string
+          slot: number
+          title: string
+        }
+        Update: {
+          description?: string
+          game_id?: string | null
+          id?: string
+          slot?: number
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "festival_challenges_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "games"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      festival_polls: {
+        Row: {
+          created_at: string
+          id: string
+          options: string[]
+          published: boolean
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          options: string[]
+          published?: boolean
+          title: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          options?: string[]
+          published?: boolean
+          title?: string
+        }
+        Relationships: []
+      }
+      festival_votes: {
+        Row: {
+          created_at: string
+          option_index: number
+          poll_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          option_index: number
+          poll_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          option_index?: number
+          poll_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "festival_votes_poll_id_fkey"
+            columns: ["poll_id"]
+            isOneToOne: false
+            referencedRelation: "festival_polls"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      festivals: {
+        Row: {
+          activation_id: string
+          active: boolean
+          ends_at: string
+          id: string
+          name: string
+          starts_at: string
+        }
+        Insert: {
+          activation_id?: string
+          active?: boolean
+          ends_at?: string
+          id: string
+          name: string
+          starts_at?: string
+        }
+        Update: {
+          activation_id?: string
+          active?: boolean
+          ends_at?: string
+          id?: string
+          name?: string
+          starts_at?: string
+        }
+        Relationships: []
+      }
+      friendships: {
+        Row: {
+          created_at: string
+          id: string
+          recipient_id: string
+          requester_id: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          recipient_id: string
+          requester_id: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          recipient_id?: string
+          requester_id?: string
+          status?: string
         }
         Relationships: []
       }
@@ -204,23 +562,33 @@ export type Database = {
       game_purchases: {
         Row: {
           created_at: string
+          creator_id: string | null
           game_id: string
           price: number
           user_id: string
         }
         Insert: {
           created_at?: string
+          creator_id?: string | null
           game_id: string
           price?: number
           user_id: string
         }
         Update: {
           created_at?: string
+          creator_id?: string | null
           game_id?: string
           price?: number
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "game_purchases_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: false
+            referencedRelation: "content_creators"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "game_purchases_game_id_fkey"
             columns: ["game_id"]
@@ -294,6 +662,7 @@ export type Database = {
           created_by: string | null
           description: string
           id: string
+          intro_background_url: string | null
           is_paid: boolean
           pending_update: boolean
           player_count: number
@@ -317,6 +686,7 @@ export type Database = {
           created_by?: string | null
           description?: string
           id?: string
+          intro_background_url?: string | null
           is_paid?: boolean
           pending_update?: boolean
           player_count?: number
@@ -340,6 +710,7 @@ export type Database = {
           created_by?: string | null
           description?: string
           id?: string
+          intro_background_url?: string | null
           is_paid?: boolean
           pending_update?: boolean
           player_count?: number
@@ -428,6 +799,47 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "recently_played_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "games"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reward_codes: {
+        Row: {
+          active: boolean
+          code: string
+          coins: number
+          expires_at: string | null
+          game_id: string | null
+          id: string
+          max_uses: number
+          uses: number
+        }
+        Insert: {
+          active?: boolean
+          code: string
+          coins?: number
+          expires_at?: string | null
+          game_id?: string | null
+          id?: string
+          max_uses?: number
+          uses?: number
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          coins?: number
+          expires_at?: string | null
+          game_id?: string | null
+          id?: string
+          max_uses?: number
+          uses?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reward_codes_game_id_fkey"
             columns: ["game_id"]
             isOneToOne: false
             referencedRelation: "games"
@@ -610,6 +1022,32 @@ export type Database = {
           },
         ]
       }
+      user_achievements: {
+        Row: {
+          achievement_id: string
+          unlocked_at: string
+          user_id: string
+        }
+        Insert: {
+          achievement_id: string
+          unlocked_at?: string
+          user_id: string
+        }
+        Update: {
+          achievement_id?: string
+          unlocked_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_achievements_achievement_id_fkey"
+            columns: ["achievement_id"]
+            isOneToOne: false
+            referencedRelation: "achievements"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_bans: {
         Row: {
           banned_by: string
@@ -757,6 +1195,13 @@ export type Database = {
         Returns: undefined
       }
       claim_task_reward: { Args: { _task_id: string }; Returns: number }
+      festival_poll_results: {
+        Args: { _poll_id: string }
+        Returns: {
+          option_index: number
+          votes: number
+        }[]
+      }
       get_game_activity: {
         Args: never
         Returns: {
@@ -793,6 +1238,7 @@ export type Database = {
           created_by: string | null
           description: string
           id: string
+          intro_background_url: string | null
           is_paid: boolean
           pending_update: boolean
           player_count: number
@@ -833,6 +1279,10 @@ export type Database = {
       increment_plays: { Args: { _game_id: string }; Returns: undefined }
       is_user_banned: { Args: { _user_id: string }; Returns: boolean }
       is_username_available: { Args: { _username: string }; Returns: boolean }
+      join_festival_challenge: {
+        Args: { _challenge_id: string }
+        Returns: number
+      }
       owner_set_user_role: {
         Args: {
           _new_role: Database["public"]["Enums"]["app_role"]
@@ -855,6 +1305,18 @@ export type Database = {
         Args: { _game_id: string; _player_key: string }
         Returns: undefined
       }
+      redeem_reward_code: { Args: { _code: string }; Returns: number }
+      refresh_user_achievements: { Args: never; Returns: undefined }
+      request_friendship: { Args: { _username: string }; Returns: undefined }
+      require_event_user: { Args: never; Returns: string }
+      respond_friendship: {
+        Args: { _accept: boolean; _friendship_id: string }
+        Returns: undefined
+      }
+      review_festival_challenge: {
+        Args: { _approve: boolean; _entry_id: string }
+        Returns: undefined
+      }
       review_game_submission: {
         Args: { _approve: boolean; _submission_id: string }
         Returns: string
@@ -863,7 +1325,16 @@ export type Database = {
         Args: { _role: Database["public"]["Enums"]["app_role"] }
         Returns: number
       }
+      set_creator_support: { Args: { _creator_id: string }; Returns: undefined }
       start_task_session: { Args: { _task_id: string }; Returns: string }
+      submit_festival_challenge: {
+        Args: { _entry_id: string; _evidence: string }
+        Returns: undefined
+      }
+      vote_festival_poll: {
+        Args: { _option_index: number; _poll_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin" | "user" | "mod" | "owner"
