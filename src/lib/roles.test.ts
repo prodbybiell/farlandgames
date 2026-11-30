@@ -24,6 +24,9 @@ const makeGame = (id: string, overrides: Partial<Game> = {}): Game => ({
   author_name: 'FarlandGames',
   is_paid: false,
   price: null,
+  intro_background_url: null,
+  preview_video_url: null,
+  show_play_button: true,
   ...overrides,
 });
 
