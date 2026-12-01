@@ -25,6 +25,8 @@ import { ChatModerationAdmin } from '@/components/ChatModerationAdmin';
 import { ActiveBansAdmin, ModerationHistoryAdmin } from '@/components/BansAndLogsAdmin';
 import { RoleStylesAdmin } from '@/components/RoleStylesAdmin';
 import { SiteTextsAdmin } from '@/components/SiteTextsAdmin';
+import { FestivalAdmin } from '@/components/FestivalAdmin';
+import { RewardsAdmin } from '@/components/RewardsAdmin';
 
 type AdminTab = "catalog" | "users" | "chat" | "bans" | "logs" | "roles";
 const VALID_TABS: AdminTab[] = ["catalog", "users", "chat", "bans", "logs", "roles"];
@@ -65,7 +67,7 @@ async function upload(file: File, folder: string, contentType?: string) {
   return data.signedUrl;
 }
 
-const blank = { title: "", author_name: "FarlandGames", description: "", category: "action", thumbnail_url: "", source_type: "url", source_url: "", redirect_url: "", published: true, pending_update: false, is_paid: false, price: "", show_play_button: true, preview_video_url: "" };
+const blank = { title: "", author_name: "FarlandGames", description: "", category: "action", thumbnail_url: "", source_type: "url", source_url: "", redirect_url: "", published: true, pending_update: false, is_paid: false, price: "", show_play_button: true, preview_video_url: "", intro_background_url: "" };
 
 function Admin() {
   const { t } = usePrefs();
@@ -85,18 +87,22 @@ function Admin() {
   const [thumbMode, setThumbMode] = useState<"file" | "url">("file");
   const [thumbFile, setThumbFile] = useState<File | null>(null);
   const [htmlFile, setHtmlFile] = useState<File | null>(null);
+  const [videoFile, setVideoFile] = useState<File | null>(null);
+  const [introFile, setIntroFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const games = useQuery({ queryKey: ["admin-games"], enabled: isAdmin && activeTab === "catalog", queryFn: async () => (await supabase.from("games").select("*").order("created_at", { ascending: false })).data ?? [] });
 
   const set = <K extends keyof typeof blank>(k: K, v: (typeof blank)[K]) => setForm((f) => ({ ...f, [k]: v }));
-  const reset = () => { setForm(blank); setEditId(null); setThumbFile(null); setHtmlFile(null); };
+  const reset = () => { setForm(blank); setEditId(null); setThumbFile(null); setHtmlFile(null); setVideoFile(null); setIntroFile(null); };
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
     try {
-      const row = { ...form, price: form.is_paid && form.price !== "" ? Number(form.price) : null, thumbnail_url: form.thumbnail_url || null, redirect_url: form.redirect_url.trim() || null, preview_video_url: form.preview_video_url.trim() || null, slug: slugify(form.title) };
+      const row = { ...form, price: form.is_paid && form.price !== "" ? Number(form.price) : null, thumbnail_url: form.thumbnail_url || null, redirect_url: form.redirect_url.trim() || null, preview_video_url: form.preview_video_url.trim() || null, intro_background_url: form.intro_background_url.trim() || null, slug: slugify(form.title) };
       if (thumbMode === "file" && thumbFile) row.thumbnail_url = await upload(thumbFile, "thumbs");
+      if (videoFile) row.preview_video_url = await upload(videoFile, "videos", "video/mp4");
+      if (introFile) row.intro_background_url = await upload(introFile, "thumbs");
       if (form.source_type === "html" && htmlFile) row.source_url = await upload(htmlFile, "html", "text/html");
       if (!row.source_url) throw new Error(form.source_type === "html" ? t("htmlFile") : t("gameUrl"));
       let { error } = editId ? await supabase.from("games").update({ ...row, updated_at: new Date().toISOString() }).eq("id", editId) : await supabase.from("games").insert(row);
@@ -116,7 +122,8 @@ function Admin() {
 
   const startEdit = (g: Game) => {
     setEditId(g.id);
-    setForm({ title: g.title, author_name: g.author_name, description: g.description, category: g.category, thumbnail_url: g.thumbnail_url ?? "", source_type: g.source_type, source_url: g.source_url, redirect_url: g.redirect_url ?? "", published: g.published, pending_update: g.pending_update, is_paid: g.is_paid, price: g.price === null ? "" : String(g.price), show_play_button: g.show_play_button, preview_video_url: g.preview_video_url ?? "" });
+    setForm({ title: g.title, author_name: g.author_name, description: g.description, category: g.category, thumbnail_url: g.thumbnail_url ?? "", source_type: g.source_type, source_url: g.source_url, redirect_url: g.redirect_url ?? "", published: g.published, pending_update: g.pending_update, is_paid: g.is_paid, price: g.price === null ? "" : String(g.price), show_play_button: g.show_play_button, preview_video_url: g.preview_video_url ?? "", intro_background_url: g.intro_background_url ?? "" });
+    setVideoFile(null); setIntroFile(null); setThumbFile(null); setHtmlFile(null);
     setThumbMode("url");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -167,6 +174,8 @@ function Admin() {
       <BackgroundAdmin />
       <SiteTextsAdmin />
       <FarcoinsAdmin />
+      <FestivalAdmin />
+      <RewardsAdmin />
       <CommunityAdmin />
       {!AD_PLAN.active && <section className="space-y-3 border-b pb-6">
         <h2 className="text-xl font-bold">{t('advertising')}</h2>
@@ -217,7 +226,7 @@ function Admin() {
         </div>
 
         <div className="flex items-center gap-2"><Switch id="game-play-screen" checked={form.show_play_button} onCheckedChange={v => set('show_play_button', v)} /><Label htmlFor="game-play-screen">{t('showPlayButton')}</Label></div>
-        {form.show_play_button && <div className="space-y-1"><Label htmlFor="game-preview-video">{t('previewVideo')}</Label><Input id="game-preview-video" type="url" value={form.preview_video_url} onChange={e => set('preview_video_url', e.target.value)} /></div>}
+        {form.show_play_button && <div className="space-y-4"><div className="space-y-1"><Label htmlFor="game-intro-background">Fundo da apresentação (URL)</Label><Input id="game-intro-background" type="url" value={form.intro_background_url} onChange={e=>{set('intro_background_url',e.target.value);setIntroFile(null);}} /></div><div className="space-y-1"><Label htmlFor="game-intro-file">Enviar fundo da apresentação</Label><Input id="game-intro-file" type="file" accept="image/*" onChange={e=>setIntroFile(e.target.files?.[0]??null)}/></div><div className="space-y-1"><Label htmlFor="game-preview-video">Trailer (YouTube ou MP4)</Label><Input id="game-preview-video" type="url" value={form.preview_video_url} onChange={e => {set('preview_video_url', e.target.value);setVideoFile(null);}} /></div><div className="space-y-1"><Label htmlFor="game-preview-file">Enviar trailer MP4</Label><Input id="game-preview-file" type="file" accept="video/mp4,.mp4" onChange={e=>setVideoFile(e.target.files?.[0]??null)}/></div></div>}
         <VisibilitySelect id="game-visibility" value={visibilityOf(form)} onChange={v => setForm(f => ({ ...f, ...visibilityFields(v) }))} />
         <div className="space-y-3"><div className="flex items-center gap-2"><Switch id="game-paid" checked={form.is_paid} onCheckedChange={v => set("is_paid", v)} /><Label htmlFor="game-paid">{t("paidGame")}</Label></div>{form.is_paid && <div className="space-y-1"><Label htmlFor="game-price">{t("price")}</Label><Input id="game-price" type="number" min="0" step="0.01" value={form.price} onChange={e => set("price", e.target.value)} /></div>}</div>
         <div className="flex gap-2">

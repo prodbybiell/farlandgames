@@ -1,10 +1,15 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { Coins, CreditCard, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { useFestivals, useFestivalClock } from '@/lib/festivals';
+import { effectivePackage, festivalIsActive } from '@/lib/festival-rules';
+import { CreatorSupport } from '@/components/CreatorSupport';
+import { RewardCodeForm } from '@/components/RewardCodeForm';
 import { useAuth } from '@/lib/auth';
 import { useFarcoins } from '@/lib/farcoins';
 import { usePrefs } from '@/lib/i18n';
-import { ILLUSTRATIVE_FARCOIN_PACKAGES, type FarcoinPackage } from '@/lib/farcoin-packages';
 import { Button } from '@/components/ui/button';
 
 export const Route = createFileRoute('/buy-farcoins')({
@@ -25,16 +30,20 @@ function BuyFarcoinsPage() {
   const { t, lang } = usePrefs();
   const { user } = useAuth();
   const balance = useFarcoins();
+  const { data: festivals = [] } = useFestivals();
+  const now = useFestivalClock();
+  const active = festivals.some(f => f.id === 'henricaco' && festivalIsActive(f, now));
+  const packages = useQuery({ queryKey: ['farcoin-packages'], queryFn: async () => {
+    const { data, error } = await supabase.from('farcoin_packages').select('*').eq('published',true).order('sort_order');
+    if (error) throw error; return data ?? [];
+  }});
 
-  const handleBuy = (pkg: FarcoinPackage) => {
+  const handleBuy = () => {
     if (!user) {
       toast.info(t('signInToBuy'));
       return;
     }
-    if (!pkg.providerPriceId) {
-      toast.info(t('checkoutNotConnected'));
-      return;
-    }
+    toast.info(t('checkoutNotConnected'));
   };
 
   return (
@@ -59,11 +68,15 @@ function BuyFarcoinsPage() {
       </header>
 
       <p className="rounded-xl border border-dashed bg-card/70 px-4 py-3 text-sm text-muted-foreground">
-        {t('packagesIllustrativeNote')}
+        {t('checkoutNotConnected')}
       </p>
+      <CreatorSupport />
 
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {ILLUSTRATIVE_FARCOIN_PACKAGES.map((pkg) => (
+        {(packages.data ?? []).map((p) => {
+          const effective = effectivePackage(p, active);
+          const pkg = { id:p.id, coins:effective.coins, priceLabel:new Intl.NumberFormat(lang,{style:'currency',currency:'EUR'}).format(effective.priceCents/100), popular:false, bonusLabel:active && p.festival_coins !== null ? 'Festa del Henricaco' : '' };
+          return (
           <article
             key={pkg.id}
             className={`flex flex-col justify-between rounded-2xl bg-card p-6 ring-1 transition ${
@@ -96,7 +109,7 @@ function BuyFarcoinsPage() {
                 <Button
                   className="w-full"
                   variant={pkg.popular ? 'default' : 'outline'}
-                  onClick={() => handleBuy(pkg)}
+                  onClick={handleBuy}
                 >
                   <CreditCard className="h-4 w-4" />
                   {t('buyPackage')}
@@ -108,8 +121,12 @@ function BuyFarcoinsPage() {
               )}
             </div>
           </article>
-        ))}
+        );})}
       </div>
+      {packages.isPending && <p>{t('loading')}</p>}
+      {packages.isError && <p className="text-destructive">Não foi possível carregar os pacotes.</p>}
+      {!packages.isPending && !packages.isError && !packages.data?.length && <p className="text-muted-foreground">Ainda não há pacotes publicados.</p>}
+      <RewardCodeForm />
     </div>
   );
 }

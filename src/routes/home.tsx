@@ -9,6 +9,7 @@ import { computeHomeSections, useFavoriteCounts, useFavoriteIds } from "@/lib/fa
 import { GameGrid } from "@/components/GameCard";
 import { AdvertisingPlacement } from '@/components/AdvertisingPlacement';
 import { DailyTasks } from '@/components/DailyTasks';
+import { FestivalHome } from '@/components/FestivalHome';
 
 export const Route = createFileRoute("/home")({
   validateSearch: (s: Record<string, unknown>): { q?: string | undefined; category?: string | undefined } => ({
@@ -48,6 +49,7 @@ function Home() {
 
   return (
     <div className="space-y-10">
+      {!filtering && <FestivalHome />}
       {!filtering && <DailyTasks />}
       {!filtering && !!recent.data?.length && (
         <section>

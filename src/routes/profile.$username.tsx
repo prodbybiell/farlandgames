@@ -9,6 +9,9 @@ import { signAvatarUrl, type AppRole } from '@/lib/roles';
 import { UserAvatar, UserIdentity } from '@/components/RoleBadge';
 import { GameGrid } from '@/components/GameCard';
 import { Button } from '@/components/ui/button';
+import { FriendsPanel } from '@/components/FriendsPanel';
+import { AchievementsPanel } from '@/components/AchievementsPanel';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 
 export const Route = createFileRoute('/profile/$username')({
   head: () => ({
@@ -56,7 +59,8 @@ function PublicProfilePage() {
     queryKey: ['profile-recent', profile?.user_id],
     enabled: !!profile?.user_id,
     queryFn: async () => {
-      const { data, error } = await supabase.rpc('get_profile_recent_games', { _user_id: profile!.user_id });
+      if (!profile) return [];
+      const { data, error } = await supabase.rpc('get_profile_recent_games', { _user_id: profile.user_id });
       if (error) throw error;
       return data ?? [];
     },
@@ -97,6 +101,8 @@ function PublicProfilePage() {
         )}
       </section>
 
+      {!isOwn && <FriendsPanel targetUsername={profile.username} />}
+      {isOwn && <Tabs defaultValue="friends" className="space-y-4"><TabsList><TabsTrigger value="friends">Amigos</TabsTrigger><TabsTrigger value="achievements">Conquistas</TabsTrigger></TabsList><TabsContent value="friends"><FriendsPanel /></TabsContent><TabsContent value="achievements"><AchievementsPanel /></TabsContent></Tabs>}
       <section className="space-y-4">
         <h2 className="flex items-center gap-2 text-xl font-bold">
           <Clock className="h-5 w-5 text-primary" />

@@ -12,6 +12,7 @@ import { CommunityHeader } from '@/components/CommunityHeader';
 import { BackgroundPicker } from '@/components/BackgroundPicker';
 import { BannedScreen } from '@/components/BannedScreen';
 import { UserAvatar } from '@/components/RoleBadge';
+import { FestivalAnnouncements } from '@/components/FestivalAnnouncements';
 
 const ICONS: Record<string, typeof Home> = { action: Swords, adventure: Compass, puzzle: Puzzle, racing: Car, sports: Trophy, shooting: Crosshair, casual: Smile, multiplayer: Users };
 const CONTACT = CONTACT_EMAIL;
@@ -107,7 +108,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className={`min-w-0 pt-16 transition-all ${open ? "md:pl-56 pl-16" : "pl-16"}`}>
-        <main className="mx-auto min-h-[calc(100vh-4rem)] max-w-7xl p-3 sm:p-6">{children}</main>
+        <main className="mx-auto min-h-[calc(100vh-4rem)] max-w-7xl p-3 sm:p-6"><FestivalAnnouncements />{children}</main>
         <footer className="border-t bg-card px-6 py-8">
           <div className="mx-auto flex max-w-7xl flex-col gap-6 md:flex-row md:items-start md:justify-between">
             <div>
