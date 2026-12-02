@@ -58,6 +58,10 @@ const en = {
   searchChatMessages: "Search chat messages...", messageDeleted: "Message deleted.",
   roleUpdated: "Role updated!", roleStyleUpdated: "Role style updated!", ownerOnlyRoles: "Only the Owner can manage roles and badge colors.",
   badgeTextColor: "Text color", badgeBgColor: "Badge background", roleLabel: "Badge label",
+  continueWithGoogle: "Continue with Google", continueWithApple: "Continue with Apple", continueWithMicrosoft: "Continue with Microsoft",
+  orContinueWith: "or with email", socialAuthFailed: "Could not complete sign-in. Try again.",
+  adminAi: "Admin AI", adminAiIntro: "Ask to inspect or change any site data, or attach images, HTML games, or MP4 trailers to upload and publish.",
+  adminAiPlaceholder: "Ask the Admin AI to read or update the site...", adminAiStop: "Stop", adminAiClear: "Clear",
 };
 const pt: typeof en = {
   siteTexts: 'Textos do site', textField: 'Texto a alterar', textContent: 'Conteúdo do texto', restoreText: 'Restaurar padrão', showPlayButton: 'Mostrar Play antes de iniciar', previewVideo: 'URL do vídeo de apresentação (opcional)', editedMessage: 'editada', composeChat: 'Escrever no chat', chatChannel: 'Destino da mensagem', globalChat: 'Chat geral',
@@ -116,6 +120,10 @@ const pt: typeof en = {
   searchChatMessages: "Pesquisar mensagens do chat...", messageDeleted: "Mensagem apagada.",
   roleUpdated: "Cargo atualizado!", roleStyleUpdated: "Estilo do cargo atualizado!", ownerOnlyRoles: "Apenas o Owner pode gerir cargos e cores de distintivos.",
   badgeTextColor: "Cor do texto", badgeBgColor: "Fundo do distintivo", roleLabel: "Rótulo do cargo",
+  continueWithGoogle: "Continuar com Google", continueWithApple: "Continuar com a Apple", continueWithMicrosoft: "Continuar com Microsoft",
+  orContinueWith: "ou com e-mail", socialAuthFailed: "Não foi possível concluir o login. Tente novamente.",
+  adminAi: "IA Admin", adminAiIntro: "Peça para consultar ou alterar qualquer dado do site, ou anexe imagens, jogos HTML ou trailers MP4 para enviar e publicar.",
+  adminAiPlaceholder: "Peça à IA Admin para consultar ou alterar o site...", adminAiStop: "Parar", adminAiClear: "Limpar",
 };
 
 const chatKeys = ['home','recent','categories','search','login','logout','chat','noMessages','chatName','chatMessage','sendMessage','signInChat','siteThemes','defaultBackground','themeColor','language','play','loading','retry','allGames','news','dailyTasks'] as const;

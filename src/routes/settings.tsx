@@ -8,6 +8,7 @@ import { useFarcoins } from '@/lib/farcoins';
 import { usePrefs } from '@/lib/i18n';
 import { validateUsername } from '@/lib/roles';
 import { UserAvatar, UserIdentity } from '@/components/RoleBadge';
+import { PasswordInput } from '@/components/PasswordInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -189,11 +190,11 @@ function SettingsPage() {
         <h2 className="flex items-center gap-2 text-lg font-bold"><KeyRound className="h-5 w-5 text-primary" />{t('changePassword')}</h2>
         <div className="space-y-1">
           <Label htmlFor="cur-pw">{t('currentPassword')}</Label>
-          <Input id="cur-pw" type="password" required value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} />
+          <PasswordInput id="cur-pw" required autoComplete="current-password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} />
         </div>
         <div className="space-y-1">
           <Label htmlFor="new-pw">{t('newPassword')}</Label>
-          <Input id="new-pw" type="password" required minLength={6} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
+          <PasswordInput id="new-pw" required minLength={6} autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
         </div>
         <Button type="submit" disabled={busyPw}>{busyPw ? t('loading') : t('changePassword')}</Button>
       </form>

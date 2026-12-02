@@ -1,11 +1,14 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { usePrefs } from "@/lib/i18n";
+import { useAuth } from "@/lib/auth";
 import { validateUsername } from "@/lib/roles";
 import { signInWithIdentifier } from "@/lib/auth.functions";
+import { SocialAuthButtons } from "@/components/SocialAuthButtons";
+import { PasswordInput } from "@/components/PasswordInput";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -26,6 +29,7 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   const { t } = usePrefs();
+  const { user, ready } = useAuth();
   const navigate = useNavigate();
   const signInServer = useServerFn(signInWithIdentifier);
   const [mode, setMode] = useState<"login" | "signup">("login");
@@ -34,6 +38,10 @@ function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (ready && user) navigate({ to: "/home", search: {}, replace: true });
+  }, [ready, user, navigate]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -93,6 +101,12 @@ function AuthPage() {
   return (
     <div className="mx-auto mt-10 max-w-sm rounded-2xl bg-card p-8 ring-1 ring-border">
       <h1 className="mb-6 text-2xl font-bold">{mode === "login" ? t("login") : t("signup")}</h1>
+      <SocialAuthButtons disabled={busy} />
+      <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
+        <span className="h-px flex-1 bg-border" />
+        <span>{t("orContinueWith")}</span>
+        <span className="h-px flex-1 bg-border" />
+      </div>
       <form onSubmit={submit} className="space-y-4">
         {mode === "login" ? (
           <div className="space-y-1">
@@ -112,7 +126,7 @@ function AuthPage() {
             </div>
           </>
         )}
-        <div className="space-y-1"><Label htmlFor="pw">{t("password")}</Label><Input id="pw" type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} /></div>
+        <div className="space-y-1"><Label htmlFor="pw">{t("password")}</Label><PasswordInput id="pw" required minLength={6} autoComplete={mode === "login" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} /></div>
         <Button type="submit" className="w-full" disabled={busy}>{mode === "login" ? t("login") : t("signup")}</Button>
       </form>
       <button onClick={() => setMode(mode === "login" ? "signup" : "login")} className="mt-4 text-sm text-cyan hover:underline">

@@ -1,0 +1,172 @@
+import { createClient } from "@supabase/supabase-js";
+import { streamResponse, GatewayError, type ResponsesInputItem } from "@lovable.dev/ai-gateway";
+import type { Database } from "@/integrations/supabase/types";
+import { MAX_ADMIN_AI_ATTACHMENTS, MAX_ADMIN_AI_MESSAGES, type AdminAiMessage, type AdminAiSseEvent } from "./admin-ai-types";
+import { buildAdminSiteSnapshot } from "./admin-ai-context.server";
+import { ADMIN_AI_TOOLS, executeAdminTool } from "./admin-ai-tools.server";
+
+const MAX_TOOL_ROUNDS = 8;
+
+function createAuthedClient(url: string, key: string, token: string) {
+  return createClient<Database>(url, key, {
+    auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
+    global: {
+      headers: { Authorization: `Bearer ${token}` },
+      fetch: (input, init) => {
+        const h = new Headers(typeof Request !== "undefined" && input instanceof Request ? input.headers : undefined);
+        if (init?.headers) new Headers(init.headers).forEach((v, k) => h.set(k, v));
+        if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`) h.delete("Authorization");
+        h.set("apikey", key);
+        return fetch(input, { ...init, headers: h });
+      },
+    },
+  });
+}
+
+function formatMessages(messages: AdminAiMessage[]): ResponsesInputItem[] {
+  return messages.slice(-MAX_ADMIN_AI_MESSAGES).map((m) => {
+    const attachNote = m.attachments?.length
+      ? `\n\n[Arquivos enviados pelo admin prontos para usar:\n${m.attachments
+          .slice(0, MAX_ADMIN_AI_ATTACHMENTS)
+          .map((a) => `- nome="${a.name}" tipo="${a.kind}" bucket="${a.bucket}" path="${a.path}" url="${a.url ?? ""}"`)
+          .join("\n")}]`
+      : "";
+    return {
+      role: m.role === "assistant" ? ("assistant" as const) : ("user" as const),
+      content: `${String(m.content ?? "").slice(0, 4000)}${attachNote}`,
+    };
+  });
+}
+
+export async function handleAdminAiRequest(request: Request): Promise<Response> {
+  const url = process.env["SUPABASE_URL"];
+  const pubKey = process.env["SUPABASE_PUBLISHABLE_KEY"];
+  if (!url || !pubKey) return Response.json({ error: "Backend indisponível." }, { status: 500 });
+
+  const authHeader = request.headers.get("authorization") ?? "";
+  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+  if (!token || token.split(".").length !== 3) return Response.json({ error: "Não autenticado." }, { status: 401 });
+
+  const supabase = createAuthedClient(url, pubKey, token);
+  const { data: claimsData, error: claimsErr } = await supabase.auth.getClaims(token);
+  const userId = claimsData?.claims?.sub;
+  if (claimsErr || !userId) return Response.json({ error: "Sessão inválida." }, { status: 401 });
+
+  const [adminRes, ownerRes] = await Promise.all([
+    supabase.rpc("has_role", { _user_id: userId, _role: "admin" }),
+    supabase.rpc("has_role", { _user_id: userId, _role: "owner" }),
+  ]);
+  if (!adminRes.data) return Response.json({ error: "Apenas administradores podem usar a IA Admin." }, { status: 403 });
+  const caller = { userId, isOwner: Boolean(ownerRes.data) };
+
+  let body: { messages?: AdminAiMessage[] };
+  try {
+    body = (await request.json()) as { messages?: AdminAiMessage[] };
+  } catch {
+    return Response.json({ error: "JSON inválido." }, { status: 400 });
+  }
+  if (!Array.isArray(body.messages) || body.messages.length === 0) {
+    return Response.json({ error: "Envie pelo menos uma mensagem." }, { status: 400 });
+  }
+
+  const encoder = new TextEncoder();
+  const send = (ctrl: ReadableStreamDefaultController<Uint8Array>, event: AdminAiSseEvent) => {
+    ctrl.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
+  };
+
+  const stream = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      let mutated = false;
+      try {
+        send(controller, { type: "status", text: "Lendo dados atuais do site..." });
+        const snapshot = await buildAdminSiteSnapshot(supabase, caller);
+        const instructions = [
+          "Você é a IA Oficial do Painel Admin da FarlandGames.",
+          "Você conhece todos os dados atuais do site (incluídos abaixo em JSON) e tem ferramentas reais para criar, editar, publicar e excluir itens no banco de dados.",
+          "Regras importantes:",
+          "- Responda no mesmo idioma do administrador (padrão: português).",
+          "- Quando o administrador anexar arquivos (imagens, .html ou .mp4), use diretamente o `url` (para thumbnail_url, intro_background_url, preview_video_url ou source_url de jogos HTML) ou o `path` (para image_path de site_backgrounds).",
+          "- Para criar um fundo do site, use manage_background com op='create' e o image_path do bucket site-backgrounds.",
+          "- Para editar textos do site, use manage_site_text com uma chave válida de reference.siteTextKeys.",
+          "- Só o Owner pode alterar cargos ou estilos de cargo; se caller.role não for 'owner', avise com clareza.",
+          "- Após executar alterações, confirme objetivamente o que foi alterado.",
+          "- Nunca invente IDs ou dados: use os IDs do snapshot ou chame read_site_data.",
+          "",
+          "DADOS ATUAIS DO SITE (JSON):",
+          JSON.stringify(snapshot),
+        ].join("\n");
+
+        const input: ResponsesInputItem[] = formatMessages(body.messages!);
+
+        for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
+          if (request.signal.aborted) break;
+          send(controller, { type: "status", text: round === 0 ? "Analisando pedido..." : "Continuando..." });
+
+          const gwStream = await streamResponse(
+            {
+              model: "openai/gpt-6-astra",
+              instructions,
+              input,
+              tools: ADMIN_AI_TOOLS,
+              tool_choice: "auto",
+            },
+            { signal: request.signal },
+          );
+
+          const toolCalls: Array<{ call_id: string; name: string; arguments: string }> = [];
+
+          for await (const ev of gwStream) {
+            if (ev.type === "response.output_text.delta" && typeof ev.delta === "string") {
+              send(controller, { type: "delta", text: ev.delta });
+            } else if (ev.type === "response.output_item.done" && ev.item.type === "function_call") {
+              toolCalls.push({
+                call_id: ev.item.call_id,
+                name: ev.item.name,
+                arguments: ev.item.arguments,
+              });
+            }
+          }
+
+          if (toolCalls.length === 0) break;
+
+          for (const call of toolCalls) {
+            send(controller, { type: "status", text: `Executando ${call.name}...` });
+            let parsedArgs: Record<string, unknown> = {};
+            try {
+              parsedArgs = JSON.parse(call.arguments || "{}") as Record<string, unknown>;
+            } catch {
+              parsedArgs = {};
+            }
+            const res = await executeAdminTool(supabase, caller, call.name, parsedArgs);
+            if (res.mutated) mutated = true;
+            send(controller, { type: "action", action: { tool: call.name, label: res.label, ok: res.ok, summary: res.summary } });
+            input.push({ type: "function_call", call_id: call.call_id, name: call.name, arguments: call.arguments });
+            input.push({ type: "function_call_output", call_id: call.call_id, output: JSON.stringify(res) });
+          }
+        }
+
+        send(controller, { type: "done", mutated });
+      } catch (err) {
+        if (request.signal.aborted) {
+          send(controller, { type: "done", mutated });
+        } else if (err instanceof GatewayError) {
+          const msg = err.code === "rate_limited" ? "Muitas solicitações agora. Aguarde alguns segundos e tente novamente." : "A IA não conseguiu responder agora. Tente novamente.";
+          send(controller, { type: "error", message: msg });
+        } else {
+          console.error("[admin-ai]", err);
+          send(controller, { type: "error", message: "Erro interno ao processar a solicitação." });
+        }
+      } finally {
+        controller.close();
+      }
+    },
+  });
+
+  return new Response(stream, {
+    headers: {
+      "Content-Type": "text/event-stream; charset=utf-8",
+      "Cache-Control": "no-store",
+      Connection: "keep-alive",
+    },
+  });
+}

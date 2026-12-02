@@ -102,6 +102,66 @@ body { isolation: isolate; }
   h1, h2, h3 { font-family: var(--font-display); }
 }
 
+/* Official social sign-in button themes (Google / Apple / Microsoft guidelines) */
+.btn-oauth-google {
+  background-color: #ffffff;
+  border: 1px solid #747775;
+  color: #1f1f1f;
+  font-family: "Google Sans", var(--font-sans);
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 20px;
+  padding-inline: 12px;
+  gap: 10px;
+}
+.btn-oauth-google:hover { background-color: #f7f8f8; }
+.dark .btn-oauth-google {
+  background-color: #131314;
+  border-color: #8e918f;
+  color: #e3e3e3;
+}
+.dark .btn-oauth-google:hover { background-color: #1f1f21; }
+
+.btn-oauth-apple {
+  background-color: #000000;
+  border: 1px solid #000000;
+  color: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, system-ui, var(--font-sans);
+  font-weight: 500;
+  font-size: 17px;
+  line-height: 1;
+  padding-inline: 16px;
+  gap: 8px;
+}
+.btn-oauth-apple:hover { background-color: #1a1a1a; }
+.btn-oauth-apple .apple-logo-img { filter: brightness(0) invert(1); }
+.dark .btn-oauth-apple {
+  background-color: #ffffff;
+  border-color: #ffffff;
+  color: #000000;
+}
+.dark .btn-oauth-apple:hover { background-color: #f0f0f0; }
+.dark .btn-oauth-apple .apple-logo-img { filter: brightness(0); }
+
+.btn-oauth-microsoft {
+  background-color: #ffffff;
+  border: 1px solid #8c8c8c;
+  color: #1f1f1f;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 20px;
+  padding-inline: 12px;
+  gap: 10px;
+}
+.btn-oauth-microsoft:hover { background-color: #f5f5f5; }
+.dark .btn-oauth-microsoft {
+  background-color: #2f2f2f;
+  border-color: #8c8c8c;
+  color: #ffffff;
+}
+.dark .btn-oauth-microsoft:hover { background-color: #3a3a3a; }
+
 /* Hide the "Edit with Lovable" badge injected on published deployments,
    plus any link or frame pointing at lovable.dev. The badge is added to the
    live page after load, so these rules keep it out of view at any size. */

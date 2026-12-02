@@ -34,3 +34,7 @@
 - [ ] Conquistas: definições no Admin, seis raridades, desbloqueio por ações verificadas e aba pessoal.
 - [ ] Apresentação de jogos: fundo separado, Play, capa e trailer por link ou MP4.
 - [ ] Verificar novos fluxos autenticados, permissões, regras de recompensas e layout móvel.
+- [ ] Login social com Google, Apple (com ícone enviado pelo utilizador) e Microsoft (GitHub não suportado no Lovable Cloud).
+- [ ] IA no Painel Admin com acesso completo aos dados do site, alterações reais e upload de itens.
+- [ ] Botão de visualizar senha nos campos de senha.
+- [ ] Adicionar mais de 150 conquistas reais e desbloqueáveis no sistema.
