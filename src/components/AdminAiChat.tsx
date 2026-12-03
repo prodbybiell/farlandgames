@@ -1,0 +1,220 @@
+import { useEffect, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Bot, CheckCircle2, FileUp, Paperclip, Send, Sparkles, Square, Trash2, User, XCircle } from "lucide-react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { usePrefs } from "@/lib/i18n";
+import {
+  MAX_ADMIN_AI_ATTACHMENTS,
+  classifyAdminUpload,
+  type AdminAiAttachment,
+  type AdminAiMessage,
+  type AdminAiSseEvent,
+  type UploadTarget,
+} from "@/lib/admin-ai-types";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+
+const LONG_SIGNED_URL = 60 * 60 * 24 * 365 * 10;
+const TARGETS: { value: UploadTarget; label: string }[] = [
+  { value: "auto", label: "Detetar automaticamente" },
+  { value: "background", label: "Fundo do site" },
+  { value: "thumb", label: "Capa de jogo" },
+  { value: "intro_bg", label: "Fundo da apresentação" },
+  { value: "html", label: "Jogo HTML" },
+  { value: "video", label: "Trailer MP4" },
+];
+
+async function uploadAttachments(files: File[], target: UploadTarget): Promise<AdminAiAttachment[]> {
+  const uploaded: { bucket: "game-assets" | "site-backgrounds"; path: string }[] = [];
+  try {
+    const result: AdminAiAttachment[] = [];
+    for (const file of files) {
+      const plan = classifyAdminUpload(file, target);
+      if (!plan.ok) throw new Error(`${file.name}: ${plan.error}`);
+      const path = plan.folder
+        ? `${plan.folder}/${crypto.randomUUID()}-${plan.safeName}`
+        : `${crypto.randomUUID()}/${plan.safeName}`;
+      const { error } = await supabase.storage.from(plan.bucket).upload(path, file, {
+        contentType: plan.contentType,
+        upsert: false,
+      });
+      if (error) throw error;
+      uploaded.push({ bucket: plan.bucket, path });
+      let url: string | null = null;
+      if (plan.bucket === "game-assets") {
+        const signed = await supabase.storage.from(plan.bucket).createSignedUrl(path, LONG_SIGNED_URL);
+        if (signed.error) throw signed.error;
+        url = signed.data.signedUrl;
+      }
+      result.push({ name: file.name, kind: plan.kind, mimeType: plan.contentType, bucket: plan.bucket, path, url });
+    }
+    return result;
+  } catch (error) {
+    await Promise.all(uploaded.map((item) => supabase.storage.from(item.bucket).remove([item.path])));
+    throw error;
+  }
+}
+
+function parseEventBlock(block: string): AdminAiSseEvent | null {
+  const data = block.split("\n").filter((line) => line.startsWith("data:")).map((line) => line.slice(5).trim()).join("\n");
+  if (!data) return null;
+  try {
+    return JSON.parse(data) as AdminAiSseEvent;
+  } catch {
+    return null;
+  }
+}
+
+export function AdminAiChat() {
+  const { t } = usePrefs();
+  const qc = useQueryClient();
+  const [messages, setMessages] = useState<AdminAiMessage[]>([]);
+  const [prompt, setPrompt] = useState("");
+  const [files, setFiles] = useState<File[]>([]);
+  const [target, setTarget] = useState<UploadTarget>("auto");
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState("");
+  const [error, setError] = useState("");
+  const abortRef = useRef<AbortController | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => () => abortRef.current?.abort(), []);
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+  }, [messages, status]);
+
+  const updateLastAssistant = (update: (message: AdminAiMessage) => AdminAiMessage) => {
+    setMessages((current) => current.map((message, index) => index === current.length - 1 && message.role === "assistant" ? update(message) : message));
+  };
+
+  const send = async (event?: React.FormEvent) => {
+    event?.preventDefault();
+    const content = prompt.trim();
+    if (busy || (!content && files.length === 0)) return;
+    setBusy(true);
+    setError("");
+    setStatus(files.length ? "Enviando arquivos..." : "Preparando pedido...");
+    const controller = new AbortController();
+    abortRef.current = controller;
+    try {
+      const attachments = files.length ? await uploadAttachments(files, target) : [];
+      const userMessage: AdminAiMessage = { role: "user", content: content || "Use estes arquivos no site.", attachments };
+      const requestMessages = [...messages, userMessage];
+      setMessages([...requestMessages, { role: "assistant", content: "" }]);
+      setPrompt("");
+      setFiles([]);
+      if (fileRef.current) fileRef.current.value = "";
+
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token) throw new Error("Inicie sessão novamente para usar a IA Admin.");
+      const response = await fetch("/api/admin-ai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ messages: requestMessages }),
+        signal: controller.signal,
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null) as { error?: string } | null;
+        throw new Error(body?.error || `A IA respondeu com erro ${response.status}.`);
+      }
+      if (!response.body) throw new Error("A resposta da IA não pôde ser lida.");
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      const consume = (eventData: AdminAiSseEvent) => {
+        if (eventData.type === "status") setStatus(eventData.text);
+        if (eventData.type === "delta") updateLastAssistant((message) => ({ ...message, content: message.content + eventData.text }));
+        if (eventData.type === "action") updateLastAssistant((message) => ({ ...message, actions: [...(message.actions ?? []), eventData.action] }));
+        if (eventData.type === "error") setError(eventData.message);
+        if (eventData.type === "done") {
+          setStatus("");
+          if (eventData.mutated) void qc.invalidateQueries();
+        }
+      };
+      while (true) {
+        const { done, value } = await reader.read();
+        buffer += decoder.decode(value, { stream: !done });
+        const blocks = buffer.split("\n\n");
+        buffer = blocks.pop() ?? "";
+        for (const block of blocks) {
+          const parsed = parseEventBlock(block);
+          if (parsed) consume(parsed);
+        }
+        if (done) break;
+      }
+      const finalEvent = parseEventBlock(buffer);
+      if (finalEvent) consume(finalEvent);
+      setStatus("");
+    } catch (caught) {
+      if (controller.signal.aborted) {
+        updateLastAssistant((message) => ({ ...message, content: message.content || "Resposta interrompida." }));
+      } else {
+        const message = caught instanceof Error ? caught.message : "Não foi possível concluir o pedido.";
+        setError(message);
+        toast.error(message);
+      }
+      setStatus("");
+    } finally {
+      setBusy(false);
+      abortRef.current = null;
+    }
+  };
+
+  return (
+    <section className="overflow-hidden rounded-2xl border bg-card ring-1 ring-border">
+      <header className="flex flex-wrap items-start justify-between gap-3 border-b bg-muted/30 p-5">
+        <div className="space-y-1">
+          <h1 className="flex items-center gap-2 text-2xl font-bold"><Sparkles className="h-6 w-6 text-primary" />{t("adminAi")}</h1>
+          <p className="max-w-3xl text-sm text-muted-foreground">{t("adminAiIntro")}</p>
+        </div>
+        <Button type="button" variant="outline" size="sm" disabled={busy || messages.length === 0} onClick={() => { setMessages([]); setError(""); }}>
+          <Trash2 className="h-4 w-4" />{t("adminAiClear")}
+        </Button>
+      </header>
+
+      <div ref={scrollRef} className="max-h-[34rem] min-h-72 space-y-5 overflow-y-auto p-4 sm:p-6" aria-live="polite">
+        {messages.length === 0 && (
+          <div className="mx-auto max-w-2xl py-8 text-center">
+            <Bot className="mx-auto mb-4 h-12 w-12 text-primary" />
+            <h2 className="font-semibold">O que quer alterar na FarlandGames?</h2>
+            <p className="mt-2 text-sm text-muted-foreground">Exemplos: “liste os jogos ocultos”, “publique esta imagem como fundo” ou “crie um jogo com o HTML e a capa anexados”.</p>
+          </div>
+        )}
+        {messages.map((message, index) => (
+          <article key={index} className={`flex gap-3 ${message.role === "user" ? "justify-end" : "justify-start"}`}>
+            {message.role === "assistant" && <div className="mt-1 shrink-0 rounded-full bg-primary/10 p-2"><Bot className="h-4 w-4 text-primary" /></div>}
+            <div className={`max-w-[90%] rounded-2xl px-4 py-3 sm:max-w-[80%] ${message.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted/50"}`}>
+              <p className="whitespace-pre-wrap break-words text-sm">{message.content || (message.role === "assistant" && busy ? "…" : "")}</p>
+              {!!message.attachments?.length && <div className="mt-3 flex flex-wrap gap-2">{message.attachments.map((file) => <span key={file.path} className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs"><Paperclip className="h-3 w-3" />{file.name}</span>)}</div>}
+              {!!message.actions?.length && <div className="mt-3 space-y-2 border-t pt-3">{message.actions.map((action, actionIndex) => <div key={`${action.tool}-${actionIndex}`} className="flex items-start gap-2 text-xs">{action.ok ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> : <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />}<span><strong>{action.label}:</strong> {action.summary}</span></div>)}</div>}
+            </div>
+            {message.role === "user" && <div className="mt-1 shrink-0 rounded-full bg-muted p-2"><User className="h-4 w-4" /></div>}
+          </article>
+        ))}
+        {status && <p className="flex items-center gap-2 text-sm text-muted-foreground"><span className="h-2 w-2 animate-pulse rounded-full bg-primary" />{status}</p>}
+        {error && <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}
+      </div>
+
+      <form onSubmit={send} className="space-y-3 border-t p-4 sm:p-5">
+        <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+          <div className="space-y-1"><Label htmlFor="admin-ai-target">Destino dos anexos</Label><select id="admin-ai-target" value={target} disabled={busy} onChange={(event) => setTarget(event.target.value as UploadTarget)} className="h-10 w-full rounded-md border bg-background px-3 text-sm">{TARGETS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></div>
+          <div>
+            <input ref={fileRef} id="admin-ai-files" type="file" multiple disabled={busy} accept="image/png,image/jpeg,image/webp,image/gif,image/avif,.html,.htm,text/html,video/mp4,.mp4" className="hidden" onChange={(event) => { const selected = Array.from(event.target.files ?? []); if (selected.length > MAX_ADMIN_AI_ATTACHMENTS) { toast.error(`Envie no máximo ${MAX_ADMIN_AI_ATTACHMENTS} arquivos por mensagem.`); event.target.value = ""; return; } setFiles(selected); }} />
+            <Label htmlFor="admin-ai-files" className={`inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-md border bg-background px-4 text-sm font-medium ${busy ? "pointer-events-none opacity-50" : ""}`}><FileUp className="h-4 w-4" />Anexar arquivos</Label>
+          </div>
+        </div>
+        {files.length > 0 && <div className="flex flex-wrap gap-2">{files.map((file) => <span key={`${file.name}-${file.size}`} className="rounded-md bg-muted px-2 py-1 text-xs">{file.name} · {(file.size / 1024 / 1024).toFixed(1)} MB</span>)}</div>}
+        <div className="flex items-end gap-2">
+          <Textarea aria-label={t("adminAiPlaceholder")} placeholder={t("adminAiPlaceholder")} value={prompt} disabled={busy} maxLength={4000} rows={2} onChange={(event) => setPrompt(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void send(); } }} />
+          {busy ? <Button type="button" variant="destructive" className="shrink-0" onClick={() => abortRef.current?.abort()}><Square className="h-4 w-4" />{t("adminAiStop")}</Button> : <Button type="submit" className="shrink-0" disabled={!prompt.trim() && files.length === 0}><Send className="h-4 w-4" />Enviar</Button>}
+        </div>
+        <p className="text-xs text-muted-foreground">Até 5 arquivos: imagens, HTML ou MP4. As alterações feitas pela IA aparecem em cada resposta.</p>
+      </form>
+    </section>
+  );
+}

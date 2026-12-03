@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { z } from "zod";
 import { streamResponse, GatewayError, type ResponsesInputItem } from "@lovable.dev/ai-gateway";
 import type { Database } from "@/integrations/supabase/types";
 import { MAX_ADMIN_AI_ATTACHMENTS, MAX_ADMIN_AI_MESSAGES, type AdminAiMessage, type AdminAiSseEvent } from "./admin-ai-types";
@@ -6,6 +7,21 @@ import { buildAdminSiteSnapshot } from "./admin-ai-context.server";
 import { ADMIN_AI_TOOLS, executeAdminTool } from "./admin-ai-tools.server";
 
 const MAX_TOOL_ROUNDS = 8;
+
+const requestSchema = z.object({
+  messages: z.array(z.object({
+    role: z.enum(["user", "assistant"]),
+    content: z.string().max(4000),
+    attachments: z.array(z.object({
+      name: z.string().min(1).max(255),
+      kind: z.enum(["background", "thumb", "intro_bg", "html", "video"]),
+      mimeType: z.string().max(120),
+      bucket: z.enum(["game-assets", "site-backgrounds"]),
+      path: z.string().min(1).max(600),
+      url: z.string().max(5000).nullable(),
+    })).max(MAX_ADMIN_AI_ATTACHMENTS).optional(),
+  })).min(1).max(MAX_ADMIN_AI_MESSAGES),
+});
 
 function createAuthedClient(url: string, key: string, token: string) {
   return createClient<Database>(url, key, {
@@ -59,14 +75,13 @@ export async function handleAdminAiRequest(request: Request): Promise<Response> 
   if (!adminRes.data) return Response.json({ error: "Apenas administradores podem usar a IA Admin." }, { status: 403 });
   const caller = { userId, isOwner: Boolean(ownerRes.data) };
 
-  let body: { messages?: AdminAiMessage[] };
+  let body: z.infer<typeof requestSchema>;
   try {
-    body = (await request.json()) as { messages?: AdminAiMessage[] };
+    const parsed = requestSchema.safeParse(await request.json());
+    if (!parsed.success) return Response.json({ error: "Mensagens ou anexos inválidos. Respeite os limites de tamanho e quantidade." }, { status: 400 });
+    body = parsed.data;
   } catch {
     return Response.json({ error: "JSON inválido." }, { status: 400 });
-  }
-  if (!Array.isArray(body.messages) || body.messages.length === 0) {
-    return Response.json({ error: "Envie pelo menos uma mensagem." }, { status: 400 });
   }
 
   const encoder = new TextEncoder();
@@ -96,7 +111,7 @@ export async function handleAdminAiRequest(request: Request): Promise<Response> 
           JSON.stringify(snapshot),
         ].join("\n");
 
-        const input: ResponsesInputItem[] = formatMessages(body.messages!);
+        const input: ResponsesInputItem[] = formatMessages(body.messages);
 
         for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
           if (request.signal.aborted) break;

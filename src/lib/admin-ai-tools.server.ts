@@ -69,7 +69,7 @@ export const ADMIN_AI_TOOLS = [
     target_user_id: { type: "string" }, duration_key: { type: "string" }, reason: { type: "string" }, ban_id: { type: "string" },
     role: { type: "string", enum: ["user", "mod", "admin", "owner"] }, label: { type: "string" }, color: { type: "string" }, badge_bg: { type: "string" },
   }, ["op"]),
-  fn("read_site_data", "Read fresh rows from a site table (games, site_news, daily_tasks, site_texts, site_backgrounds, chat_messages, support_messages, achievements, reward_codes, content_creators, festival_polls, moderation_logs, game_submissions, challenge_entries).", {
+  fn("read_site_data", "Read fresh rows from any allowed site content, activity, reward, social, or moderation table. Private auth credentials, role assignments and ban internals are never exposed.", {
     table: { type: "string" }, limit: { type: "integer" },
   }, ["table"]),
 ];
@@ -455,7 +455,10 @@ async function execUsersChat(supabase: SupabaseClient<Database>, caller: AdminCa
 
 const READABLE_TABLES = [
   "games", "site_news", "daily_tasks", "site_texts", "site_backgrounds", "chat_messages", "support_messages",
-  "achievements", "reward_codes", "content_creators", "festival_polls", "game_submissions", "challenge_entries",
+  "achievements", "user_achievements", "reward_codes", "code_redemptions", "content_creators", "creator_support",
+  "festival_polls", "festival_votes", "festivals", "festival_challenges", "farcoin_packages", "farcoin_orders",
+  "game_submissions", "challenge_entries", "task_completions", "game_favorites", "game_purchases", "game_activity",
+  "recently_played", "friendships", "profiles", "role_configs",
 ] as const;
 
 async function execReadTable(supabase: SupabaseClient<Database>, args: Args): Promise<ToolExecResult> {

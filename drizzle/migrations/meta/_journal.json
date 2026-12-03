@@ -57,6 +57,13 @@
       "when": 1796200063732,
       "tag": "0007_expand_achievements_system",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796286511615,
+      "tag": "0008_seed_156_progressive_achievements",
+      "breakpoints": true
     }
   ]
 }

@@ -61,7 +61,7 @@ export async function buildAdminSiteSnapshot(supabase: SupabaseClient<Database>,
       .select("id,code,coins,game_id,max_uses,uses,active,expires_at")
       .order("code")
       .limit(40),
-    supabase.from("achievements").select("id,title,description,rarity,action,published").order("created_at", { ascending: false }).limit(40),
+    supabase.from("achievements").select("id,title,description,rarity,action,target_count,published").order("action").order("target_count").limit(250),
     supabase
       .from("game_submissions")
       .select("id,title,author_name,category,status,source_type,created_at")

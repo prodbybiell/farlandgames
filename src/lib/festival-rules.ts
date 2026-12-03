@@ -3,7 +3,32 @@ export const CHALLENGE_REWARD = 25;
 export const CHALLENGE_COUNT = 5;
 export const MAX_POLL_OPTIONS = 10;
 export const RARITIES = { common: 'Comum', uncommon: 'Incomum', rare: 'Raro', epic: 'Épico', legendary: 'Lendário', ultra: 'Ultra' } as const;
-export const ACHIEVEMENT_ACTIONS = { buy_farcoins: 'Comprar Farcoins', first_task: 'Concluir a primeira tarefa', buy_game: 'Comprar um jogo', festival_challenge: 'Concluir um desafio da festa' } as const;
+export const ACHIEVEMENT_ACTIONS = {
+  account_created: 'Criar a conta',
+  set_avatar: 'Adicionar foto de perfil',
+  account_days: 'Dias como membro',
+  games_played: 'Jogos diferentes jogados',
+  first_task: 'Tarefas diárias concluídas',
+  favorites_count: 'Jogos favoritos',
+  chat_messages: 'Mensagens enviadas nos chats',
+  game_chat_messages: 'Mensagens nos chats de jogos',
+  game_chats_joined: 'Chats de jogos diferentes',
+  farcoins_balance: 'Saldo de Farcoins alcançado',
+  buy_farcoins: 'Compras de Farcoins',
+  buy_game: 'Jogos pagos comprados',
+  festival_challenge: 'Desafios concluídos e aprovados',
+  challenge_entries: 'Inscrições em desafios',
+  festival_votes: 'Votos em votações da festa',
+  codes_redeemed: 'Códigos resgatados',
+  friends_count: 'Amizades formadas',
+  support_creator: 'Criadores apoiados',
+  submissions_sent: 'Jogos enviados para avaliação',
+  submissions_approved: 'Jogos aprovados',
+  achievements_unlocked: 'Conquistas desbloqueadas',
+} as const;
+export function achievementActionLabel(action: string) {
+  return ACHIEVEMENT_ACTIONS[action as keyof typeof ACHIEVEMENT_ACTIONS] ?? action;
+}
 export function festivalIsActive(f: {active: boolean; starts_at: string; ends_at: string}, now = Date.now()) {
   return f.active && now >= Date.parse(f.starts_at) && now < Date.parse(f.ends_at);
 }

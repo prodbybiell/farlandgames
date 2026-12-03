@@ -2,7 +2,7 @@ import { useState } from "react";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Ban, Crown, History, LayoutGrid, MessageSquareWarning, Pencil, Trash2, UserCog } from "lucide-react";
+import { Ban, Crown, History, LayoutGrid, MessageSquareWarning, Pencil, Sparkles, Trash2, UserCog } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { usePrefs } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
@@ -27,9 +27,10 @@ import { RoleStylesAdmin } from '@/components/RoleStylesAdmin';
 import { SiteTextsAdmin } from '@/components/SiteTextsAdmin';
 import { FestivalAdmin } from '@/components/FestivalAdmin';
 import { RewardsAdmin } from '@/components/RewardsAdmin';
+import { AdminAiChat } from '@/components/AdminAiChat';
 
-type AdminTab = "catalog" | "users" | "chat" | "bans" | "logs" | "roles";
-const VALID_TABS: AdminTab[] = ["catalog", "users", "chat", "bans", "logs", "roles"];
+type AdminTab = "catalog" | "users" | "chat" | "bans" | "logs" | "roles" | "ai";
+const VALID_TABS: AdminTab[] = ["catalog", "users", "chat", "bans", "logs", "roles", "ai"];
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
@@ -75,7 +76,7 @@ function Admin() {
   const navigate = Route.useNavigate();
   const { tab } = Route.useSearch();
   const activeTab: AdminTab = tab
-    ? (tab === "catalog" && !isAdmin) || (tab === "roles" && !isOwner)
+    ? ((tab === "catalog" || tab === "ai") && !isAdmin) || (tab === "roles" && !isOwner)
       ? "users"
       : tab
     : isAdmin
@@ -144,6 +145,11 @@ function Admin() {
             <LayoutGrid className="h-4 w-4" />{t("catalogAdmin")}
           </Button>
         )}
+        {isAdmin && (
+          <Button size="sm" variant={activeTab === "ai" ? "default" : "outline"} onClick={() => setTab("ai")}>
+            <Sparkles className="h-4 w-4" />{t("adminAi")}
+          </Button>
+        )}
         <Button size="sm" variant={activeTab === "users" ? "default" : "outline"} onClick={() => setTab("users")}>
           <UserCog className="h-4 w-4" />{t("userManagement")}
         </Button>
@@ -163,6 +169,7 @@ function Admin() {
         )}
       </nav>
 
+      {activeTab === "ai" && isAdmin && <AdminAiChat />}
       {activeTab === "users" && <UserManagementAdmin />}
       {activeTab === "chat" && <ChatModerationAdmin />}
       {activeTab === "bans" && <ActiveBansAdmin />}
