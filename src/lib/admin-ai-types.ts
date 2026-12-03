@@ -20,8 +20,8 @@ export type AdminAiActionLog = {
 export type AdminAiMessage = {
   role: "user" | "assistant";
   content: string;
-  attachments?: AdminAiAttachment[];
-  actions?: AdminAiActionLog[];
+  attachments?: AdminAiAttachment[] | undefined;
+  actions?: AdminAiActionLog[] | undefined;
 };
 
 export type AdminAiSseEvent =
