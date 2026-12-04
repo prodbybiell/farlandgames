@@ -1,7 +1,7 @@
 import type { ACHIEVEMENT_ACTIONS } from "./festival-rules";
 
 export type AchievementAction = keyof typeof ACHIEVEMENT_ACTIONS;
-export type AchievementRarity = "common" | "uncommon" | "rare" | "epic" | "legendary" | "ultra";
+export type AchievementRarity = "common" | "uncommon" | "rare" | "epic" | "legendary" | "mythical" | "ultra" | "impossible";
 
 export type AchievementSeed = {
   title: string;
@@ -94,3 +94,44 @@ export const ACHIEVEMENT_SEED: AchievementSeed[] = GROUPS.flatMap((group) =>
     published: true as const,
   })),
 );
+
+type ExtraGroup = {
+  action: AchievementAction;
+  prefix: string;
+  tiers: Array<[number, AchievementRarity]>;
+};
+
+const EXTRA_GROUPS: ExtraGroup[] = [
+  { action: "account_days", prefix: "Guardião do Tempo", tiers: [[45, "rare"], [120, "epic"], [270, "legendary"], [500, "mythical"], [730, "impossible"]] },
+  { action: "games_played", prefix: "Mestre Explorador", tiers: [[2, "common"], [8, "uncommon"], [25, "rare"], [60, "epic"], [200, "mythical"], [300, "impossible"]] },
+  { action: "first_task", prefix: "Maratonista Diário", tiers: [[4, "uncommon"], [12, "rare"], [40, "epic"], [150, "mythical"], [250, "ultra"], [500, "impossible"]] },
+  { action: "favorites_count", prefix: "Curador Supremo", tiers: [[2, "common"], [8, "uncommon"], [25, "rare"], [100, "mythical"], [150, "impossible"]] },
+  { action: "chat_messages", prefix: "Orador da Farland", tiers: [[3, "common"], [20, "uncommon"], [350, "epic"], [1500, "mythical"], [2500, "ultra"], [5000, "impossible"]] },
+  { action: "game_chat_messages", prefix: "Analista de Jogos", tiers: [[15, "uncommon"], [75, "rare"], [150, "epic"], [1000, "mythical"], [2500, "impossible"]] },
+  { action: "game_chats_joined", prefix: "Embaixador dos Chats", tiers: [[4, "uncommon"], [7, "rare"], [15, "epic"], [35, "mythical"], [75, "impossible"]] },
+  { action: "farcoins_balance", prefix: "Magnata dos Farcoins", tiers: [[10, "common"], [750, "rare"], [1500, "epic"], [50000, "mythical"], [100000, "ultra"], [250000, "impossible"]] },
+  { action: "buy_farcoins", prefix: "Patrocinador VIP", tiers: [[4, "uncommon"], [15, "epic"], [35, "mythical"], [100, "impossible"]] },
+  { action: "buy_game", prefix: "Mecenas dos Jogos", tiers: [[4, "uncommon"], [8, "rare"], [35, "mythical"], [100, "impossible"]] },
+  { action: "festival_challenge", prefix: "Lenda da Festa", tiers: [[4, "uncommon"], [8, "rare"], [20, "epic"], [100, "mythical"], [200, "impossible"]] },
+  { action: "challenge_entries", prefix: "Gladiador dos Desafios", tiers: [[2, "common"], [7, "rare"], [15, "epic"], [75, "mythical"], [150, "impossible"]] },
+  { action: "festival_votes", prefix: "Voz das Urnas", tiers: [[4, "uncommon"], [15, "epic"], [50, "mythical"], [100, "impossible"]] },
+  { action: "codes_redeemed", prefix: "Decifrador Mestre", tiers: [[4, "uncommon"], [15, "epic"], [50, "mythical"], [100, "impossible"]] },
+  { action: "friends_count", prefix: "Círculo Lendário", tiers: [[4, "uncommon"], [7, "rare"], [15, "epic"], [75, "mythical"], [150, "impossible"]] },
+  { action: "support_creator", prefix: "Fã Dedicado", tiers: [[4, "uncommon"], [7, "rare"], [15, "mythical"], [30, "impossible"]] },
+  { action: "submissions_sent", prefix: "Estúdio Independente", tiers: [[4, "uncommon"], [15, "epic"], [50, "mythical"], [100, "impossible"]] },
+  { action: "submissions_approved", prefix: "Mestre Publicado", tiers: [[4, "rare"], [35, "mythical"], [75, "impossible"]] },
+  { action: "achievements_unlocked", prefix: "Panteão das Conquistas", tiers: [[125, "legendary"], [175, "mythical"], [200, "ultra"], [240, "impossible"]] },
+];
+
+export const EXTRA_ACHIEVEMENT_SEED: AchievementSeed[] = EXTRA_GROUPS.flatMap((group) =>
+  group.tiers.map(([target, rarity], index) => ({
+    title: `${group.prefix} ${ROMAN[index]}`,
+    description: achievementDescription(group.action, target),
+    rarity,
+    action: group.action,
+    target_count: target,
+    published: true as const,
+  })),
+);
+
+export const ALL_SEEDED_ACHIEVEMENTS: AchievementSeed[] = [...ACHIEVEMENT_SEED, ...EXTRA_ACHIEVEMENT_SEED];

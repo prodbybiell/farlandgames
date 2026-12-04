@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { usePrefs } from "@/lib/i18n";
 import {
   MAX_ADMIN_AI_ATTACHMENTS,
+  MAX_ADMIN_AI_MESSAGES,
   classifyAdminUpload,
   type AdminAiAttachment,
   type AdminAiMessage,
@@ -90,6 +91,16 @@ export function AdminAiChat() {
     setMessages((current) => current.map((message, index) => index === current.length - 1 && message.role === "assistant" ? update(message) : message));
   };
 
+  const dropEmptyTrailingAssistant = () => {
+    setMessages((current) => {
+      const last = current[current.length - 1];
+      if (last?.role === "assistant" && !last.content.trim() && !last.actions?.length) {
+        return current.slice(0, -1);
+      }
+      return current;
+    });
+  };
+
   const send = async (event?: React.FormEvent) => {
     event?.preventDefault();
     const content = prompt.trim();
@@ -102,13 +113,22 @@ export function AdminAiChat() {
     try {
       const attachments = files.length ? await uploadAttachments(files, target) : [];
       const userMessage: AdminAiMessage = { role: "user", content: content || "Use estes arquivos no site.", attachments };
-      const requestMessages = [...messages, userMessage];
-      setMessages([...requestMessages, { role: "assistant", content: "" }]);
+      const cleanHistory = messages.filter((m) => m.role === "user" || m.content.trim().length > 0);
+      const requestMessages = [...cleanHistory, userMessage].slice(-MAX_ADMIN_AI_MESSAGES).map((m) => ({
+        role: m.role,
+        content: m.content.slice(0, 4000),
+        ...(m.attachments?.length ? { attachments: m.attachments.slice(0, MAX_ADMIN_AI_ATTACHMENTS) } : {}),
+      }));
+      setMessages([...cleanHistory, userMessage, { role: "assistant", content: "" }]);
       setPrompt("");
       setFiles([]);
       if (fileRef.current) fileRef.current.value = "";
 
-      const { data: sessionData } = await supabase.auth.getSession();
+      let { data: sessionData } = await supabase.auth.getSession();
+      if (sessionData.session?.expires_at && sessionData.session.expires_at * 1000 < Date.now() + 30_000) {
+        const refreshed = await supabase.auth.refreshSession();
+        if (refreshed.data.session) sessionData = { session: refreshed.data.session };
+      }
       const token = sessionData.session?.access_token;
       if (!token) throw new Error("Inicie sessão novamente para usar a IA Admin.");
       const response = await fetch("/api/admin-ai", {
@@ -130,7 +150,10 @@ export function AdminAiChat() {
         if (eventData.type === "status") setStatus(eventData.text);
         if (eventData.type === "delta") updateLastAssistant((message) => ({ ...message, content: message.content + eventData.text }));
         if (eventData.type === "action") updateLastAssistant((message) => ({ ...message, actions: [...(message.actions ?? []), eventData.action] }));
-        if (eventData.type === "error") setError(eventData.message);
+        if (eventData.type === "error") {
+          dropEmptyTrailingAssistant();
+          setError(eventData.message);
+        }
         if (eventData.type === "done") {
           setStatus("");
           if (eventData.mutated) void qc.invalidateQueries();
@@ -154,6 +177,7 @@ export function AdminAiChat() {
       if (controller.signal.aborted) {
         updateLastAssistant((message) => ({ ...message, content: message.content || "Resposta interrompida." }));
       } else {
+        dropEmptyTrailingAssistant();
         const message = caught instanceof Error ? caught.message : "Não foi possível concluir o pedido.";
         setError(message);
         toast.error(message);

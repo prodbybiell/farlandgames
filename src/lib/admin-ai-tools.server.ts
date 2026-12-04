@@ -69,8 +69,8 @@ export const ADMIN_AI_TOOLS = [
     target_user_id: { type: "string" }, duration_key: { type: "string" }, reason: { type: "string" }, ban_id: { type: "string" },
     role: { type: "string", enum: ["user", "mod", "admin", "owner"] }, label: { type: "string" }, color: { type: "string" }, badge_bg: { type: "string" },
   }, ["op"]),
-  fn("read_site_data", "Read fresh rows from any allowed site content, activity, reward, social, or moderation table. Private auth credentials, role assignments and ban internals are never exposed.", {
-    table: { type: "string" }, limit: { type: "integer" },
+  fn("read_site_data", "Read fresh rows from any allowed site table (games, achievements, site_texts, site_text_keys, site_news, daily_tasks, site_backgrounds, chat_messages, support_messages, profiles, moderation_logs, etc.). Optionally filter by id or search text.", {
+    table: { type: "string" }, limit: { type: "integer" }, id: { type: "string" }, search: { type: "string" },
   }, ["table"]),
 ];
 
@@ -464,6 +464,12 @@ const READABLE_TABLES = [
 async function execReadTable(supabase: SupabaseClient<Database>, args: Args): Promise<ToolExecResult> {
   const table = str(args["table"]);
   const limit = Math.min(Math.max(1, Math.round(num(args["limit"]) ?? 30)), 100);
+  const id = str(args["id"]);
+  const search = str(args["search"]).toLowerCase();
+  if (table === "site_text_keys") {
+    const keys = search ? TEXT_KEYS.filter((k) => k.toLowerCase().includes(search)) : [...TEXT_KEYS];
+    return { ok: true, mutated: false, label: "Chaves de texto", summary: `${keys.length} chaves`, data: keys };
+  }
   if (table === "moderation_logs") {
     const { data, error } = await supabase.rpc("admin_list_moderation_logs", { _limit: limit });
     if (error) throw error;
@@ -472,7 +478,11 @@ async function execReadTable(supabase: SupabaseClient<Database>, args: Args): Pr
   if (!READABLE_TABLES.includes(table as (typeof READABLE_TABLES)[number])) {
     return { ok: false, mutated: false, label: "Leitura", summary: `Tabela não permitida: ${table}` };
   }
-  const { data, error } = await supabase.from(table as (typeof READABLE_TABLES)[number]).select("*").limit(limit);
+  const { data, error } = await supabase.from(table as (typeof READABLE_TABLES)[number]).select("*").limit(search || id ? 300 : limit);
   if (error) throw error;
-  return { ok: true, mutated: false, label: `Leitura: ${table}`, summary: `${data?.length ?? 0} registros`, data };
+  let rows = (data ?? []) as Record<string, unknown>[];
+  if (id) rows = rows.filter((row) => row["id"] === id || row["user_id"] === id || row["game_id"] === id);
+  if (search) rows = rows.filter((row) => JSON.stringify(row).toLowerCase().includes(search));
+  rows = rows.slice(0, limit);
+  return { ok: true, mutated: false, label: `Leitura: ${table}`, summary: `${rows.length} registros`, data: rows };
 }

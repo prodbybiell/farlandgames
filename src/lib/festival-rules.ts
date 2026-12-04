@@ -2,7 +2,7 @@ export const CHALLENGE_ENTRY_COST = 15;
 export const CHALLENGE_REWARD = 25;
 export const CHALLENGE_COUNT = 5;
 export const MAX_POLL_OPTIONS = 10;
-export const RARITIES = { common: 'Comum', uncommon: 'Incomum', rare: 'Raro', epic: 'Épico', legendary: 'Lendário', ultra: 'Ultra' } as const;
+export const RARITIES = { common: 'Comum', uncommon: 'Incomum', rare: 'Raro', epic: 'Épico', legendary: 'Lendário', mythical: 'Mythical', ultra: 'Ultra', impossible: 'Impossible' } as const;
 export const ACHIEVEMENT_ACTIONS = {
   account_created: 'Criar a conta',
   set_avatar: 'Adicionar foto de perfil',
@@ -45,10 +45,25 @@ export function trailerSource(value: string | null): {kind: 'video' | 'embed' | 
     const u = new URL(value);
     if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
     if (['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be'].includes(u.hostname)) {
-      const id = u.hostname === 'youtu.be' ? u.pathname.slice(1) : u.searchParams.get('v') ?? u.pathname.split('/')[2];
-      if (id && /^[\w-]{11}$/.test(id)) return {kind:'embed',url:`https://www.youtube-nocookie.com/embed/${id}`};
+      const id = u.hostname === 'youtu.be' ? u.pathname.split('/')[1] : u.searchParams.get('v') ?? u.pathname.split('/')[2];
+      if (id && /^[\w-]{11}$/.test(id)) {
+        const params = new URLSearchParams({
+          autoplay: '1',
+          mute: '1',
+          controls: '0',
+          loop: '1',
+          playlist: id,
+          playsinline: '1',
+          rel: '0',
+          modestbranding: '1',
+          disablekb: '1',
+          fs: '0',
+          iv_load_policy: '3',
+        });
+        return { kind: 'embed', url: `https://www.youtube-nocookie.com/embed/${id}?${params.toString()}` };
+      }
     }
-    if (/\.mp4$/i.test(u.pathname) || u.pathname.includes('/storage/v1/object/')) return {kind:'video',url:u.href};
+    if (/\.(mp4|webm|ogg|mov)$/i.test(u.pathname) || u.pathname.includes('/storage/v1/object/')) return {kind:'video',url:u.href};
     return {kind:'link',url:u.href};
   } catch { return null; }
 }

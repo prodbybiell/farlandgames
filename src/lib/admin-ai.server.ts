@@ -85,9 +85,34 @@ export async function handleAdminAiRequest(request: Request): Promise<Response> 
   }
 
   const encoder = new TextEncoder();
+  let closed = false;
   const send = (ctrl: ReadableStreamDefaultController<Uint8Array>, event: AdminAiSseEvent) => {
-    ctrl.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
+    if (closed) return;
+    try {
+      ctrl.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
+    } catch {
+      closed = true;
+    }
   };
+
+  function gatewayErrorMessage(err: GatewayError): string {
+    if (err.code === "payment_required") {
+      return "Os créditos de IA do workspace acabaram. Recarregue os créditos do workspace para voltar a usar a IA Admin.";
+    }
+    if (err.code === "rate_limited") {
+      return "Muitas solicitações agora. Aguarde alguns segundos e tente novamente.";
+    }
+    if (err.code === "permission_denied") {
+      return "O acesso à IA foi bloqueado pelas permissões ou políticas do workspace.";
+    }
+    if (err.code === "request_rejected") {
+      return "A solicitação foi recusada pelo serviço de IA. Limpe a conversa e tente novamente.";
+    }
+    if (err.code === "authentication_error" || err.code === "configuration_error") {
+      return "A configuração do serviço de IA está indisponível no momento.";
+    }
+    return "A IA não conseguiu responder agora. Tente novamente em instantes.";
+  }
 
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
@@ -97,17 +122,18 @@ export async function handleAdminAiRequest(request: Request): Promise<Response> 
         const snapshot = await buildAdminSiteSnapshot(supabase, caller);
         const instructions = [
           "Você é a IA Oficial do Painel Admin da FarlandGames.",
-          "Você conhece todos os dados atuais do site (incluídos abaixo em JSON) e tem ferramentas reais para criar, editar, publicar e excluir itens no banco de dados.",
+          "Você tem um resumo compacto dos dados atuais do site abaixo (gamesIndex tem formato id|slug|title|category|status|preço) e ferramentas reais para ler qualquer tabela completa e criar, editar, publicar ou excluir itens no banco de dados.",
           "Regras importantes:",
           "- Responda no mesmo idioma do administrador (padrão: português).",
           "- Quando o administrador anexar arquivos (imagens, .html ou .mp4), use diretamente o `url` (para thumbnail_url, intro_background_url, preview_video_url ou source_url de jogos HTML) ou o `path` (para image_path de site_backgrounds).",
           "- Para criar um fundo do site, use manage_background com op='create' e o image_path do bucket site-backgrounds.",
-          "- Para editar textos do site, use manage_site_text com uma chave válida de reference.siteTextKeys.",
+          "- Para editar textos do site, consulte read_site_data(table='site_text_keys', search=...) ou read_site_data(table='site_texts') para achar a chave exata antes de chamar manage_site_text.",
+          "- Para consultar conquistas, detalhes/URLs completos de um jogo, mensagens de chat ou usuários, use read_site_data ou manage_users_chat(op='search_users').",
           "- Só o Owner pode alterar cargos ou estilos de cargo; se caller.role não for 'owner', avise com clareza.",
           "- Após executar alterações, confirme objetivamente o que foi alterado.",
           "- Nunca invente IDs ou dados: use os IDs do snapshot ou chame read_site_data.",
           "",
-          "DADOS ATUAIS DO SITE (JSON):",
+          "RESUMO ATUAL DO SITE (JSON):",
           JSON.stringify(snapshot),
         ].join("\n");
 
@@ -165,14 +191,17 @@ export async function handleAdminAiRequest(request: Request): Promise<Response> 
         if (request.signal.aborted) {
           send(controller, { type: "done", mutated });
         } else if (err instanceof GatewayError) {
-          const msg = err.code === "rate_limited" ? "Muitas solicitações agora. Aguarde alguns segundos e tente novamente." : "A IA não conseguiu responder agora. Tente novamente.";
-          send(controller, { type: "error", message: msg });
+          console.error("[admin-ai] gateway error", { code: err.code, httpStatus: err.httpStatus, ids: err.ids, message: err.message });
+          send(controller, { type: "error", message: gatewayErrorMessage(err) });
         } else {
           console.error("[admin-ai]", err);
           send(controller, { type: "error", message: "Erro interno ao processar a solicitação." });
         }
       } finally {
-        controller.close();
+        if (!closed) {
+          closed = true;
+          try { controller.close(); } catch {}
+        }
       }
     },
   });

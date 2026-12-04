@@ -22,7 +22,12 @@ export function AssistantChat() {
     setMsgs(next); setText(''); setBusy(true);
     try {
       const r = await ask({ data: { messages: next } });
-      setMsgs([...next, { role: 'assistant', content: 'text' in r && r.text ? r.text : 'Não consegui responder agora. Tente de novo em instantes.' }]);
+      const fallback = 'error' in r && r.error === 'credits'
+        ? 'A IA está temporariamente indisponível porque os créditos de IA do site acabaram. Fale com os administradores pelo chat de suporte.'
+        : 'error' in r && r.error === 'busy'
+          ? 'A IA está ocupada no momento. Aguarde alguns segundos e tente novamente.'
+          : 'Não consegui responder agora. Tente de novo em instantes.';
+      setMsgs([...next, { role: 'assistant', content: 'text' in r && r.text ? r.text : fallback }]);
     } catch { setMsgs([...next, { role: 'assistant', content: 'Não consegui responder agora. Tente de novo em instantes.' }]); }
     setBusy(false);
   };

@@ -64,6 +64,13 @@
       "when": 1796286511615,
       "tag": "0008_seed_156_progressive_achievements",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796372647806,
+      "tag": "0009_add_mythical_impossible_and_90_achievements",
+      "breakpoints": true
     }
   ]
 }

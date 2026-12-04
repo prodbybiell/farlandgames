@@ -1,40 +1,8 @@
-- [x] Portal /developers com envios, edição, exclusão e aprovação no Admin.
-- [x] Crédito do autor nos jogos e e-mail de contato atualizado.
-- [x] Colocar contadores ilustrativos nos jogos, não no topo; preservar contadores reais.
-- [x] Testar envio, aprovação e exclusão com sessão autorizada; conferir celular e testes.
-- [x] Preparar plano de publicidade discreta e indicação de cadastro no Admin, sem anúncios fictícios.
-- [ ] Ativar publicidade: aguarda conta AdSense aprovada e códigos de editor/blocos; preparar consentimento antes da ativação.
-- [ ] Ligar domínio e retomar divulgação: aguarda domínio conectado e decisão do proprietário após monetização.
-- [x] Adicionar notícias editáveis no Admin ao lado da logo, sem temporizador; deixar vazio até o proprietário publicar.
-- [x] Adicionar chat para jogadores autenticados e tarefas diárias criadas pelo Admin.
-- [ ] Concluir saldo ao lado do chat, gestão de Farcoins, resgate com contagem, jogos pagos e publicação em lote.
-- [ ] Verificar notícias, chat e tarefas com sessão autorizada e no celular.
-- [ ] Promover bxelseven@gmail.com: aguarda cadastro dessa conta.
-- [x] Simplificar contadores nos jogos, removendo a linha de atividade real sem alterar os registros persistidos.
-- [x] Adicionar fundos publicados pelo Admin e escolha pessoal de tema; verificar publicação e seleção.
-- [x] Fundos só para admins; chat com IA (some ao fechar) e chat de suporte com admins.
-- [x] Buy Farcoins abaixo de Embed/HTML + página de pacotes ilustrativos (aguarda upgrade de plano para Paddle integrada ou ligação Stripe BYOK).
-- [x] Perfis com username único (2–50), avatar editável, perfil público, configurações, saldo privado e cargos visuais (Utilizador/MOD/ADMIN/OWNER) com gestão exclusiva do Owner.
-- [x] Atribuir cargo OWNER a bxelseven@gmail.com.
-- [x] Favoritos sincronizados (botão de coração) e secções na /home (favoritos, populares, recomendados, mais bem avaliados).
-- [x] Banimentos temporários/permanentes com bloqueio imediato, unban automático/manual, gestão de utilizadores, moderação do chat em tempo real e histórico de moderação.
+# Roadmap
 
-- [ ] Ativar compras Paddle: aguarda atualização para plano pago, escolhida pelo utilizador; depois criar produtos e ligar checkout.
-- [ ] Chats privados por jogo entre membros, mantendo chat público e suporte.
-- [ ] Contadores partilhados crescentes de playing/visits e likes/dislikes, preservando atividade real.
-- [ ] Testar sincronização, persistência e chats por jogo.
-
-- [ ] Admin: editar textos do site e mensagens do chat sem usar créditos.
-- [ ] Jogos: apresentação com imagem/vídeo, nome e botão Play opcional configurável pelo Admin.
-
-- [ ] Festa del Henricaco: ativação ao vivo, pacotes editáveis, distribuição e cinco desafios com entrada de 15 e recompensa de 25 Farcoins.
-- [ ] Festa do Tejo: votações criadas por Admin/Owner, com até dez opções e avisos ao vivo.
-- [ ] Loja: criadores apoiados e códigos de Farcoins/jogos administrados com resgate seguro.
-- [ ] Amigos: pedidos pelo perfil ou link, aceitar/remover amizades.
-- [ ] Conquistas: definições no Admin, seis raridades, desbloqueio por ações verificadas e aba pessoal.
-- [ ] Apresentação de jogos: fundo separado, Play, capa e trailer por link ou MP4.
-- [ ] Verificar novos fluxos autenticados, permissões, regras de recompensas e layout móvel.
-- [ ] Login social com Google, Apple (com ícone enviado pelo utilizador) e Microsoft (GitHub não suportado no Lovable Cloud).
-- [ ] IA no Painel Admin com acesso completo aos dados do site, alterações reais e upload de itens.
-- [ ] Botão de visualizar senha nos campos de senha.
-- [ ] Adicionar mais de 150 conquistas reais e desbloqueáveis no sistema.
+- [x] Trailers dos jogos com início automático e bloqueio de cliques
+- [x] Corrigir erros e consumo excessivo de tokens na IA Admin e Assistente IA
+- [x] Validar build e testes dos trailers e IA
+- [ ] Aplicar migração de banco para `mythical`, `impossible` e 90 novas conquistas (totalizando 250)
+- [ ] Traduzir textos em português da interface para todos os idiomas do site (en, pt, es, fr, de, it, ja, ru)
+- [ ] Validar build, testes e navegador no final
