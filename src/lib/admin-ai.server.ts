@@ -2,7 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { streamResponse, GatewayError, type ResponsesInputItem } from "@lovable.dev/ai-gateway";
 import type { Database } from "@/integrations/supabase/types";
-import { MAX_ADMIN_AI_ATTACHMENTS, MAX_ADMIN_AI_MESSAGES, type AdminAiMessage, type AdminAiSseEvent } from "./admin-ai-types";
+import { MAX_ADMIN_AI_ATTACHMENTS, MAX_ADMIN_AI_MESSAGES, type AdminAiCredits, type AdminAiMessage, type AdminAiSseEvent } from "./admin-ai-types";
 import { buildAdminSiteSnapshot } from "./admin-ai-context.server";
 import { ADMIN_AI_TOOLS, executeAdminTool } from "./admin-ai-tools.server";
 
@@ -84,6 +84,27 @@ export async function handleAdminAiRequest(request: Request): Promise<Response> 
     return Response.json({ error: "JSON inválido." }, { status: 400 });
   }
 
+  const { data: creditRows, error: creditErr } = await supabase.rpc("consume_admin_ai_credit");
+  const creditRow = creditRows?.[0];
+  if (creditErr || !creditRow) {
+    return Response.json({ error: creditErr?.message || "Não foi possível verificar seus créditos da IA Admin." }, { status: 403 });
+  }
+  const initialCredits: AdminAiCredits = {
+    used: creditRow.credits_used,
+    limit: creditRow.credit_limit,
+    remaining: creditRow.remaining,
+    isOwner: creditRow.is_owner,
+  };
+  if (!creditRow.allowed) {
+    return Response.json(
+      {
+        error: `Você atingiu o limite de créditos da IA Admin (${creditRow.credits_used}/${creditRow.credit_limit}).`,
+        credits: initialCredits,
+      },
+      { status: 403 },
+    );
+  }
+
   const encoder = new TextEncoder();
   let closed = false;
   const send = (ctrl: ReadableStreamDefaultController<Uint8Array>, event: AdminAiSseEvent) => {
@@ -117,7 +138,9 @@ export async function handleAdminAiRequest(request: Request): Promise<Response> 
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
       let mutated = false;
+      let producedOutput = false;
       try {
+        send(controller, { type: "credits", credits: initialCredits });
         send(controller, { type: "status", text: "Lendo dados atuais do site..." });
         const snapshot = await buildAdminSiteSnapshot(supabase, caller);
         const instructions = [
@@ -158,8 +181,10 @@ export async function handleAdminAiRequest(request: Request): Promise<Response> 
 
           for await (const ev of gwStream) {
             if (ev.type === "response.output_text.delta" && typeof ev.delta === "string") {
+              producedOutput = true;
               send(controller, { type: "delta", text: ev.delta });
             } else if (ev.type === "response.output_item.done" && ev.item.type === "function_call") {
+              producedOutput = true;
               toolCalls.push({
                 call_id: ev.item.call_id,
                 name: ev.item.name,
@@ -188,6 +213,22 @@ export async function handleAdminAiRequest(request: Request): Promise<Response> 
 
         send(controller, { type: "done", mutated });
       } catch (err) {
+        if (!producedOutput && !mutated) {
+          try {
+            const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+            await supabaseAdmin.rpc("refund_admin_ai_credit", { _user_id: userId });
+            send(controller, {
+              type: "credits",
+              credits: {
+                ...initialCredits,
+                used: Math.max(0, initialCredits.used - 1),
+                remaining: Math.min(initialCredits.limit, initialCredits.remaining + 1),
+              },
+            });
+          } catch (refundErr) {
+            console.error("[admin-ai] credit refund failed", refundErr);
+          }
+        }
         if (request.signal.aborted) {
           send(controller, { type: "done", mutated });
         } else if (err instanceof GatewayError) {

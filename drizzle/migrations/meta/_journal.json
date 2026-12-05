@@ -71,6 +71,34 @@
       "when": 1796372647806,
       "tag": "0009_add_mythical_impossible_and_90_achievements",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796429123845,
+      "tag": "0010_ai_credits_friend_chat_game_votes_invites",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796429196516,
+      "tag": "0011_add_content_creator_role",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796429285866,
+      "tag": "0012_content_creator_banners_and_trades",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796429298310,
+      "tag": "0013_fix_site_backgrounds_policy_overlap",
+      "breakpoints": true
     }
   ]
 }

@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bot, CheckCircle2, FileUp, Paperclip, Send, Sparkles, Square, Trash2, User, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { usePrefs } from "@/lib/i18n";
+import { useAuth } from "@/lib/auth";
 import {
   MAX_ADMIN_AI_ATTACHMENTS,
   MAX_ADMIN_AI_MESSAGES,
   classifyAdminUpload,
+  type AdminAiCredits,
   type AdminAiAttachment,
   type AdminAiMessage,
   type AdminAiSseEvent,
@@ -70,7 +72,20 @@ function parseEventBlock(block: string): AdminAiSseEvent | null {
 
 export function AdminAiChat() {
   const { t } = usePrefs();
+  const { user } = useAuth();
   const qc = useQueryClient();
+  const creditsQuery = useQuery({
+    queryKey: ["admin-ai-credits", user?.id],
+    enabled: !!user,
+    queryFn: async (): Promise<AdminAiCredits | null> => {
+      const { data, error } = await supabase.rpc("get_my_admin_ai_credits");
+      if (error) throw error;
+      const row = data?.[0];
+      return row ? { used: row.credits_used, limit: row.credit_limit, remaining: row.remaining, isOwner: row.is_owner } : null;
+    },
+  });
+  const credits = creditsQuery.data;
+  const exhausted = credits !== undefined && credits !== null && credits.remaining <= 0;
   const [messages, setMessages] = useState<AdminAiMessage[]>([]);
   const [prompt, setPrompt] = useState("");
   const [files, setFiles] = useState<File[]>([]);
@@ -104,7 +119,7 @@ export function AdminAiChat() {
   const send = async (event?: React.FormEvent) => {
     event?.preventDefault();
     const content = prompt.trim();
-    if (busy || (!content && files.length === 0)) return;
+    if (busy || exhausted || (!content && files.length === 0)) return;
     setBusy(true);
     setError("");
     setStatus(files.length ? "Enviando arquivos..." : "Preparando pedido...");
@@ -138,7 +153,8 @@ export function AdminAiChat() {
         signal: controller.signal,
       });
       if (!response.ok) {
-        const body = await response.json().catch(() => null) as { error?: string } | null;
+        const body = await response.json().catch(() => null) as { error?: string; credits?: AdminAiCredits } | null;
+        if (body?.credits && user) qc.setQueryData(["admin-ai-credits", user.id], body.credits);
         throw new Error(body?.error || `A IA respondeu com erro ${response.status}.`);
       }
       if (!response.body) throw new Error("A resposta da IA não pôde ser lida.");
@@ -148,6 +164,7 @@ export function AdminAiChat() {
       let buffer = "";
       const consume = (eventData: AdminAiSseEvent) => {
         if (eventData.type === "status") setStatus(eventData.text);
+        if (eventData.type === "credits" && user) qc.setQueryData(["admin-ai-credits", user.id], eventData.credits);
         if (eventData.type === "delta") updateLastAssistant((message) => ({ ...message, content: message.content + eventData.text }));
         if (eventData.type === "action") updateLastAssistant((message) => ({ ...message, actions: [...(message.actions ?? []), eventData.action] }));
         if (eventData.type === "error") {
@@ -156,6 +173,7 @@ export function AdminAiChat() {
         }
         if (eventData.type === "done") {
           setStatus("");
+          void qc.invalidateQueries({ queryKey: ["admin-ai-credits"] });
           if (eventData.mutated) void qc.invalidateQueries();
         }
       };
@@ -196,9 +214,17 @@ export function AdminAiChat() {
           <h1 className="flex items-center gap-2 text-2xl font-bold"><Sparkles className="h-6 w-6 text-primary" />{t("adminAi")}</h1>
           <p className="max-w-3xl text-sm text-muted-foreground">{t("adminAiIntro")}</p>
         </div>
-        <Button type="button" variant="outline" size="sm" disabled={busy || messages.length === 0} onClick={() => { setMessages([]); setError(""); }}>
-          <Trash2 className="h-4 w-4" />{t("adminAiClear")}
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          {credits && (
+            <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold tabular-nums ${exhausted ? "border-destructive/50 bg-destructive/10 text-destructive" : "bg-background text-foreground"}`}>
+              <Sparkles className="h-3.5 w-3.5 text-primary" />
+              {credits.remaining} / {credits.limit} créditos ({credits.isOwner ? "Owner" : "Admin"})
+            </span>
+          )}
+          <Button type="button" variant="outline" size="sm" disabled={busy || messages.length === 0} onClick={() => { setMessages([]); setError(""); }}>
+            <Trash2 className="h-4 w-4" />{t("adminAiClear")}
+          </Button>
+        </div>
       </header>
 
       <div ref={scrollRef} className="max-h-[34rem] min-h-72 space-y-5 overflow-y-auto p-4 sm:p-6" aria-live="polite">
@@ -234,9 +260,10 @@ export function AdminAiChat() {
         </div>
         {files.length > 0 && <div className="flex flex-wrap gap-2">{files.map((file) => <span key={`${file.name}-${file.size}`} className="rounded-md bg-muted px-2 py-1 text-xs">{file.name} · {(file.size / 1024 / 1024).toFixed(1)} MB</span>)}</div>}
         <div className="flex items-end gap-2">
-          <Textarea aria-label={t("adminAiPlaceholder")} placeholder={t("adminAiPlaceholder")} value={prompt} disabled={busy} maxLength={4000} rows={2} onChange={(event) => setPrompt(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void send(); } }} />
-          {busy ? <Button type="button" variant="destructive" className="shrink-0" onClick={() => abortRef.current?.abort()}><Square className="h-4 w-4" />{t("adminAiStop")}</Button> : <Button type="submit" className="shrink-0" disabled={!prompt.trim() && files.length === 0}><Send className="h-4 w-4" />Enviar</Button>}
+          <Textarea aria-label={t("adminAiPlaceholder")} placeholder={exhausted ? "Seus créditos da IA Admin acabaram." : t("adminAiPlaceholder")} value={prompt} disabled={busy || exhausted} maxLength={4000} rows={2} onChange={(event) => setPrompt(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void send(); } }} />
+          {busy ? <Button type="button" variant="destructive" className="shrink-0" onClick={() => abortRef.current?.abort()}><Square className="h-4 w-4" />{t("adminAiStop")}</Button> : <Button type="submit" className="shrink-0" disabled={exhausted || (!prompt.trim() && files.length === 0)}><Send className="h-4 w-4" />Enviar</Button>}
         </div>
+        {exhausted && <p role="status" className="text-xs font-medium text-destructive">Limite de créditos atingido ({credits?.used}/{credits?.limit}). Owners têm 500 créditos e Admins têm 20.</p>}
         <p className="text-xs text-muted-foreground">Até 5 arquivos: imagens, HTML ou MP4. As alterações feitas pela IA aparecem em cada resposta.</p>
       </form>
     </section>

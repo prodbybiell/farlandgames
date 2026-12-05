@@ -24,10 +24,25 @@ export type AdminAiMessage = {
   actions?: AdminAiActionLog[] | undefined;
 };
 
+export const OWNER_AI_CREDITS = 500;
+export const ADMIN_AI_CREDITS = 20;
+
+export type AdminAiCredits = {
+  used: number;
+  limit: number;
+  remaining: number;
+  isOwner: boolean;
+};
+
+export function getAdminAiCreditLimit(isOwner: boolean): number {
+  return isOwner ? OWNER_AI_CREDITS : ADMIN_AI_CREDITS;
+}
+
 export type AdminAiSseEvent =
   | { type: "status"; text: string }
   | { type: "delta"; text: string }
   | { type: "action"; action: AdminAiActionLog }
+  | { type: "credits"; credits: AdminAiCredits }
   | { type: "done"; mutated: boolean }
   | { type: "error"; message: string };
 

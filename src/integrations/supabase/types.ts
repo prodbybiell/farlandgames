@@ -48,6 +48,25 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_ai_usage: {
+        Row: {
+          credits_used: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          credits_used?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          credits_used?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       challenge_entries: {
         Row: {
           activation_id: string
@@ -180,6 +199,33 @@ export type Database = {
           published?: boolean
         }
         Relationships: []
+      }
+      creator_banner_claims: {
+        Row: {
+          banner_id: string
+          claimed_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          banner_id: string
+          claimed_at?: string
+          user_id: string
+        }
+        Update: {
+          banner_id?: string
+          claimed_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "creator_banner_claims_banner_id_fkey"
+            columns: ["banner_id"]
+            isOneToOne: false
+            referencedRelation: "site_backgrounds"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       creator_support: {
         Row: {
@@ -465,6 +511,34 @@ export type Database = {
         }
         Relationships: []
       }
+      friend_messages: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          read_at: string | null
+          recipient_id: string
+          sender_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          read_at?: string | null
+          recipient_id: string
+          sender_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          read_at?: string | null
+          recipient_id?: string
+          sender_id?: string
+        }
+        Relationships: []
+      }
       friendships: {
         Row: {
           created_at: string
@@ -546,6 +620,48 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "game_favorites_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "games"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      game_invites: {
+        Row: {
+          created_at: string
+          game_id: string
+          id: string
+          note: string
+          recipient_id: string
+          responded_at: string | null
+          sender_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          game_id: string
+          id?: string
+          note?: string
+          recipient_id: string
+          responded_at?: string | null
+          sender_id: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          game_id?: string
+          id?: string
+          note?: string
+          recipient_id?: string
+          responded_at?: string | null
+          sender_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_invites_game_id_fkey"
             columns: ["game_id"]
             isOneToOne: false
             referencedRelation: "games"
@@ -670,6 +786,36 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "game_submissions_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "games"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      game_votes: {
+        Row: {
+          created_at: string
+          game_id: string
+          user_id: string
+          vote: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          game_id: string
+          user_id: string
+          vote: number
+        }
+        Update: {
+          created_at?: string
+          game_id?: string
+          user_id?: string
+          vote?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_votes_game_id_fkey"
             columns: ["game_id"]
             isOneToOne: false
             referencedRelation: "games"
@@ -904,6 +1050,7 @@ export type Database = {
         Row: {
           admin_only: boolean
           created_at: string
+          creator_only: boolean
           id: string
           image_path: string
           name: string
@@ -913,6 +1060,7 @@ export type Database = {
         Insert: {
           admin_only?: boolean
           created_at?: string
+          creator_only?: boolean
           id?: string
           image_path: string
           name: string
@@ -921,6 +1069,7 @@ export type Database = {
         Update: {
           admin_only?: boolean
           created_at?: string
+          creator_only?: boolean
           id?: string
           image_path?: string
           name?: string
@@ -1057,6 +1206,55 @@ export type Database = {
           },
         ]
       }
+      trades: {
+        Row: {
+          created_at: string
+          id: string
+          note: string
+          recipient_banner_ids: string[]
+          recipient_farcoins: number
+          recipient_game_ids: string[]
+          recipient_id: string
+          responded_at: string | null
+          sender_banner_ids: string[]
+          sender_farcoins: number
+          sender_game_ids: string[]
+          sender_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          note?: string
+          recipient_banner_ids?: string[]
+          recipient_farcoins?: number
+          recipient_game_ids?: string[]
+          recipient_id: string
+          responded_at?: string | null
+          sender_banner_ids?: string[]
+          sender_farcoins?: number
+          sender_game_ids?: string[]
+          sender_id: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          note?: string
+          recipient_banner_ids?: string[]
+          recipient_farcoins?: number
+          recipient_game_ids?: string[]
+          recipient_id?: string
+          responded_at?: string | null
+          sender_banner_ids?: string[]
+          sender_farcoins?: number
+          sender_game_ids?: string[]
+          sender_id?: string
+          status?: string
+        }
+        Relationships: []
+      }
       user_achievements: {
         Row: {
           achievement_id: string
@@ -1080,6 +1278,33 @@ export type Database = {
             columns: ["achievement_id"]
             isOneToOne: false
             referencedRelation: "achievements"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_banners: {
+        Row: {
+          acquired_at: string
+          banner_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          acquired_at?: string
+          banner_id: string
+          user_id: string
+        }
+        Update: {
+          acquired_at?: string
+          banner_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_banners_banner_id_fkey"
+            columns: ["banner_id"]
+            isOneToOne: false
+            referencedRelation: "site_backgrounds"
             referencedColumns: ["id"]
           },
         ]
@@ -1151,6 +1376,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_trade: { Args: { _trade_id: string }; Returns: undefined }
       admin_adjust_farcoins: {
         Args: { _amount: number; _email: string; _set: boolean }
         Returns: number
@@ -1232,7 +1458,34 @@ export type Database = {
         Args: { _ban_id: string; _note?: string }
         Returns: undefined
       }
+      cancel_or_decline_trade: {
+        Args: { _trade_id: string }
+        Returns: undefined
+      }
       claim_task_reward: { Args: { _task_id: string }; Returns: number }
+      consume_admin_ai_credit: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          allowed: boolean
+          credit_limit: number
+          credits_used: number
+          is_owner: boolean
+          remaining: number
+        }[]
+      }
+      create_trade: {
+        Args: {
+          _note?: string
+          _recipient_banner_ids?: string[]
+          _recipient_farcoins?: number
+          _recipient_game_ids?: string[]
+          _recipient_username: string
+          _sender_banner_ids?: string[]
+          _sender_farcoins?: number
+          _sender_game_ids?: string[]
+        }
+        Returns: string
+      }
       festival_poll_results: {
         Args: { _poll_id: string }
         Returns: {
@@ -1265,6 +1518,15 @@ export type Database = {
           id: string
           reason: string
           starts_at: string
+        }[]
+      }
+      get_my_admin_ai_credits: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          credit_limit: number
+          credits_used: number
+          is_owner: boolean
+          remaining: number
         }[]
       }
       get_profile_recent_games: {
@@ -1307,6 +1569,7 @@ export type Database = {
           user_id: string
         }[]
       }
+      get_trade_inventory: { Args: { _username: string }; Returns: Json }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1320,6 +1583,10 @@ export type Database = {
       join_festival_challenge: {
         Args: { _challenge_id: string }
         Returns: number
+      }
+      mark_friend_messages_read: {
+        Args: { _friend_id: string }
+        Returns: undefined
       }
       owner_set_user_role: {
         Args: {
@@ -1351,11 +1618,16 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      refund_admin_ai_credit: { Args: { _user_id: string }; Returns: undefined }
       request_friendship: { Args: { _username: string }; Returns: undefined }
       require_event_user: { Args: Record<PropertyKey, never>; Returns: string }
       respond_friendship: {
         Args: { _accept: boolean; _friendship_id: string }
         Returns: undefined
+      }
+      respond_game_invite: {
+        Args: { _accept: boolean; _invite_id: string }
+        Returns: string
       }
       review_festival_challenge: {
         Args: { _approve: boolean; _entry_id: string }
@@ -1369,19 +1641,32 @@ export type Database = {
         Args: { _role: Database["public"]["Enums"]["app_role"] }
         Returns: number
       }
+      send_friend_message: {
+        Args: { _body: string; _friend_id: string }
+        Returns: string
+      }
+      send_game_invite: {
+        Args: { _friend_id: string; _game_id: string; _note?: string }
+        Returns: string
+      }
       set_creator_support: { Args: { _creator_id: string }; Returns: undefined }
       start_task_session: { Args: { _task_id: string }; Returns: string }
       submit_festival_challenge: {
         Args: { _entry_id: string; _evidence: string }
         Returns: undefined
       }
+      sync_creator_banners: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       vote_festival_poll: {
         Args: { _option_index: number; _poll_id: string }
         Returns: undefined
       }
+      vote_game: { Args: { _game_id: string; _vote: number }; Returns: number }
     }
     Enums: {
-      app_role: "admin" | "user" | "mod" | "owner"
+      app_role: "admin" | "user" | "mod" | "owner" | "content_creator"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1509,7 +1794,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "user", "mod", "owner"],
+      app_role: ["admin", "user", "mod", "owner", "content_creator"],
     },
   },
 } as const
