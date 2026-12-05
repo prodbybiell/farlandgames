@@ -14,15 +14,17 @@ export type RoleConfig = {
 export const ROLE_RANK: Record<AppRole, number> = {
   user: 1,
   mod: 2,
-  admin: 3,
-  owner: 4,
+  content_creator: 3,
+  admin: 4,
+  owner: 5,
 };
 
-export const ALL_ROLES: AppRole[] = ['user', 'mod', 'admin', 'owner'];
+export const ALL_ROLES: AppRole[] = ['user', 'mod', 'content_creator', 'admin', 'owner'];
 
 export const DEFAULT_ROLE_CONFIGS: Record<AppRole, RoleConfig> = {
   user: { role: 'user', label: 'Utilizador', color: '#cbd5e1', badge_bg: '#334155' },
   mod: { role: 'mod', label: 'MOD', color: '#34d399', badge_bg: '#064e3b' },
+  content_creator: { role: 'content_creator', label: 'CONTENT CREATOR', color: '#f472b6', badge_bg: '#831843' },
   admin: { role: 'admin', label: 'ADMIN', color: '#60a5fa', badge_bg: '#1e3a8a' },
   owner: { role: 'owner', label: 'OWNER', color: '#fbbf24', badge_bg: '#78350f' },
 };

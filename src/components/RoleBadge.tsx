@@ -1,10 +1,11 @@
 import { Link } from '@tanstack/react-router';
-import { Crown, Shield, ShieldCheck, User as UserIcon } from 'lucide-react';
+import { Crown, Shield, ShieldCheck, Sparkles, User as UserIcon } from 'lucide-react';
 import { DEFAULT_ROLE_CONFIGS, useRoleConfigs, type AppRole } from '@/lib/roles';
 
 const ROLE_ICON: Record<AppRole, typeof UserIcon> = {
   user: UserIcon,
   mod: ShieldCheck,
+  content_creator: Sparkles,
   admin: Shield,
   owner: Crown,
 };

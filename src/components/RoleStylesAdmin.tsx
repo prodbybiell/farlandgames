@@ -13,6 +13,7 @@ import { Label } from '@/components/ui/label';
 const EXAMPLES: Record<AppRole, string> = {
   user: 'Player123',
   mod: 'ModLucas',
+  content_creator: 'CreatorAna',
   admin: 'AdminPedro',
   owner: 'FarlandOwner',
 };
