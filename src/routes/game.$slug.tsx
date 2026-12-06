@@ -18,6 +18,7 @@ import { useFarcoins } from "@/lib/farcoins";
 import { GameChat } from '@/components/GameChat';
 import { GameIntro } from '@/components/GameIntro';
 import { waitsForPlay } from '@/lib/game-presentation';
+import { FriendChat } from '@/components/FriendChat';
 
 export const Route = createFileRoute("/game/$slug")({
   head: () => ({
@@ -109,11 +110,12 @@ function PlayGame() {
           <div className="mt-2"><PaidGameBadge paid={g.is_paid} price={g.price} /></div>
           {g.is_paid && <p className="mt-2 text-sm text-muted-foreground">{t('mustBuy')}</p>}
           <span className="mt-2 inline-block rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-foreground">{t(catKey(g.category))}</span>
-          <div className="mt-2"><GameActivity id={g.id} /></div>
+          <div className="mt-2"><GameActivity id={g.id} interactive /></div>
           <p className="mt-2 break-words text-sm text-muted-foreground">{t('by')}: {g.author_name}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <FavoriteButton gameId={g.id} size="sm" />
+          <FriendChat gameId={g.id} />
           <Button disabled={locked} onClick={() => frameWrap.current?.requestFullscreen()}><Maximize />{t("fullscreen")}</Button>
         </div>
       </div>

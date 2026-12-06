@@ -14,6 +14,7 @@ import { SupportChat } from '@/components/SupportChat';
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
 import { UserIdentity } from '@/components/RoleBadge';
 import { usePublicRoles } from '@/lib/roles';
+import { FriendChat } from '@/components/FriendChat';
 
 export function CommunityHeader() {
   const { t, lang } = usePrefs();
@@ -92,6 +93,7 @@ export function CommunityHeader() {
     </Dialog>
     <AssistantChat />
     <SupportChat />
+    <FriendChat />
     {user && coins}
   </div>;
 }

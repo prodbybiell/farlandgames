@@ -1371,6 +1371,33 @@ export type Database = {
         }
         Relationships: []
       }
+      user_verifications: {
+        Row: {
+          assigned_at: string
+          assigned_by: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_at?: string
+          assigned_by: string
+          user_id: string
+        }
+        Update: {
+          assigned_at?: string
+          assigned_by?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_verifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -1570,6 +1597,7 @@ export type Database = {
         }[]
       }
       get_trade_inventory: { Args: { _username: string }; Returns: Json }
+      get_user_verification: { Args: { _username: string }; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1593,6 +1621,10 @@ export type Database = {
           _new_role: Database["public"]["Enums"]["app_role"]
           _target_user_id: string
         }
+        Returns: undefined
+      }
+      owner_set_verification: {
+        Args: { _target_user_id: string; _verified: boolean }
         Returns: undefined
       }
       owner_update_role_style: {

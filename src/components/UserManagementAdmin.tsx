@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { Switch } from '@/components/ui/switch';
 
 type ListedUser = {
   user_id: string;
@@ -45,6 +46,16 @@ export function UserManagementAdmin() {
       return (data ?? []) as ListedUser[];
     },
   });
+  const verified = useQuery({ queryKey: ['admin-verifications'], queryFn: async () => {
+    const { data, error } = await supabase.from('user_verifications').select('user_id').limit(1000);
+    if (error) throw error; return new Set((data ?? []).map(v => v.user_id));
+  }});
+  const changeVerification = async (id: string, value: boolean) => {
+    setBusy(true);
+    try { const { error } = await supabase.rpc('owner_set_verification', { _target_user_id: id, _verified: value }); if (error) throw error; await qc.invalidateQueries({ queryKey: ['admin-verifications'] }); await qc.invalidateQueries({ queryKey: ['verification'] }); }
+    catch (e) { toast.error(e instanceof Error ? e.message : 'Não foi possível alterar o verificado'); }
+    finally { setBusy(false); }
+  };
 
   const applyBan = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -134,6 +145,7 @@ export function UserManagementAdmin() {
                   )}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
+                  {isOwner && <div className="flex items-center gap-2"><Switch id={`verified-${u.user_id}`} aria-label={`Verificado para ${u.username}`} checked={verified.data?.has(u.user_id) ?? false} disabled={busy || verified.isPending || verified.isError} onCheckedChange={v => void changeVerification(u.user_id, v)} /><Label htmlFor={`verified-${u.user_id}`}>Verificado</Label></div>}
                   {isOwner && u.user_id !== user?.id && (
                     <div className="flex items-center gap-1.5">
                       <Shield className="h-4 w-4 text-muted-foreground" />
@@ -151,7 +163,7 @@ export function UserManagementAdmin() {
                     </div>
                   )}
                   {u.is_banned && u.active_ban_id ? (
-                    <Button size="sm" variant="outline" disabled={busy} onClick={() => void unban(u.active_ban_id!)}>
+                    <Button size="sm" variant="outline" disabled={busy} onClick={() => { if (u.active_ban_id) void unban(u.active_ban_id); }}>
                       <CheckCircle2 className="h-4 w-4" />
                       {t('unbanUser')}
                     </Button>

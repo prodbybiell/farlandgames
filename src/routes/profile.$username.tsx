@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { FriendsPanel } from '@/components/FriendsPanel';
 import { AchievementsPanel } from '@/components/AchievementsPanel';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { TradesPanel } from '@/components/TradesPanel';
 
 export const Route = createFileRoute('/profile/$username')({
   head: () => ({
@@ -102,7 +103,7 @@ function PublicProfilePage() {
       </section>
 
       {!isOwn && <FriendsPanel targetUsername={profile.username} />}
-      {isOwn && <Tabs defaultValue="friends" className="space-y-4"><TabsList><TabsTrigger value="friends">Amigos</TabsTrigger><TabsTrigger value="achievements">Conquistas</TabsTrigger></TabsList><TabsContent value="friends"><FriendsPanel /></TabsContent><TabsContent value="achievements"><AchievementsPanel /></TabsContent></Tabs>}
+      {isOwn && <Tabs defaultValue="friends" className="space-y-4"><TabsList><TabsTrigger value="friends">Amigos</TabsTrigger><TabsTrigger value="trades">Trocas</TabsTrigger><TabsTrigger value="achievements">Conquistas</TabsTrigger></TabsList><TabsContent value="friends"><FriendsPanel /></TabsContent><TabsContent value="trades"><TradesPanel /></TabsContent><TabsContent value="achievements"><AchievementsPanel /></TabsContent></Tabs>}
       <section className="space-y-4">
         <h2 className="flex items-center gap-2 text-xl font-bold">
           <Clock className="h-5 w-5 text-primary" />

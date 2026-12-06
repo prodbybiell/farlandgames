@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router';
-import { Crown, Shield, ShieldCheck, Sparkles, User as UserIcon } from 'lucide-react';
+import { BadgeCheck, Crown, Shield, ShieldCheck, Sparkles, User as UserIcon } from 'lucide-react';
 import { DEFAULT_ROLE_CONFIGS, useRoleConfigs, type AppRole } from '@/lib/roles';
+import { useVerification } from '@/lib/verification';
 
 const ROLE_ICON: Record<AppRole, typeof UserIcon> = {
   user: UserIcon,
@@ -35,6 +36,7 @@ export function UserIdentity({
   link?: boolean;
 }) {
   const configs = useRoleConfigs();
+  const verified = useVerification(username);
   const cfg = configs.data?.[role] ?? DEFAULT_ROLE_CONFIGS[role];
   const nameEl = (
     <span className="break-all text-sm font-semibold" style={role !== 'user' ? { color: cfg.color } : undefined}>
@@ -50,6 +52,7 @@ export function UserIdentity({
       ) : (
         nameEl
       )}
+      {verified.data && <BadgeCheck className="h-4 w-4 shrink-0 fill-verified text-verified-foreground" aria-label="Verificado" role="img"><title>Verificado</title></BadgeCheck>}
       <span className="text-xs text-muted-foreground" aria-hidden="true">—</span>
       <RoleBadge role={role} />
     </span>
