@@ -1,27 +1,58 @@
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import { streamResponse, GatewayError, type ResponsesInputItem } from "@lovable.dev/ai-gateway";
 import type { Database } from "@/integrations/supabase/types";
-import { MAX_ADMIN_AI_ATTACHMENTS, MAX_ADMIN_AI_MESSAGES, type AdminAiCredits, type AdminAiMessage, type AdminAiSseEvent } from "./admin-ai-types";
+import {
+  MAX_ADMIN_AI_ATTACHMENTS,
+  MAX_ADMIN_AI_MESSAGES,
+  type AdminAiCredits,
+  type AdminAiMessage,
+  type AdminAiSseEvent,
+} from "./admin-ai-types";
 import { buildAdminSiteSnapshot } from "./admin-ai-context.server";
 import { ADMIN_AI_TOOLS, executeAdminTool } from "./admin-ai-tools.server";
 
 const MAX_TOOL_ROUNDS = 8;
+const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
+const OPENROUTER_MODEL = process.env["OPENROUTER_MODEL"] || "openai/gpt-4o-mini";
 
 const requestSchema = z.object({
-  messages: z.array(z.object({
-    role: z.enum(["user", "assistant"]),
-    content: z.string().max(4000),
-    attachments: z.array(z.object({
-      name: z.string().min(1).max(255),
-      kind: z.enum(["background", "thumb", "intro_bg", "html", "video"]),
-      mimeType: z.string().max(120),
-      bucket: z.enum(["game-assets", "site-backgrounds"]),
-      path: z.string().min(1).max(600),
-      url: z.string().max(5000).nullable(),
-    })).max(MAX_ADMIN_AI_ATTACHMENTS).optional(),
-  })).min(1).max(MAX_ADMIN_AI_MESSAGES),
+  messages: z
+    .array(
+      z.object({
+        role: z.enum(["user", "assistant"]),
+        content: z.string().max(4000),
+        attachments: z
+          .array(
+            z.object({
+              name: z.string().min(1).max(255),
+              kind: z.enum(["background", "thumb", "intro_bg", "html", "video"]),
+              mimeType: z.string().max(120),
+              bucket: z.enum(["game-assets", "site-backgrounds"]),
+              path: z.string().min(1).max(600),
+              url: z.string().max(5000).nullable(),
+            }),
+          )
+          .max(MAX_ADMIN_AI_ATTACHMENTS)
+          .optional(),
+      }),
+    )
+    .min(1)
+    .max(MAX_ADMIN_AI_MESSAGES),
 });
+
+type ChatMessageParam =
+  | { role: "system"; content: string }
+  | { role: "user"; content: string }
+  | {
+      role: "assistant";
+      content: string | null;
+      tool_calls?: Array<{
+        id: string;
+        type: "function";
+        function: { name: string; arguments: string };
+      }>;
+    }
+  | { role: "tool"; tool_call_id: string; content: string };
 
 function createAuthedClient(url: string, key: string, token: string) {
   return createClient<Database>(url, key, {
@@ -29,7 +60,9 @@ function createAuthedClient(url: string, key: string, token: string) {
     global: {
       headers: { Authorization: `Bearer ${token}` },
       fetch: (input, init) => {
-        const h = new Headers(typeof Request !== "undefined" && input instanceof Request ? input.headers : undefined);
+        const h = new Headers(
+          typeof Request !== "undefined" && input instanceof Request ? input.headers : undefined,
+        );
         if (init?.headers) new Headers(init.headers).forEach((v, k) => h.set(k, v));
         if (key.startsWith("sb_") && h.get("Authorization") === `Bearer ${key}`) h.delete("Authorization");
         h.set("apikey", key);
@@ -39,17 +72,40 @@ function createAuthedClient(url: string, key: string, token: string) {
   });
 }
 
-function formatMessages(messages: AdminAiMessage[]): ResponsesInputItem[] {
-  return messages.slice(-MAX_ADMIN_AI_MESSAGES).map((m) => {
+function formatChatMessages(instructions: string, messages: AdminAiMessage[]): ChatMessageParam[] {
+  const formatted: ChatMessageParam[] = [{ role: "system", content: instructions }];
+  for (const m of messages.slice(-MAX_ADMIN_AI_MESSAGES)) {
     const attachNote = m.attachments?.length
       ? `\n\n[Arquivos enviados pelo admin prontos para usar:\n${m.attachments
           .slice(0, MAX_ADMIN_AI_ATTACHMENTS)
-          .map((a) => `- nome="${a.name}" tipo="${a.kind}" bucket="${a.bucket}" path="${a.path}" url="${a.url ?? ""}"`)
+          .map(
+            (a) =>
+              `- nome="${a.name}" tipo="${a.kind}" bucket="${a.bucket}" path="${a.path}" url="${a.url ?? ""}"`,
+          )
           .join("\n")}]`
       : "";
-    return {
-      role: m.role === "assistant" ? ("assistant" as const) : ("user" as const),
+    formatted.push({
+      role: m.role === "assistant" ? "assistant" : "user",
       content: `${String(m.content ?? "").slice(0, 4000)}${attachNote}`,
+    });
+  }
+  return formatted;
+}
+
+function normalizeTools(rawTools: unknown): unknown[] {
+  if (!Array.isArray(rawTools)) return [];
+  return rawTools.map((tool) => {
+    if (tool && typeof tool === "object" && "function" in tool && (tool as { function?: unknown }).function) {
+      return tool;
+    }
+    const t = tool as { name?: string; description?: string; parameters?: unknown };
+    return {
+      type: "function",
+      function: {
+        name: t.name ?? "",
+        description: t.description ?? "",
+        parameters: t.parameters ?? { type: "object", properties: {} },
+      },
     };
   });
 }
@@ -57,7 +113,15 @@ function formatMessages(messages: AdminAiMessage[]): ResponsesInputItem[] {
 export async function handleAdminAiRequest(request: Request): Promise<Response> {
   const url = process.env["SUPABASE_URL"];
   const pubKey = process.env["SUPABASE_PUBLISHABLE_KEY"];
+  const openRouterKey = process.env["OPENROUTER_API_KEY"];
+
   if (!url || !pubKey) return Response.json({ error: "Backend indisponível." }, { status: 500 });
+  if (!openRouterKey) {
+    return Response.json(
+      { error: "Chave OPENROUTER_API_KEY não configurada no servidor." },
+      { status: 500 },
+    );
+  }
 
   const authHeader = request.headers.get("authorization") ?? "";
   const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
@@ -78,7 +142,12 @@ export async function handleAdminAiRequest(request: Request): Promise<Response> 
   let body: z.infer<typeof requestSchema>;
   try {
     const parsed = requestSchema.safeParse(await request.json());
-    if (!parsed.success) return Response.json({ error: "Mensagens ou anexos inválidos. Respeite os limites de tamanho e quantidade." }, { status: 400 });
+    if (!parsed.success) {
+      return Response.json(
+        { error: "Mensagens ou anexos inválidos. Respeite os limites de tamanho e quantidade." },
+        { status: 400 },
+      );
+    }
     body = parsed.data;
   } catch {
     return Response.json({ error: "JSON inválido." }, { status: 400 });
@@ -87,7 +156,10 @@ export async function handleAdminAiRequest(request: Request): Promise<Response> 
   const { data: creditRows, error: creditErr } = await supabase.rpc("consume_admin_ai_credit");
   const creditRow = creditRows?.[0];
   if (creditErr || !creditRow) {
-    return Response.json({ error: creditErr?.message || "Não foi possível verificar seus créditos da IA Admin." }, { status: 403 });
+    return Response.json(
+      { error: creditErr?.message || "Não foi possível verificar seus créditos da IA Admin." },
+      { status: 403 },
+    );
   }
   const initialCredits: AdminAiCredits = {
     used: creditRow.credits_used,
@@ -116,24 +188,8 @@ export async function handleAdminAiRequest(request: Request): Promise<Response> 
     }
   };
 
-  function gatewayErrorMessage(err: GatewayError): string {
-    if (err.code === "payment_required") {
-      return "Os créditos de IA do workspace acabaram. Recarregue os créditos do workspace para voltar a usar a IA Admin.";
-    }
-    if (err.code === "rate_limited") {
-      return "Muitas solicitações agora. Aguarde alguns segundos e tente novamente.";
-    }
-    if (err.code === "permission_denied") {
-      return "O acesso à IA foi bloqueado pelas permissões ou políticas do workspace.";
-    }
-    if (err.code === "request_rejected") {
-      return "A solicitação foi recusada pelo serviço de IA. Limpe a conversa e tente novamente.";
-    }
-    if (err.code === "authentication_error" || err.code === "configuration_error") {
-      return "A configuração do serviço de IA está indisponível no momento.";
-    }
-    return "A IA não conseguiu responder agora. Tente novamente em instantes.";
-  }
+  const siteUrl = process.env["SITE_URL"] || new URL(request.url).origin;
+  const tools = normalizeTools(ADMIN_AI_TOOLS);
 
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
@@ -143,6 +199,7 @@ export async function handleAdminAiRequest(request: Request): Promise<Response> 
         send(controller, { type: "credits", credits: initialCredits });
         send(controller, { type: "status", text: "Lendo dados atuais do site..." });
         const snapshot = await buildAdminSiteSnapshot(supabase, caller);
+
         const instructions = [
           "Você é a IA Oficial do Painel Admin da FarlandGames.",
           "Você tem um resumo compacto dos dados atuais do site abaixo (gamesIndex tem formato id|slug|title|category|status|preço) e ferramentas reais para ler qualquer tabela completa e criar, editar, publicar ou excluir itens no banco de dados.",
@@ -160,40 +217,117 @@ export async function handleAdminAiRequest(request: Request): Promise<Response> 
           JSON.stringify(snapshot),
         ].join("\n");
 
-        const input: ResponsesInputItem[] = formatMessages(body.messages);
+        const chatMessages = formatChatMessages(instructions, body.messages);
 
         for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
           if (request.signal.aborted) break;
-          send(controller, { type: "status", text: round === 0 ? "Analisando pedido..." : "Continuando..." });
+          send(controller, {
+            type: "status",
+            text: round === 0 ? "Analisando pedido..." : "Continuando...",
+          });
 
-          const gwStream = await streamResponse(
-            {
-              model: "openai/gpt-6-astra",
-              instructions,
-              input,
-              tools: ADMIN_AI_TOOLS,
-              tool_choice: "auto",
+          const orRes = await fetch(OPENROUTER_URL, {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${openRouterKey}`,
+              "HTTP-Referer": siteUrl,
+              "X-Title": "FarlandGames",
+              "Content-Type": "application/json",
             },
-            { signal: request.signal },
-          );
+            body: JSON.stringify({
+              model: OPENROUTER_MODEL,
+              messages: chatMessages,
+              ...(tools.length > 0 ? { tools, tool_choice: "auto" } : {}),
+              stream: true,
+            }),
+            signal: request.signal,
+          });
 
-          const toolCalls: Array<{ call_id: string; name: string; arguments: string }> = [];
+          if (!orRes.ok) {
+            const errText = await orRes.text().catch(() => "");
+            throw new Error(`OpenRouter erro ${orRes.status}${errText ? `: ${errText.slice(0, 240)}` : ""}`);
+          }
+          if (!orRes.body) throw new Error("A resposta do OpenRouter não veio em stream.");
 
-          for await (const ev of gwStream) {
-            if (ev.type === "response.output_text.delta" && typeof ev.delta === "string") {
-              producedOutput = true;
-              send(controller, { type: "delta", text: ev.delta });
-            } else if (ev.type === "response.output_item.done" && ev.item.type === "function_call") {
-              producedOutput = true;
-              toolCalls.push({
-                call_id: ev.item.call_id,
-                name: ev.item.name,
-                arguments: ev.item.arguments,
-              });
+          const reader = orRes.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = "";
+          let assistantText = "";
+          const toolCallMap = new Map<
+            number,
+            { id: string; name: string; arguments: string }
+          >();
+
+          while (true) {
+            const { done, value } = await reader.read();
+            buffer += decoder.decode(value, { stream: !done });
+            const lines = buffer.split("\n");
+            buffer = lines.pop() ?? "";
+
+            for (const line of lines) {
+              const trimmed = line.trim();
+              if (!trimmed.startsWith("data:")) continue;
+              const payload = trimmed.slice(5).trim();
+              if (!payload || payload === "[DONE]") continue;
+
+              let chunk: {
+                choices?: Array<{
+                  delta?: {
+                    content?: string | null;
+                    tool_calls?: Array<{
+                      index?: number;
+                      id?: string;
+                      function?: { name?: string; arguments?: string };
+                    }>;
+                  };
+                }>;
+              };
+              try {
+                chunk = JSON.parse(payload);
+              } catch {
+                continue;
+              }
+
+              const delta = chunk.choices?.[0]?.delta;
+              if (!delta) continue;
+
+              if (typeof delta.content === "string" && delta.content.length > 0) {
+                producedOutput = true;
+                assistantText += delta.content;
+                send(controller, { type: "delta", text: delta.content });
+              }
+
+              if (Array.isArray(delta.tool_calls)) {
+                for (const tc of delta.tool_calls) {
+                  const idx = tc.index ?? 0;
+                  const existing = toolCallMap.get(idx) ?? {
+                    id: tc.id || `call_${idx}`,
+                    name: "",
+                    arguments: "",
+                  };
+                  if (tc.id) existing.id = tc.id;
+                  if (tc.function?.name) existing.name += tc.function.name;
+                  if (tc.function?.arguments) existing.arguments += tc.function.arguments;
+                  toolCallMap.set(idx, existing);
+                }
+              }
             }
+            if (done) break;
           }
 
+          const toolCalls = Array.from(toolCallMap.values()).filter((c) => c.name);
           if (toolCalls.length === 0) break;
+
+          producedOutput = true;
+          chatMessages.push({
+            role: "assistant",
+            content: assistantText || null,
+            tool_calls: toolCalls.map((c) => ({
+              id: c.id,
+              type: "function",
+              function: { name: c.name, arguments: c.arguments },
+            })),
+          });
 
           for (const call of toolCalls) {
             send(controller, { type: "status", text: `Executando ${call.name}...` });
@@ -205,9 +339,15 @@ export async function handleAdminAiRequest(request: Request): Promise<Response> 
             }
             const res = await executeAdminTool(supabase, caller, call.name, parsedArgs);
             if (res.mutated) mutated = true;
-            send(controller, { type: "action", action: { tool: call.name, label: res.label, ok: res.ok, summary: res.summary } });
-            input.push({ type: "function_call", call_id: call.call_id, name: call.name, arguments: call.arguments });
-            input.push({ type: "function_call_output", call_id: call.call_id, output: JSON.stringify(res) });
+            send(controller, {
+              type: "action",
+              action: { tool: call.name, label: res.label, ok: res.ok, summary: res.summary },
+            });
+            chatMessages.push({
+              role: "tool",
+              tool_call_id: call.id,
+              content: JSON.stringify(res),
+            });
           }
         }
 
@@ -231,17 +371,17 @@ export async function handleAdminAiRequest(request: Request): Promise<Response> 
         }
         if (request.signal.aborted) {
           send(controller, { type: "done", mutated });
-        } else if (err instanceof GatewayError) {
-          console.error("[admin-ai] gateway error", { code: err.code, httpStatus: err.httpStatus, ids: err.ids, message: err.message });
-          send(controller, { type: "error", message: gatewayErrorMessage(err) });
         } else {
           console.error("[admin-ai]", err);
-          send(controller, { type: "error", message: "Erro interno ao processar a solicitação." });
+          const msg = err instanceof Error ? err.message : "Erro interno ao processar a solicitação.";
+          send(controller, { type: "error", message: msg });
         }
       } finally {
         if (!closed) {
           closed = true;
-          try { controller.close(); } catch {}
+          try {
+            controller.close();
+          } catch {}
         }
       }
     },
