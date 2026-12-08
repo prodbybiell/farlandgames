@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Ban, Clock, Coins, Gamepad2, History, Home, Menu, MessageSquareWarning, Moon, Search, Settings, Shield, Sun, LogOut, User, UserCog, Swords, Compass, Puzzle, Car, Trophy, Crosshair, Smile, Users } from "lucide-react";
+import { Ban, Clock, Coins, History, Home, Menu, MessageSquareWarning, Moon, Search, Settings, Shield, Sun, LogOut, User, UserCog, Swords, Compass, Puzzle, Car, Trophy, Crosshair, Smile, Users } from "lucide-react";
 import { toast } from "sonner";
 import { Copy, Code2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -41,7 +41,16 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header className="fixed inset-x-0 top-0 z-40 flex h-16 items-center gap-0.5 border-b bg-background/90 px-1.5 backdrop-blur sm:gap-2 sm:px-3">
         <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0 sm:h-9 sm:w-9" onClick={() => setOpen((o) => !o)} aria-label="Menu"><Menu className="h-4 w-4 sm:h-5 sm:w-5" /></Button>
         <Link to="/home" search={{}} className="flex shrink-0 items-center gap-2 font-display text-xl font-extrabold">
-          <Gamepad2 className="h-6 w-6 text-primary sm:h-7 sm:w-7" /><span className="hidden sm:inline text-brand-gradient">FarlandGames</span>
+          <img
+            src="/mascote.png"
+            alt="Mascote FarlandGames"
+            className="h-8 w-8 rounded-md object-contain sm:h-9 sm:w-9"
+          />
+          <img
+            src="/farlangamesname.png"
+            alt="FarlandGames"
+            className="hidden h-8 w-auto object-contain sm:inline-block"
+          />
         </Link>
         <CommunityHeader />
         <div className="relative mx-auto hidden min-w-0 flex-1 max-w-xl sm:block">
@@ -112,8 +121,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         <footer className="border-t bg-card px-6 py-8">
           <div className="mx-auto flex max-w-7xl flex-col gap-6 md:flex-row md:items-start md:justify-between">
             <div>
-              <p className="font-display text-lg font-bold text-brand-gradient">FarlandGames</p>
-              <p className="text-sm text-muted-foreground">© {new Date().getFullYear()} FarlandGames</p>
+              <img
+                src="/farlangamesname.png"
+                alt="FarlandGames"
+                className="h-8 w-auto object-contain"
+              />
+              <p className="mt-2 text-sm text-muted-foreground">© {new Date().getFullYear()} FarlandGames</p>
             </div>
             <div className="max-w-md">
               <h3 className="font-semibold">{t("submitTitle")}</h3>
