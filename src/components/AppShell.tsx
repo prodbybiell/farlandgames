@@ -47,7 +47,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             className="h-8 w-8 rounded-md object-contain sm:h-9 sm:w-9"
           />
           <img
-            src="/farlangamesname.png"
+            src="/farlandgamesname.png"
             alt="FarlandGames"
             className="hidden h-8 w-auto object-contain sm:inline-block"
           />
@@ -122,11 +122,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="mx-auto flex max-w-7xl flex-col gap-6 md:flex-row md:items-start md:justify-between">
             <div>
               <img
-                src="/farlangamesname.png"
+                src="/farlandgamesname.png"
                 alt="FarlandGames"
                 className="h-8 w-auto object-contain"
               />
-              <p className="mt-2 text-sm text-muted-foreground">© {new Date().getFullYear()} FarlandGames</p>
             </div>
             <div className="max-w-md">
               <h3 className="font-semibold">{t("submitTitle")}</h3>
