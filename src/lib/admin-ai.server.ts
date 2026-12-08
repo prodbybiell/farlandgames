@@ -113,13 +113,14 @@ function normalizeTools(rawTools: unknown): unknown[] {
 export async function handleAdminAiRequest(request: Request): Promise<Response> {
   const url = process.env["SUPABASE_URL"];
   const pubKey = process.env["SUPABASE_PUBLISHABLE_KEY"];
-  const openRouterKey = process.env["OPENROUTER_API_KEY"];
+  const headerKey = request.headers.get("x-openrouter-api-key")?.trim();
+  const openRouterKey = process.env["OPENROUTER_API_KEY"] || headerKey || "";
 
   if (!url || !pubKey) return Response.json({ error: "Backend indisponível." }, { status: 500 });
   if (!openRouterKey) {
     return Response.json(
-      { error: "Chave OPENROUTER_API_KEY não configurada no servidor." },
-      { status: 500 },
+      { error: "Informe uma chave do OpenRouter no chat ou configure OPENROUTER_API_KEY no servidor." },
+      { status: 400 },
     );
   }
 
