@@ -20,6 +20,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
 const LONG_SIGNED_URL = 60 * 60 * 24 * 365 * 10;
+const OPENROUTER_KEY_STORAGE = "farland_openrouter_key";
 const TARGETS: { value: UploadTarget; label: string }[] = [
   { value: "auto", label: "Detetar automaticamente" },
   { value: "background", label: "Fundo do site" },
@@ -88,6 +89,13 @@ export function AdminAiChat() {
   const exhausted = credits !== undefined && credits !== null && credits.remaining <= 0;
   const [messages, setMessages] = useState<AdminAiMessage[]>([]);
   const [prompt, setPrompt] = useState("");
+  const [apiKey, setApiKey] = useState<string>(() => {
+    try {
+      return localStorage.getItem(OPENROUTER_KEY_STORAGE) ?? "";
+    } catch {
+      return "";
+    }
+  });
   const [files, setFiles] = useState<File[]>([]);
   const [target, setTarget] = useState<UploadTarget>("auto");
   const [busy, setBusy] = useState(false);
@@ -101,6 +109,17 @@ export function AdminAiChat() {
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, status]);
+
+  const updateApiKey = (value: string) => {
+    setApiKey(value);
+    try {
+      if (value.trim()) {
+        localStorage.setItem(OPENROUTER_KEY_STORAGE, value.trim());
+      } else {
+        localStorage.removeItem(OPENROUTER_KEY_STORAGE);
+      }
+    } catch {}
+  };
 
   const updateLastAssistant = (update: (message: AdminAiMessage) => AdminAiMessage) => {
     setMessages((current) => current.map((message, index) => index === current.length - 1 && message.role === "assistant" ? update(message) : message));
@@ -146,9 +165,18 @@ export function AdminAiChat() {
       }
       const token = sessionData.session?.access_token;
       if (!token) throw new Error("Inicie sessão novamente para usar a IA Admin.");
+
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      };
+      if (apiKey.trim()) {
+        headers["x-openrouter-api-key"] = apiKey.trim();
+      }
+
       const response = await fetch("/api/admin-ai", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        headers,
         body: JSON.stringify({ messages: requestMessages }),
         signal: controller.signal,
       });
@@ -251,6 +279,25 @@ export function AdminAiChat() {
       </div>
 
       <form onSubmit={send} className="space-y-3 border-t p-4 sm:p-5">
+        <div className="space-y-1">
+          <Label htmlFor="openrouter-key">Chave API OpenRouter (guardada apenas neste navegador)</Label>
+          <div className="flex gap-2">
+            <input
+              id="openrouter-key"
+              type="password"
+              value={apiKey}
+              disabled={busy}
+              placeholder="sk-or-v1-..."
+              onChange={(event) => updateApiKey(event.target.value)}
+              className="h-10 w-full rounded-md border bg-background px-3 text-sm"
+            />
+            {apiKey && (
+              <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => updateApiKey("")}>
+                Limpar
+              </Button>
+            )}
+          </div>
+        </div>
         <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
           <div className="space-y-1"><Label htmlFor="admin-ai-target">Destino dos anexos</Label><select id="admin-ai-target" value={target} disabled={busy} onChange={(event) => setTarget(event.target.value as UploadTarget)} className="h-10 w-full rounded-md border bg-background px-3 text-sm">{TARGETS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></div>
           <div>
