@@ -13,4 +13,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://oseudominio.pt/sitemap.xml
+Sitemap: https://farlandgames.lovable.app/sitemap.xml
