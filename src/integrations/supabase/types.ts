@@ -827,6 +827,7 @@ export type Database = {
         Row: {
           author_name: string
           category: string
+          compatible_devices: string[]
           created_at: string
           created_by: string | null
           description: string
@@ -852,6 +853,7 @@ export type Database = {
         Insert: {
           author_name?: string
           category?: string
+          compatible_devices?: string[]
           created_at?: string
           created_by?: string | null
           description?: string
@@ -876,6 +878,7 @@ export type Database = {
         Update: {
           author_name?: string
           category?: string
+          compatible_devices?: string[]
           created_at?: string
           created_by?: string | null
           description?: string
@@ -1286,17 +1289,20 @@ export type Database = {
         Row: {
           acquired_at: string
           banner_id: string
+          quantity: number
           user_id: string
         }
         ComputedFields: never
         Insert: {
           acquired_at?: string
           banner_id: string
+          quantity?: number
           user_id: string
         }
         Update: {
           acquired_at?: string
           banner_id?: string
+          quantity?: number
           user_id?: string
         }
         Relationships: [
@@ -1432,6 +1438,10 @@ export type Database = {
           user_id: string
         }[]
       }
+      admin_grant_banner_copies: {
+        Args: { _banner_id: string; _quantity: number; _username: string }
+        Returns: undefined
+      }
       admin_list_bans: {
         Args: { _only_active?: boolean }
         Returns: {
@@ -1561,6 +1571,7 @@ export type Database = {
         Returns: {
           author_name: string
           category: string
+          compatible_devices: string[]
           created_at: string
           created_by: string | null
           description: string
@@ -1690,6 +1701,14 @@ export type Database = {
       sync_creator_banners: {
         Args: Record<PropertyKey, never>
         Returns: number
+      }
+      transfer_banner_copies: {
+        Args: { _from: string; _ids: string[]; _to: string }
+        Returns: undefined
+      }
+      validate_banner_offer: {
+        Args: { _ids: string[]; _user_id: string }
+        Returns: undefined
       }
       vote_festival_poll: {
         Args: { _option_index: number; _poll_id: string }

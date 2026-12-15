@@ -7,14 +7,24 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { backgroundOptions, resolveBackground } from '@/lib/backgrounds';
 import { usePrefs, HUES } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth';
+import { supabase } from '@/integrations/supabase/client';
+import { hasMinRole } from '@/lib/roles';
 
 export function BackgroundPicker() {
   const { t, hue, setHue } = usePrefs();
-  const { isAdmin } = useAuth();
+  const { isAdmin, user, role, activeBan } = useAuth();
   const [selected, setSelected] = useState('');
-  const backgrounds = useQuery(backgroundOptions(false, isAdmin));
+  const backgrounds = useQuery(backgroundOptions(false, isAdmin, user?.id ?? ''));
+  const inventory = useQuery({ queryKey: ['banner-inventory', user?.id], enabled: !!user && !activeBan, queryFn: async () => {
+    const synced = await supabase.rpc('sync_creator_banners');
+    if (synced.error) throw synced.error;
+    const { data, error } = await supabase.from('user_banners').select('banner_id,quantity');
+    if (error) throw error;
+    return data ?? [];
+  }});
+  const visible = (backgrounds.data ?? []).filter(bg => !bg.creator_only || isAdmin || (hasMinRole(role, 'content_creator') && inventory.data?.some(item => item.banner_id === bg.id)));
   useEffect(() => { setSelected(localStorage.getItem('fg-background') ?? ''); }, []);
-  const active = resolveBackground(backgrounds.data ?? [], selected);
+  const active = resolveBackground(visible, selected);
   const choose = (id: string) => { setSelected(id); localStorage.setItem('fg-background', id); };
   return <>
     {active && createPortal(<div className="site-wallpaper" aria-hidden="true"><img src={active.url} alt="" onError={() => choose('')} /></div>, document.body)}
@@ -26,9 +36,9 @@ export function BackgroundPicker() {
         <div className="flex flex-wrap gap-2">{HUES.map(h => <button key={h} type="button" onClick={() => setHue(h)} aria-label={`${t('themeColor')} ${h}`} aria-pressed={hue === h} className={`grid h-9 w-9 place-items-center rounded-full border-2 ${hue === h ? 'border-foreground' : 'border-transparent'}`} style={{ background: `oklch(0.6 0.21 ${h})` }}>{hue === h && <Check className="h-4 w-4 text-primary-foreground" />}</button>)}</div>
         <div className="grid grid-cols-2 gap-3">
           <Button variant={!active ? 'default' : 'outline'} className="h-28 whitespace-normal" onClick={() => choose('')}>{!active && <Check />}{t('defaultBackground')}</Button>
-          {backgrounds.data?.map(bg => <Button key={bg.id} variant={active?.id === bg.id ? 'default' : 'outline'} className="h-auto min-w-0 flex-col overflow-hidden p-0" onClick={() => choose(bg.id)} aria-pressed={active?.id === bg.id}>
-            <img src={bg.url} alt="" className="aspect-video w-full object-cover" />
-            <span className="flex w-full items-center justify-center gap-2 whitespace-normal break-words p-2">{active?.id === bg.id && <Check className="shrink-0" />}{bg.name}{bg.admin_only && ' · Admin'}</span>
+          {visible.map(bg => <Button key={bg.id} variant={active?.id === bg.id ? 'default' : 'outline'} className="h-auto min-w-0 flex-col overflow-hidden p-0" onClick={() => choose(bg.id)} aria-pressed={active?.id === bg.id}>
+            <img src={bg.url} alt="" loading="lazy" className="aspect-video w-full object-cover" />
+            <span className="flex w-full items-center justify-center gap-2 whitespace-normal break-words p-2">{active?.id === bg.id && <Check className="shrink-0" />}{bg.name}{bg.admin_only && ' · Admin'}{bg.creator_only && ` · Exclusivo · ${inventory.data?.find(item => item.banner_id === bg.id)?.quantity ?? 0} cópias`}</span>
           </Button>)}
         </div>
         {backgrounds.isPending && <p className="text-sm text-muted-foreground">{t('loading')}</p>}

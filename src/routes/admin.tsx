@@ -2,7 +2,7 @@ import { useState } from "react";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Ban, Crown, History, LayoutGrid, MessageSquareWarning, Pencil, Sparkles, Trash2, UserCog } from "lucide-react";
+import { Ban, Copy, Crown, History, LayoutGrid, MessageSquareWarning, Pencil, Plus, Sparkles, Trash2, UserCog } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { usePrefs } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
@@ -28,15 +28,18 @@ import { SiteTextsAdmin } from '@/components/SiteTextsAdmin';
 import { FestivalAdmin } from '@/components/FestivalAdmin';
 import { RewardsAdmin } from '@/components/RewardsAdmin';
 import { AdminAiChat } from '@/components/AdminAiChat';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Checkbox } from '@/components/ui/checkbox';
+import { GAME_DEVICES, extractEmbedUrl, gameHtmlUrl, normalizeDevices } from '@/lib/game-links';
 
 type AdminTab = "catalog" | "users" | "chat" | "bans" | "logs" | "roles" | "ai";
 const VALID_TABS: AdminTab[] = ["catalog", "users", "chat", "bans", "logs", "roles", "ai"];
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
-  validateSearch: (s: Record<string, unknown>): { tab?: AdminTab } => {
+  validateSearch: (s: Record<string, unknown>): { tab?: AdminTab; q?: string; page?: number } => {
     const raw = typeof s["tab"] === "string" ? s["tab"] : undefined;
-    return raw && VALID_TABS.includes(raw as AdminTab) ? { tab: raw as AdminTab } : {};
+    return { ...(raw && VALID_TABS.includes(raw as AdminTab) ? { tab: raw as AdminTab } : {}), ...(typeof s['q'] === 'string' ? { q: s['q'] } : {}), ...(Number.isFinite(Number(s['page'])) ? { page: Number(s['page']) } : {}) };
   },
   beforeLoad: async () => {
     const { data } = await supabase.auth.getUser();
@@ -68,13 +71,14 @@ async function upload(file: File, folder: string, contentType?: string) {
   return data.signedUrl;
 }
 
-const blank = { title: "", author_name: "FarlandGames", description: "", category: "action", thumbnail_url: "", source_type: "url", source_url: "", redirect_url: "", published: true, pending_update: false, is_paid: false, price: "", show_play_button: true, preview_video_url: "", intro_background_url: "" };
+const blank = { title: "", slug: "", compatible_devices: [] as string[], author_name: "FarlandGames", description: "", category: "action", thumbnail_url: "", source_type: "url", source_url: "", redirect_url: "", published: true, pending_update: false, is_paid: false, price: "", show_play_button: true, preview_video_url: "", intro_background_url: "" };
 
 function Admin() {
   const { t } = usePrefs();
   const { isAdmin, isOwner } = useAuth();
   const navigate = Route.useNavigate();
-  const { tab } = Route.useSearch();
+  const { tab, q = '', page = 1 } = Route.useSearch();
+  const currentPage = Math.max(1, Math.floor(page));
   const activeTab: AdminTab = tab
     ? ((tab === "catalog" || tab === "ai") && !isAdmin) || (tab === "roles" && !isOwner)
       ? "users"
@@ -91,7 +95,23 @@ function Admin() {
   const [videoFile, setVideoFile] = useState<File | null>(null);
   const [introFile, setIntroFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
-  const games = useQuery({ queryKey: ["admin-games"], enabled: isAdmin && activeTab === "catalog", queryFn: async () => (await supabase.from("games").select("*").order("created_at", { ascending: false })).data ?? [] });
+  const [embedGame, setEmbedGame] = useState<Game | null>(null);
+  const [embedInput, setEmbedInput] = useState('');
+  const games = useQuery({ queryKey: ["admin-games", q, currentPage], enabled: isAdmin && activeTab === "catalog", queryFn: async () => {
+    let query = supabase.from('games').select('*', { count: 'exact' }).order('created_at', { ascending: false }).order('id');
+    if (q.trim()) query = query.ilike('title', `%${q.trim().replace(/[\\%_]/g, '\\$&')}%`);
+    const offset = (currentPage - 1) * 20;
+    let rows: Game[] = [];
+    let count = 0;
+    while (rows.length < 20) {
+      const result = await query.range(offset + rows.length, offset + 19);
+      if (result.error) throw result.error;
+      count = result.count ?? 0;
+      rows = [...rows, ...(result.data ?? [])];
+      if (!result.data?.length || offset + rows.length >= count) break;
+    }
+    return { rows, count };
+  }});
 
   const set = <K extends keyof typeof blank>(k: K, v: (typeof blank)[K]) => setForm((f) => ({ ...f, [k]: v }));
   const reset = () => { setForm(blank); setEditId(null); setThumbFile(null); setHtmlFile(null); setVideoFile(null); setIntroFile(null); };
@@ -100,17 +120,15 @@ function Admin() {
     e.preventDefault();
     setBusy(true);
     try {
-      const row = { ...form, price: form.is_paid && form.price !== "" ? Number(form.price) : null, thumbnail_url: form.thumbnail_url || null, redirect_url: form.redirect_url.trim() || null, preview_video_url: form.preview_video_url.trim() || null, intro_background_url: form.intro_background_url.trim() || null, slug: slugify(form.title) };
+      const { slug: chosenSlug, ...fields } = form;
+      const row = { ...fields, compatible_devices: normalizeDevices(form.compatible_devices), price: form.is_paid && form.price !== "" ? Number(form.price) : null, thumbnail_url: form.thumbnail_url || null, redirect_url: form.redirect_url.trim() || null, preview_video_url: form.preview_video_url.trim() || null, intro_background_url: form.intro_background_url.trim() || null, ...(isOwner ? { slug: slugify(chosenSlug || form.title) } : !editId ? { slug: slugify(form.title) } : {}) };
       if (thumbMode === "file" && thumbFile) row.thumbnail_url = await upload(thumbFile, "thumbs");
       if (videoFile) row.preview_video_url = await upload(videoFile, "videos", "video/mp4");
       if (introFile) row.intro_background_url = await upload(introFile, "thumbs");
       if (form.source_type === "html" && htmlFile) row.source_url = await upload(htmlFile, "html", "text/html");
       if (!row.source_url) throw new Error(form.source_type === "html" ? t("htmlFile") : t("gameUrl"));
       let { error } = editId ? await supabase.from("games").update({ ...row, updated_at: new Date().toISOString() }).eq("id", editId) : await supabase.from("games").insert(row);
-      if (error?.code === "23505") {
-        row.slug = `${row.slug}-${Date.now().toString(36)}`;
-        ({ error } = editId ? await supabase.from("games").update({ ...row, updated_at: new Date().toISOString() }).eq("id", editId) : await supabase.from("games").insert(row));
-      }
+      if (error?.code === '23505') throw new Error('Este nome de link já está em uso. Escolha outro nome.');
       if (error) throw error;
       toast.success(t("saved"));
       reset();
@@ -123,7 +141,7 @@ function Admin() {
 
   const startEdit = (g: Game) => {
     setEditId(g.id);
-    setForm({ title: g.title, author_name: g.author_name, description: g.description, category: g.category, thumbnail_url: g.thumbnail_url ?? "", source_type: g.source_type, source_url: g.source_url, redirect_url: g.redirect_url ?? "", published: g.published, pending_update: g.pending_update, is_paid: g.is_paid, price: g.price === null ? "" : String(g.price), show_play_button: g.show_play_button, preview_video_url: g.preview_video_url ?? "", intro_background_url: g.intro_background_url ?? "" });
+    setForm({ title: g.title, slug: g.slug, compatible_devices: g.compatible_devices, author_name: g.author_name, description: g.description, category: g.category, thumbnail_url: g.thumbnail_url ?? "", source_type: g.source_type, source_url: g.source_url, redirect_url: g.redirect_url ?? "", published: g.published, pending_update: g.pending_update, is_paid: g.is_paid, price: g.price === null ? "" : String(g.price), show_play_button: g.show_play_button, preview_video_url: g.preview_video_url ?? "", intro_background_url: g.intro_background_url ?? "" });
     setVideoFile(null); setIntroFile(null); setThumbFile(null); setHtmlFile(null);
     setThumbMode("url");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -136,6 +154,7 @@ function Admin() {
   };
 
   const setTab = (next: AdminTab) => navigate({ search: { tab: next }, replace: true });
+  const copy = async (value: string) => { try { await navigator.clipboard.writeText(value); toast.success('Link copiado'); } catch { toast.error('Não foi possível copiar. Selecione o link e copie manualmente.'); } };
 
   return (
     <div className="space-y-8">
@@ -178,6 +197,10 @@ function Admin() {
 
       {activeTab === "catalog" && isAdmin && (
       <div className="space-y-10">
+      <section className="space-y-3 rounded-2xl border bg-card p-5">
+        <h2 className="text-xl font-bold">Catálogo de jogos</h2>
+        <div className="flex flex-wrap gap-3"><Input aria-label="Pesquisar jogos" placeholder="Pesquisar jogos por nome" className="min-w-0 flex-1" value={q} onChange={e => void navigate({ search: { tab: 'catalog', q: e.target.value, page: 1 }, replace: true })} /><Button onClick={() => { reset(); document.getElementById('game-form')?.scrollIntoView({ behavior: 'smooth' }); }}><Plus />Adicionar jogo</Button><Button variant="outline" onClick={() => document.getElementById('game-list')?.scrollIntoView({ behavior: 'smooth' })}>Ver resultados</Button></div>
+      </section>
       <BackgroundAdmin />
       <SiteTextsAdmin />
       <FarcoinsAdmin />
@@ -192,10 +215,10 @@ function Admin() {
         <Button asChild variant="outline"><a href="https://adsense.google.com/start/" target="_blank" rel="noopener noreferrer">{t('adsRegister')}</a></Button>
       </section>}
       <SubmissionReviews />
-      <form onSubmit={save} className="space-y-5 rounded-2xl bg-card p-6 ring-1 ring-border">
+      <form id="game-form" onSubmit={save} className="space-y-5 rounded-2xl bg-card p-6 ring-1 ring-border">
         <h1 className="text-2xl font-bold">{editId ? t("editGame") : t("addGame")}</h1>
         <div className="grid gap-5 md:grid-cols-2">
-          <div className="space-y-1"><Label>{t("title")}</Label><Input required value={form.title} onChange={(e) => set("title", e.target.value)} /></div>
+          <div className="space-y-1"><Label htmlFor="game-title">{t("title")}</Label><Input id="game-title" required value={form.title} onChange={(e) => set("title", e.target.value)} /></div>
           <div className="space-y-1">
             <Label>{t("category")}</Label>
             <select value={form.category} onChange={(e) => set("category", e.target.value)} className="h-9 w-full rounded-md border bg-background px-3 text-sm">
@@ -203,6 +226,8 @@ function Admin() {
             </select>
           </div>
         </div>
+        <div className="space-y-2"><Label htmlFor="game-slug">Nome do link do jogo</Label><Input id="game-slug" disabled={!isOwner} placeholder="nome-do-jogo" value={form.slug} onChange={e => set('slug', e.target.value)} /><p className="break-all text-xs text-muted-foreground">{gameHtmlUrl(form.slug || slugify(form.title))}</p><p className="text-xs text-muted-foreground">Apenas Owners podem escolher ou alterar o nome. Para outros administradores, é gerado automaticamente.</p></div>
+        <fieldset className="space-y-3"><legend className="text-sm font-medium">Compatibilidade do jogo</legend><div className="flex flex-wrap gap-4">{GAME_DEVICES.map(device => <Label key={device} className="flex items-center gap-2"><Checkbox checked={form.compatible_devices.includes(device)} onCheckedChange={checked => set('compatible_devices', checked ? [...form.compatible_devices, device] : form.compatible_devices.filter(d => d !== device))} />{device}</Label>)}</div><p className="text-xs text-muted-foreground">Marque apenas os dispositivos testados. Esta indicação não adapta o jogo automaticamente.</p></fieldset>
         <div className="space-y-1"><Label htmlFor="admin-author">{t('authorName')}</Label><Input id="admin-author" required maxLength={80} value={form.author_name} onChange={e => set('author_name', e.target.value)} /></div>
         <div className="space-y-1"><Label>{t("description")}</Label><Textarea rows={4} value={form.description} onChange={(e) => set("description", e.target.value)} /></div>
 
@@ -216,6 +241,7 @@ function Admin() {
 
         <div className="space-y-2">
           <Label>{t("sourceType")}</Label>
+          <div className="space-y-2 rounded-lg border p-3"><Label htmlFor="original-embed">Link embed original ou código iframe</Label><Textarea id="original-embed" placeholder="Cole o link fornecido pelo site original ou o código iframe" value={embedInput} onChange={e => setEmbedInput(e.target.value)} /><Button type="button" variant="outline" onClick={() => { const url = extractEmbedUrl(embedInput); if (!url) { toast.error('Cole um link http/https ou um iframe com src válido.'); return; } set('source_type', 'url'); set('source_url', url); toast.success('Link embed aplicado ao jogo'); }}>Usar link embed</Button><p className="text-xs text-muted-foreground">Use um endereço autorizado pelo site original. Alguns sites não permitem incorporar seus jogos.</p></div>
           <Tabs value={form.source_type} onValueChange={(v) => set("source_type", v)}>
             <TabsList><TabsTrigger value="url">{t("external")}</TabsTrigger><TabsTrigger value="html">{t("htmlFile")}</TabsTrigger></TabsList>
           </Tabs>
@@ -242,24 +268,28 @@ function Admin() {
         </div>
       </form>
 
-      <section>
+      <section id="game-list">
         <h2 className="mb-4 text-xl font-bold">{t("existing")}</h2>
-        {!games.data?.length ? <p className="text-muted-foreground">{t("noGamesAdmin")}</p> : (
+        {games.isError && <p role="alert">Não foi possível carregar os jogos. <Button variant="outline" onClick={() => void games.refetch()}>Tentar novamente</Button></p>}
+        {games.isPending ? <p>{t('loading')}</p> : !games.data?.rows.length ? <p className="text-muted-foreground">{q ? 'Nenhum jogo encontrado.' : t("noGamesAdmin")}</p> : (
           <div className="divide-y rounded-2xl bg-card ring-1 ring-border">
-            {games.data.map((g) => (
-              <div key={g.id} className="flex items-center gap-4 p-3">
+            {games.data.rows.map((g) => (
+              <div key={g.id} className="flex flex-wrap items-center gap-4 p-3">
                 <div className="aspect-video w-24 shrink-0 overflow-hidden rounded-md bg-muted">{g.thumbnail_url && <img src={g.thumbnail_url} alt="" className="h-full w-full object-cover" />}</div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{g.title}</p>
                   <p className="text-xs text-muted-foreground">{t(catKey(g.category))} · {g.source_type.toUpperCase()} · {g.pending_update ? t("awaitingUpdate") : g.published ? t("published") : t("hiddenDraft")} {g.is_paid ? ` · ${t("paidGame")}` : ""}</p>
                 </div>
+                <Button size="sm" variant="outline" onClick={() => setEmbedGame(g)}><Copy />Ver links embed</Button>
                 <Button size="sm" variant="outline" onClick={() => startEdit(g)}><Pencil />{t("edit")}</Button>
                 <Button size="sm" variant="destructive" onClick={() => remove(g.id)}><Trash2 />{t("delete")}</Button>
               </div>
             ))}
           </div>
         )}
+        <div className="mt-4 flex items-center gap-3"><Button variant="outline" disabled={currentPage === 1} onClick={() => void navigate({ search: { tab: 'catalog', q, page: currentPage - 1 } })}>Anterior</Button><span className="text-sm">Página {currentPage} · {games.data?.count ?? 0} jogos</span><Button variant="outline" disabled={currentPage * 20 >= (games.data?.count ?? 0)} onClick={() => void navigate({ search: { tab: 'catalog', q, page: currentPage + 1 } })}>Próxima</Button></div>
       </section>
+      <Dialog open={!!embedGame} onOpenChange={open => { if (!open) setEmbedGame(null); }}><DialogContent><DialogHeader><DialogTitle>Links embed · {embedGame?.title}</DialogTitle></DialogHeader>{embedGame && <div className="space-y-4"><Label htmlFor="published-game-link">Link FarlandGames em tela inteira</Label><Input id="published-game-link" readOnly value={gameHtmlUrl(embedGame.slug)} /><Button onClick={() => void copy(gameHtmlUrl(embedGame.slug))}><Copy />Copiar link</Button>{!embedGame.published && <p className="text-sm text-muted-foreground">O link só estará disponível ao público quando o jogo for publicado.</p>}<Label htmlFor="source-game-link">Link do site original</Label><Input id="source-game-link" readOnly value={embedGame.source_url} /><Button variant="outline" onClick={() => void copy(embedGame.source_url)}>Copiar link original</Button><Label htmlFor="game-iframe-code">Código para incorporar</Label><Textarea id="game-iframe-code" readOnly value={`<iframe src="${gameHtmlUrl(embedGame.slug)}" width="960" height="540" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>`} /><Button variant="outline" onClick={() => void copy(`<iframe src="${gameHtmlUrl(embedGame.slug)}" width="960" height="540" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>`)}>Copiar código iframe</Button><p className="text-xs text-muted-foreground">Jogos pagos continuam exigindo compra. O link não oculta a origem de jogos externos no DevTools.</p></div>}</DialogContent></Dialog>
       </div>
       )}
     </div>

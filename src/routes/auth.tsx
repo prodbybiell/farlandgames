@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -129,6 +129,7 @@ function AuthPage() {
         <div className="space-y-1"><Label htmlFor="pw">{t("password")}</Label><PasswordInput id="pw" required minLength={6} autoComplete={mode === "login" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} /></div>
         <Button type="submit" className="w-full" disabled={busy}>{mode === "login" ? t("login") : t("signup")}</Button>
       </form>
+      {mode === 'login' && <Link to="/forgot-password" className="mt-4 block text-sm text-primary underline">Esqueceu-se da sua palavra-passe?</Link>}
       <button onClick={() => setMode(mode === "login" ? "signup" : "login")} className="mt-4 text-sm text-cyan hover:underline">
         {mode === "login" ? t("noAccount") : t("haveAccount")}
       </button>

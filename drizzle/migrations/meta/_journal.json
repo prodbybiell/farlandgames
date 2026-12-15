@@ -113,6 +113,20 @@
       "when": 1796532830610,
       "tag": "0015_owner_verified_players",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797323773581,
+      "tag": "0016_game_device_compatibility",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797323895090,
+      "tag": "0017_exclusive_banner_copies",
+      "breakpoints": true
     }
   ]
 }

@@ -37,12 +37,12 @@ export function useFriends(enabled = true) {
 }
 
 export type Trade = Database['public']['Tables']['trades']['Row'];
-export type Inventory = { user_id: string; username: string; games: { id: string; title: string }[]; banners: { id: string; name: string }[] };
+export type Inventory = { user_id: string; username: string; games: { id: string; title: string }[]; banners: { id: string; name: string; quantity: number }[] };
 export function parseInventory(value: unknown): Inventory {
   if (!value || typeof value !== 'object' || !('user_id' in value) || !('username' in value) || !('games' in value) || !('banners' in value)) throw new Error('Inventário indisponível');
   if (typeof value.user_id !== 'string' || typeof value.username !== 'string' || !Array.isArray(value.games) || !Array.isArray(value.banners)) throw new Error('Inventário inválido');
   const games = value.games.flatMap((g: unknown) => g && typeof g === 'object' && 'id' in g && 'title' in g && typeof g.id === 'string' && typeof g.title === 'string' ? [{ id: g.id, title: g.title }] : []);
-  const banners = value.banners.flatMap((b: unknown) => b && typeof b === 'object' && 'id' in b && 'name' in b && typeof b.id === 'string' && typeof b.name === 'string' ? [{ id: b.id, name: b.name }] : []);
+  const banners = value.banners.flatMap((b: unknown) => b && typeof b === 'object' && 'id' in b && 'name' in b && typeof b.id === 'string' && typeof b.name === 'string' ? [{ id: b.id, name: b.name, quantity: 'quantity' in b && typeof b.quantity === 'number' ? b.quantity : 1 }] : []);
   return { user_id: value.user_id, username: value.username, games, banners };
 }
 export function nextVote(current: number, chosen: 1 | -1): number { return current === chosen ? 0 : chosen; }

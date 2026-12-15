@@ -15,8 +15,10 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BuyFarcoinsRouteImport } from './routes/buy-farcoins'
 import { Route as DevelopersRouteImport } from './routes/developers'
 import { Route as EmbedHtmlRouteImport } from './routes/embed-html'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as HomeRouteImport } from './routes/home'
 import { Route as RecentRouteImport } from './routes/recent'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ApiAdminAiRouteImport } from './routes/api/admin-ai'
 import { Route as EmbedSlugRouteImport } from './routes/embed.$slug'
@@ -54,6 +56,11 @@ const EmbedHtmlRoute = EmbedHtmlRouteImport.update({
   path: '/embed-html',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HomeRoute = HomeRouteImport.update({
   id: '/home',
   path: '/home',
@@ -62,6 +69,11 @@ const HomeRoute = HomeRouteImport.update({
 const RecentRoute = RecentRouteImport.update({
   id: '/recent',
   path: '/recent',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsRoute = SettingsRouteImport.update({
@@ -102,8 +114,10 @@ export interface FileRoutesByFullPath {
   '/buy-farcoins': typeof BuyFarcoinsRoute
   '/developers': typeof DevelopersRoute
   '/embed-html': typeof EmbedHtmlRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/home': typeof HomeRoute
   '/recent': typeof RecentRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
   '/api/admin-ai': typeof ApiAdminAiRoute
   '/embed/$slug': typeof EmbedSlugRoute
@@ -118,8 +132,10 @@ export interface FileRoutesByTo {
   '/buy-farcoins': typeof BuyFarcoinsRoute
   '/developers': typeof DevelopersRoute
   '/embed-html': typeof EmbedHtmlRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/home': typeof HomeRoute
   '/recent': typeof RecentRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
   '/api/admin-ai': typeof ApiAdminAiRoute
   '/embed/$slug': typeof EmbedSlugRoute
@@ -135,8 +151,10 @@ export interface FileRoutesById {
   '/buy-farcoins': typeof BuyFarcoinsRoute
   '/developers': typeof DevelopersRoute
   '/embed-html': typeof EmbedHtmlRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/home': typeof HomeRoute
   '/recent': typeof RecentRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
   '/api/admin-ai': typeof ApiAdminAiRoute
   '/embed/$slug': typeof EmbedSlugRoute
@@ -153,8 +171,10 @@ export interface FileRouteTypes {
     | '/buy-farcoins'
     | '/developers'
     | '/embed-html'
+    | '/forgot-password'
     | '/home'
     | '/recent'
+    | '/reset-password'
     | '/settings'
     | '/api/admin-ai'
     | '/embed/$slug'
@@ -169,8 +189,10 @@ export interface FileRouteTypes {
     | '/buy-farcoins'
     | '/developers'
     | '/embed-html'
+    | '/forgot-password'
     | '/home'
     | '/recent'
+    | '/reset-password'
     | '/settings'
     | '/api/admin-ai'
     | '/embed/$slug'
@@ -185,8 +207,10 @@ export interface FileRouteTypes {
     | '/buy-farcoins'
     | '/developers'
     | '/embed-html'
+    | '/forgot-password'
     | '/home'
     | '/recent'
+    | '/reset-password'
     | '/settings'
     | '/api/admin-ai'
     | '/embed/$slug'
@@ -202,8 +226,10 @@ export interface RootRouteChildren {
   BuyFarcoinsRoute: typeof BuyFarcoinsRoute
   DevelopersRoute: typeof DevelopersRoute
   EmbedHtmlRoute: typeof EmbedHtmlRoute
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
   HomeRoute: typeof HomeRoute
   RecentRoute: typeof RecentRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   SettingsRoute: typeof SettingsRoute
   ApiAdminAiRoute: typeof ApiAdminAiRoute
   EmbedSlugRoute: typeof EmbedSlugRoute
@@ -256,6 +282,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EmbedHtmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/home': {
       id: '/home'
       path: '/home'
@@ -268,6 +301,13 @@ declare module '@tanstack/react-router' {
       path: '/recent'
       fullPath: '/recent'
       preLoaderRoute: typeof RecentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings': {
@@ -322,8 +362,10 @@ const rootRouteChildren: RootRouteChildren = {
   BuyFarcoinsRoute: BuyFarcoinsRoute,
   DevelopersRoute: DevelopersRoute,
   EmbedHtmlRoute: EmbedHtmlRoute,
+  ForgotPasswordRoute: ForgotPasswordRoute,
   HomeRoute: HomeRoute,
   RecentRoute: RecentRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   SettingsRoute: SettingsRoute,
   ApiAdminAiRoute: ApiAdminAiRoute,
   EmbedSlugRoute: EmbedSlugRoute,
