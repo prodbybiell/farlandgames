@@ -42,7 +42,8 @@ export function BackgroundAdmin() {
   };
   const toggle = async (bg: Background, value: boolean, field: 'published' | 'admin_only' | 'creator_only' = 'published') => {
     setBusy(true);
-    const { error } = await supabase.from('site_backgrounds').update({ [field]: value }).eq('id', bg.id);
+    const changes = field === 'published' ? { published: value } : field === 'admin_only' ? { admin_only: value } : { creator_only: value };
+    const { error } = await supabase.from('site_backgrounds').update(changes).eq('id', bg.id);
     if (error) toast.error(error.message); else await refresh();
     setBusy(false);
   };

@@ -27,6 +27,7 @@ const makeGame = (id: string, overrides: Partial<Game> = {}): Game => ({
   intro_background_url: null,
   preview_video_url: null,
   show_play_button: true,
+  compatible_devices: [],
   ...overrides,
 });
 

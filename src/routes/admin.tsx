@@ -14,7 +14,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SubmissionReviews } from '@/components/SubmissionReviews';
-import { AD_PLAN } from '@/lib/advertising';
+import { AdvertisingAdmin } from '@/components/AdvertisingAdmin';
+import { GameSiteSearch } from '@/components/GameSiteSearch';
 import { CommunityAdmin } from '@/components/CommunityAdmin';
 import { FarcoinsAdmin } from '@/components/FarcoinsAdmin';
 import { VisibilitySelect } from '@/components/VisibilitySelect';
@@ -30,16 +31,16 @@ import { RewardsAdmin } from '@/components/RewardsAdmin';
 import { AdminAiChat } from '@/components/AdminAiChat';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Checkbox } from '@/components/ui/checkbox';
-import { GAME_DEVICES, extractEmbedUrl, gameHtmlUrl, normalizeDevices } from '@/lib/game-links';
+import { GAME_DEVICES, extractEmbedUrl, gameEmbedUrl, gameHtmlUrl, normalizeDevices } from '@/lib/game-links';
 
 type AdminTab = "catalog" | "users" | "chat" | "bans" | "logs" | "roles" | "ai";
 const VALID_TABS: AdminTab[] = ["catalog", "users", "chat", "bans", "logs", "roles", "ai"];
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
-  validateSearch: (s: Record<string, unknown>): { tab?: AdminTab; q?: string; page?: number } => {
+  validateSearch: (s: Record<string, unknown>): { tab?: AdminTab; q?: string; siteQ?: string; page?: number } => {
     const raw = typeof s["tab"] === "string" ? s["tab"] : undefined;
-    return { ...(raw && VALID_TABS.includes(raw as AdminTab) ? { tab: raw as AdminTab } : {}), ...(typeof s['q'] === 'string' ? { q: s['q'] } : {}), ...(Number.isFinite(Number(s['page'])) ? { page: Number(s['page']) } : {}) };
+    return { ...(raw && VALID_TABS.includes(raw as AdminTab) ? { tab: raw as AdminTab } : {}), ...(typeof s['q'] === 'string' ? { q: s['q'] } : {}), ...(typeof s['siteQ'] === 'string' ? { siteQ: s['siteQ'] } : {}), ...(Number.isFinite(Number(s['page'])) ? { page: Number(s['page']) } : {}) };
   },
   beforeLoad: async () => {
     const { data } = await supabase.auth.getUser();
@@ -77,7 +78,7 @@ function Admin() {
   const { t } = usePrefs();
   const { isAdmin, isOwner } = useAuth();
   const navigate = Route.useNavigate();
-  const { tab, q = '', page = 1 } = Route.useSearch();
+  const { tab, q = '', siteQ = '', page = 1 } = Route.useSearch();
   const currentPage = Math.max(1, Math.floor(page));
   const activeTab: AdminTab = tab
     ? ((tab === "catalog" || tab === "ai") && !isAdmin) || (tab === "roles" && !isOwner)
@@ -121,7 +122,7 @@ function Admin() {
     setBusy(true);
     try {
       const { slug: chosenSlug, ...fields } = form;
-      const row = { ...fields, compatible_devices: normalizeDevices(form.compatible_devices), price: form.is_paid && form.price !== "" ? Number(form.price) : null, thumbnail_url: form.thumbnail_url || null, redirect_url: form.redirect_url.trim() || null, preview_video_url: form.preview_video_url.trim() || null, intro_background_url: form.intro_background_url.trim() || null, ...(isOwner ? { slug: slugify(chosenSlug || form.title) } : !editId ? { slug: slugify(form.title) } : {}) };
+      const row = { ...fields, compatible_devices: normalizeDevices(form.compatible_devices), price: form.is_paid && form.price !== "" ? Number(form.price) : null, thumbnail_url: form.thumbnail_url || null, redirect_url: form.redirect_url.trim() || null, preview_video_url: form.preview_video_url.trim() || null, intro_background_url: form.intro_background_url.trim() || null, ...(!editId || isOwner ? { slug: slugify(chosenSlug || form.title) } : {}) };
       if (thumbMode === "file" && thumbFile) row.thumbnail_url = await upload(thumbFile, "thumbs");
       if (videoFile) row.preview_video_url = await upload(videoFile, "videos", "video/mp4");
       if (introFile) row.intro_background_url = await upload(introFile, "thumbs");
@@ -197,23 +198,18 @@ function Admin() {
 
       {activeTab === "catalog" && isAdmin && (
       <div className="space-y-10">
-      <section className="space-y-3 rounded-2xl border bg-card p-5">
-        <h2 className="text-xl font-bold">Catálogo de jogos</h2>
-        <div className="flex flex-wrap gap-3"><Input aria-label="Pesquisar jogos" placeholder="Pesquisar jogos por nome" className="min-w-0 flex-1" value={q} onChange={e => void navigate({ search: { tab: 'catalog', q: e.target.value, page: 1 }, replace: true })} /><Button onClick={() => { reset(); document.getElementById('game-form')?.scrollIntoView({ behavior: 'smooth' }); }}><Plus />Adicionar jogo</Button><Button variant="outline" onClick={() => document.getElementById('game-list')?.scrollIntoView({ behavior: 'smooth' })}>Ver resultados</Button></div>
+      <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-5">
+        <div><h2 className="text-xl font-bold">Catálogo de jogos</h2><p className="text-sm text-muted-foreground">Adicione um jogo ou encontre um catálogo externo autorizado.</p></div>
+        <Button onClick={() => { reset(); document.getElementById('game-form')?.scrollIntoView({ behavior: 'smooth' }); }}><Plus />Adicionar jogo</Button>
       </section>
+      <GameSiteSearch query={siteQ} onQueryChange={value => void navigate({ search: { tab: 'catalog', q, siteQ: value, page: 1 }, replace: true })} />
       <BackgroundAdmin />
       <SiteTextsAdmin />
       <FarcoinsAdmin />
       <FestivalAdmin />
       <RewardsAdmin />
       <CommunityAdmin />
-      {!AD_PLAN.active && <section className="space-y-3 border-b pb-6">
-        <h2 className="text-xl font-bold">{t('advertising')}</h2>
-        <p className="text-sm font-medium text-cyan">{t('adsInactive')}</p>
-        <p className="text-sm text-muted-foreground">{t('adsPlan')}</p>
-        <p className="max-w-2xl text-sm text-muted-foreground">{t('adsNext')}</p>
-        <Button asChild variant="outline"><a href="https://adsense.google.com/start/" target="_blank" rel="noopener noreferrer">{t('adsRegister')}</a></Button>
-      </section>}
+      <AdvertisingAdmin />
       <SubmissionReviews />
       <form id="game-form" onSubmit={save} className="space-y-5 rounded-2xl bg-card p-6 ring-1 ring-border">
         <h1 className="text-2xl font-bold">{editId ? t("editGame") : t("addGame")}</h1>
@@ -270,6 +266,7 @@ function Admin() {
 
       <section id="game-list">
         <h2 className="mb-4 text-xl font-bold">{t("existing")}</h2>
+        <Input aria-label="Pesquisar jogos" placeholder="Pesquisar jogos por nome" className="mb-4" value={q} onChange={e => void navigate({ search: { tab: 'catalog', q: e.target.value, siteQ, page: 1 }, replace: true })} />
         {games.isError && <p role="alert">Não foi possível carregar os jogos. <Button variant="outline" onClick={() => void games.refetch()}>Tentar novamente</Button></p>}
         {games.isPending ? <p>{t('loading')}</p> : !games.data?.rows.length ? <p className="text-muted-foreground">{q ? 'Nenhum jogo encontrado.' : t("noGamesAdmin")}</p> : (
           <div className="divide-y rounded-2xl bg-card ring-1 ring-border">
@@ -289,7 +286,14 @@ function Admin() {
         )}
         <div className="mt-4 flex items-center gap-3"><Button variant="outline" disabled={currentPage === 1} onClick={() => void navigate({ search: { tab: 'catalog', q, page: currentPage - 1 } })}>Anterior</Button><span className="text-sm">Página {currentPage} · {games.data?.count ?? 0} jogos</span><Button variant="outline" disabled={currentPage * 20 >= (games.data?.count ?? 0)} onClick={() => void navigate({ search: { tab: 'catalog', q, page: currentPage + 1 } })}>Próxima</Button></div>
       </section>
-      <Dialog open={!!embedGame} onOpenChange={open => { if (!open) setEmbedGame(null); }}><DialogContent><DialogHeader><DialogTitle>Links embed · {embedGame?.title}</DialogTitle></DialogHeader>{embedGame && <div className="space-y-4"><Label htmlFor="published-game-link">Link FarlandGames em tela inteira</Label><Input id="published-game-link" readOnly value={gameHtmlUrl(embedGame.slug)} /><Button onClick={() => void copy(gameHtmlUrl(embedGame.slug))}><Copy />Copiar link</Button>{!embedGame.published && <p className="text-sm text-muted-foreground">O link só estará disponível ao público quando o jogo for publicado.</p>}<Label htmlFor="source-game-link">Link do site original</Label><Input id="source-game-link" readOnly value={embedGame.source_url} /><Button variant="outline" onClick={() => void copy(embedGame.source_url)}>Copiar link original</Button><Label htmlFor="game-iframe-code">Código para incorporar</Label><Textarea id="game-iframe-code" readOnly value={`<iframe src="${gameHtmlUrl(embedGame.slug)}" width="960" height="540" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>`} /><Button variant="outline" onClick={() => void copy(`<iframe src="${gameHtmlUrl(embedGame.slug)}" width="960" height="540" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>`)}>Copiar código iframe</Button><p className="text-xs text-muted-foreground">Jogos pagos continuam exigindo compra. O link não oculta a origem de jogos externos no DevTools.</p></div>}</DialogContent></Dialog>
+      <Dialog open={!!embedGame} onOpenChange={open => { if (!open) setEmbedGame(null); }}><DialogContent><DialogHeader><DialogTitle>Links embed · {embedGame?.title}</DialogTitle></DialogHeader>{embedGame && <div className="space-y-4">
+        <Label htmlFor="published-game-link">Link FarlandGames em tela inteira</Label><Input id="published-game-link" readOnly value={gameHtmlUrl(embedGame.slug)} /><Button onClick={() => void copy(gameHtmlUrl(embedGame.slug))}><Copy />Copiar link /html</Button>
+        {!embedGame.published && <p className="text-sm text-muted-foreground">O link só estará disponível ao público quando o jogo for publicado.</p>}
+        <Label htmlFor="embed-game-link">Link embed FarlandGames</Label><Input id="embed-game-link" readOnly value={gameEmbedUrl(embedGame.slug)} /><Button variant="outline" onClick={() => void copy(gameEmbedUrl(embedGame.slug))}><Copy />Copiar link /embed</Button>
+        <Label htmlFor="source-game-link">Link do site original</Label><Input id="source-game-link" readOnly value={embedGame.source_url} /><Button variant="outline" onClick={() => void copy(embedGame.source_url)}>Copiar link original</Button>
+        <Label htmlFor="game-iframe-code">Código para incorporar</Label><Textarea id="game-iframe-code" readOnly value={`<iframe src="${gameEmbedUrl(embedGame.slug)}" width="960" height="540" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>`} /><Button variant="outline" onClick={() => void copy(`<iframe src="${gameEmbedUrl(embedGame.slug)}" width="960" height="540" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>`)}>Copiar código iframe</Button>
+        <p className="text-xs text-muted-foreground">O iframe usa o endereço /embed do FarlandGames. A origem de jogos externos continua visível nas ferramentas de rede do navegador.</p>
+      </div>}</DialogContent></Dialog>
       </div>
       )}
     </div>

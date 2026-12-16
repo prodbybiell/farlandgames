@@ -135,7 +135,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  const bare = useRouterState({ select: (s) => s.location.pathname.startsWith("/embed/") });
+  const bare = useRouterState({ select: (s) => s.location.pathname.startsWith("/embed/") || s.location.pathname.startsWith("/html/") });
 
   return (
     <QueryClientProvider client={queryClient}>

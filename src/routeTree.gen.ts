@@ -23,6 +23,7 @@ import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ApiAdminAiRouteImport } from './routes/api/admin-ai'
 import { Route as EmbedSlugRouteImport } from './routes/embed.$slug'
 import { Route as GameSlugRouteImport } from './routes/game.$slug'
+import { Route as HtmlSlugRouteImport } from './routes/html.$slug'
 import { Route as PlayIdRouteImport } from './routes/play.$id'
 import { Route as ProfileUsernameRouteImport } from './routes/profile.$username'
 
@@ -96,6 +97,11 @@ const GameSlugRoute = GameSlugRouteImport.update({
   path: '/game/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HtmlSlugRoute = HtmlSlugRouteImport.update({
+  id: '/html/$slug',
+  path: '/html/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlayIdRoute = PlayIdRouteImport.update({
   id: '/play/$id',
   path: '/play/$id',
@@ -122,6 +128,7 @@ export interface FileRoutesByFullPath {
   '/api/admin-ai': typeof ApiAdminAiRoute
   '/embed/$slug': typeof EmbedSlugRoute
   '/game/$slug': typeof GameSlugRoute
+  '/html/$slug': typeof HtmlSlugRoute
   '/play/$id': typeof PlayIdRoute
   '/profile/$username': typeof ProfileUsernameRoute
 }
@@ -140,6 +147,7 @@ export interface FileRoutesByTo {
   '/api/admin-ai': typeof ApiAdminAiRoute
   '/embed/$slug': typeof EmbedSlugRoute
   '/game/$slug': typeof GameSlugRoute
+  '/html/$slug': typeof HtmlSlugRoute
   '/play/$id': typeof PlayIdRoute
   '/profile/$username': typeof ProfileUsernameRoute
 }
@@ -159,6 +167,7 @@ export interface FileRoutesById {
   '/api/admin-ai': typeof ApiAdminAiRoute
   '/embed/$slug': typeof EmbedSlugRoute
   '/game/$slug': typeof GameSlugRoute
+  '/html/$slug': typeof HtmlSlugRoute
   '/play/$id': typeof PlayIdRoute
   '/profile/$username': typeof ProfileUsernameRoute
 }
@@ -179,6 +188,7 @@ export interface FileRouteTypes {
     | '/api/admin-ai'
     | '/embed/$slug'
     | '/game/$slug'
+    | '/html/$slug'
     | '/play/$id'
     | '/profile/$username'
   fileRoutesByTo: FileRoutesByTo
@@ -197,6 +207,7 @@ export interface FileRouteTypes {
     | '/api/admin-ai'
     | '/embed/$slug'
     | '/game/$slug'
+    | '/html/$slug'
     | '/play/$id'
     | '/profile/$username'
   id:
@@ -215,6 +226,7 @@ export interface FileRouteTypes {
     | '/api/admin-ai'
     | '/embed/$slug'
     | '/game/$slug'
+    | '/html/$slug'
     | '/play/$id'
     | '/profile/$username'
   fileRoutesById: FileRoutesById
@@ -234,6 +246,7 @@ export interface RootRouteChildren {
   ApiAdminAiRoute: typeof ApiAdminAiRoute
   EmbedSlugRoute: typeof EmbedSlugRoute
   GameSlugRoute: typeof GameSlugRoute
+  HtmlSlugRoute: typeof HtmlSlugRoute
   PlayIdRoute: typeof PlayIdRoute
   ProfileUsernameRoute: typeof ProfileUsernameRoute
 }
@@ -338,6 +351,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GameSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/html/$slug': {
+      id: '/html/$slug'
+      path: '/html/$slug'
+      fullPath: '/html/$slug'
+      preLoaderRoute: typeof HtmlSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/play/$id': {
       id: '/play/$id'
       path: '/play/$id'
@@ -370,6 +390,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAdminAiRoute: ApiAdminAiRoute,
   EmbedSlugRoute: EmbedSlugRoute,
   GameSlugRoute: GameSlugRoute,
+  HtmlSlugRoute: HtmlSlugRoute,
   PlayIdRoute: PlayIdRoute,
   ProfileUsernameRoute: ProfileUsernameRoute,
 }

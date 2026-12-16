@@ -1049,6 +1049,57 @@ export type Database = {
         }
         Relationships: []
       }
+      site_ads: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          game_id: string | null
+          id: string
+          image_path: string | null
+          image_url: string
+          name: string
+          placement: string
+          published: boolean
+          target_url: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          game_id?: string | null
+          id?: string
+          image_path?: string | null
+          image_url: string
+          name: string
+          placement?: string
+          published?: boolean
+          target_url?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          game_id?: string | null
+          id?: string
+          image_path?: string | null
+          image_url?: string
+          name?: string
+          placement?: string
+          published?: boolean
+          target_url?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "site_ads_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "games"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       site_backgrounds: {
         Row: {
           admin_only: boolean
