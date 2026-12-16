@@ -128,7 +128,7 @@ function Admin() {
       if (introFile) row.intro_background_url = await upload(introFile, "thumbs");
       if (form.source_type === "html" && htmlFile) row.source_url = await upload(htmlFile, "html", "text/html");
       if (!row.source_url) throw new Error(form.source_type === "html" ? t("htmlFile") : t("gameUrl"));
-      let { error } = editId ? await supabase.from("games").update({ ...row, updated_at: new Date().toISOString() }).eq("id", editId) : await supabase.from("games").insert(row);
+      let { error } = editId ? await supabase.from("games").update({ ...row, updated_at: new Date().toISOString() }).eq("id", editId) : await supabase.from("games").insert({ ...row, slug: slugify(chosenSlug || form.title) });
       if (error?.code === '23505') throw new Error('Este nome de link já está em uso. Escolha outro nome.');
       if (error) throw error;
       toast.success(t("saved"));

@@ -8,7 +8,7 @@ import appleLogoAsset from "@/assets/apple-logo.png.asset.json";
 
 type Provider = "google" | "apple" | "microsoft";
 
-export function SocialAuthButtons({ disabled = false }: { disabled?: boolean }) {
+export function SocialAuthButtons({ disabled = false, onSuccess }: { disabled?: boolean; onSuccess?: (() => void) | undefined }) {
   const { t } = usePrefs();
   const navigate = useNavigate();
   const [active, setActive] = useState<Provider | null>(null);
@@ -26,7 +26,8 @@ export function SocialAuthButtons({ disabled = false }: { disabled?: boolean }) 
         return;
       }
       if (result.redirected) return;
-      navigate({ to: "/home", search: {} });
+      if (onSuccess) onSuccess();
+      else navigate({ to: "/home", search: {} });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t("socialAuthFailed"));
       setActive(null);
