@@ -845,6 +845,7 @@ export type Database = {
           slug: string
           source_type: string
           source_url: string
+          tab_title: string | null
           thumbnail_url: string | null
           title: string
           updated_at: string
@@ -871,6 +872,7 @@ export type Database = {
           slug: string
           source_type?: string
           source_url: string
+          tab_title?: string | null
           thumbnail_url?: string | null
           title: string
           updated_at?: string
@@ -896,6 +898,7 @@ export type Database = {
           slug?: string
           source_type?: string
           source_url?: string
+          tab_title?: string | null
           thumbnail_url?: string | null
           title?: string
           updated_at?: string
@@ -930,9 +933,53 @@ export type Database = {
         }
         Relationships: []
       }
+      play_sessions: {
+        Row: {
+          game_id: string
+          id: string
+          last_seen_at: string
+          seconds: number
+          started_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          game_id: string
+          id?: string
+          last_seen_at?: string
+          seconds?: number
+          started_at?: string
+          user_id: string
+        }
+        Update: {
+          game_id?: string
+          id?: string
+          last_seen_at?: string
+          seconds?: number
+          started_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "play_sessions_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "games"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "play_sessions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_path: string | null
+          country_code: string | null
           created_at: string
           updated_at: string
           user_id: string
@@ -941,6 +988,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           avatar_path?: string | null
+          country_code?: string | null
           created_at?: string
           updated_at?: string
           user_id: string
@@ -948,6 +996,7 @@ export type Database = {
         }
         Update: {
           avatar_path?: string | null
+          country_code?: string | null
           created_at?: string
           updated_at?: string
           user_id?: string
@@ -1048,6 +1097,39 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      simulation_bots: {
+        Row: {
+          active: boolean
+          game_id: string | null
+          id: string
+          name: string
+          started_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          game_id?: string | null
+          id?: string
+          name: string
+          started_at?: string
+        }
+        Update: {
+          active?: boolean
+          game_id?: string | null
+          id?: string
+          name?: string
+          started_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "simulation_bots_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "games"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       site_ads: {
         Row: {
@@ -1461,6 +1543,7 @@ export type Database = {
     }
     Functions: {
       accept_trade: { Args: { _trade_id: string }; Returns: undefined }
+      account_mfa_ready: { Args: Record<PropertyKey, never>; Returns: boolean }
       admin_adjust_farcoins: {
         Args: { _amount: number; _email: string; _set: boolean }
         Returns: number
@@ -1598,6 +1681,16 @@ export type Database = {
           game_id: string
         }[]
       }
+      get_leaderboard: {
+        Args: { _country?: string; _metric: string }
+        Returns: {
+          country_code: string
+          rank: number
+          score: number
+          user_id: string
+          username: string
+        }[]
+      }
       get_my_active_ban: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1615,6 +1708,15 @@ export type Database = {
           credits_used: number
           is_owner: boolean
           remaining: number
+        }[]
+      }
+      get_profile_playtime: {
+        Args: { _user_id: string }
+        Returns: {
+          game_id: string
+          seconds: number
+          slug: string
+          title: string
         }[]
       }
       get_profile_recent_games: {
@@ -1640,6 +1742,7 @@ export type Database = {
           slug: string
           source_type: string
           source_url: string
+          tab_title: string | null
           thumbnail_url: string | null
           title: string
           updated_at: string
@@ -1666,6 +1769,10 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      heartbeat_play_session: {
+        Args: { _session_id: string }
+        Returns: undefined
       }
       increment_plays: { Args: { _game_id: string }; Returns: undefined }
       is_user_banned: { Args: { _user_id: string }; Returns: boolean }
@@ -1744,6 +1851,7 @@ export type Database = {
         Returns: string
       }
       set_creator_support: { Args: { _creator_id: string }; Returns: undefined }
+      start_play_session: { Args: { _game_id: string }; Returns: string }
       start_task_session: { Args: { _task_id: string }; Returns: string }
       submit_festival_challenge: {
         Args: { _entry_id: string; _evidence: string }

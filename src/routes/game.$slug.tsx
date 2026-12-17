@@ -18,6 +18,7 @@ import { useFarcoins } from "@/lib/farcoins";
 import { GameChat } from '@/components/GameChat';
 import { GameIntro } from '@/components/GameIntro';
 import { waitsForPlay } from '@/lib/game-presentation';
+import { detectDevice, isCompatible, gameTabTitle } from "@/lib/device-compatibility";
 import { FriendChat } from '@/components/FriendChat';
 
 export const Route = createFileRoute("/game/$slug")({
@@ -40,7 +41,8 @@ function PlayGame() {
   const { user, ready } = useAuth();
   const qc = useQueryClient();
   const frameWrap = useRef<HTMLDivElement>(null);
-  const [html, setHtml] = useState<string | null>(null);
+  const [device, setDevice] = useState<string | null>(null);
+  useEffect(() => setDevice(detectDevice(navigator.userAgent,navigator.maxTouchPoints)), []);
   const [startedGameId, setStartedGameId] = useState<string | null>(null);
 
   const game = useQuery({ queryKey: ["game", slug], queryFn: async () => (await supabase.from("games").select("*").eq("slug", slug).maybeSingle()).data });
@@ -62,26 +64,8 @@ function PlayGame() {
     catch (e) { toast.error((e as Error).message.includes("not_enough") ? t("notEnoughCoins") : (e as Error).message); } finally { setBuying(false); }
   };
 
-  useEffect(() => {
-    if (g?.redirect_url && !locked && !waiting) (window.top ?? window).location.href = g.redirect_url;
-  }, [g?.redirect_url, locked, waiting]);
-
-  useEffect(() => {
-    if (!g || !ready) return;
-    recordPlay(g.id, user?.id ?? null).then(() => {
-      qc.invalidateQueries({ queryKey: ["recent"] });
-      qc.invalidateQueries({ queryKey: ["game", slug] });
-      qc.invalidateQueries({ queryKey: ["games"] });
-    });
-  }, [g?.id, ready, user?.id]);
-
-  useEffect(() => {
-    setHtml(null);
-    if (g?.source_type !== 'html' || locked || waiting) return;
-    const controller = new AbortController();
-    fetch(g.source_url, { signal: controller.signal }).then((r) => r.text()).then(setHtml).catch(e => { if (!controller.signal.aborted) toast.error((e as Error).message); });
-    return () => controller.abort();
-  }, [g?.id, g?.source_url, locked, waiting]);
+  const compatible = !!g && !!device && isCompatible(g.compatible_devices,device);
+  useEffect(() => {if(g) document.title=gameTabTitle(g.title,g.tab_title);},[g?.title,g?.tab_title]);
 
   if (game.isLoading) return <p className="text-muted-foreground">{t("loading")}</p>;
   if (!g) return <p className="text-lg">{t("notFound")}</p>;
@@ -89,7 +73,7 @@ function PlayGame() {
   return (
     <div className="mx-auto max-w-5xl">
       <div ref={frameWrap} className="aspect-video min-h-[280px] overflow-hidden rounded-xl bg-card ring-1 ring-border shadow-glow sm:min-h-0">
-        {locked ? (
+        {!device ? <p className="p-6">Verificando dispositivo…</p> : !compatible ? <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center"><h2 className="text-xl font-bold">Dispositivo incompatível</h2><p>Este jogo funciona em: {g.compatible_devices.join(", ")}. Dispositivo identificado: {device}.</p></div> : locked ? (
           <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
             <Lock className="h-10 w-10 text-primary" />
             <p className="text-lg font-semibold">{t("paidGame")} · {cost} Farcoins</p>
@@ -98,11 +82,8 @@ function PlayGame() {
             : (coins.data ?? 0) >= cost ? <Button disabled={buying} onClick={buy}><Coins />{t("buyFor")} {cost} Farcoins</Button>
             : <><p className="max-w-md text-sm text-muted-foreground">{t("notEnoughCoins")} ({coins.data ?? 0}/{cost})</p><Button asChild variant="outline"><Link to="/home" search={{}}>{t("dailyTasks")}</Link></Button></>}
           </div>
-        ) : waiting ? <GameIntro game={g} onPlay={() => setStartedGameId(g.id)} /> : g.source_type === "html" ? (
-          html !== null ? <iframe title={g.title} srcDoc={html} className="h-full w-full" allow="autoplay; fullscreen; gamepad" sandbox="allow-scripts allow-pointer-lock allow-same-origin" /> : <div className="flex h-full items-center justify-center text-muted-foreground">{t("loading")}</div>
-        ) : (
-          <iframe title={g.title} src={g.source_url} className="h-full w-full" allow="autoplay; fullscreen; gamepad" allowFullScreen />
-        )}
+        ) : <iframe title={g.title} src={`/embed/${encodeURIComponent(g.slug)}`} className="h-full w-full border-0" allow="autoplay; fullscreen; gamepad" allowFullScreen />}
+
       </div>
       <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
         <div>
@@ -116,7 +97,7 @@ function PlayGame() {
         <div className="flex flex-wrap items-center gap-2">
           <FavoriteButton gameId={g.id} size="sm" />
           <FriendChat gameId={g.id} />
-          <Button disabled={locked} onClick={() => frameWrap.current?.requestFullscreen()}><Maximize />{t("fullscreen")}</Button>
+          <Button disabled={locked || !compatible} onClick={() => frameWrap.current?.requestFullscreen()}><Maximize />{t("fullscreen")}</Button>
         </div>
       </div>
       {g.description && <p className="mt-4 whitespace-pre-line text-muted-foreground">{g.description}</p>}

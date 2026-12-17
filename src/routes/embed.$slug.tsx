@@ -3,6 +3,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
+import { GameRuntime } from "@/components/GameRuntime";
+import { detectDevice, isCompatible, gameTabTitle } from "@/lib/device-compatibility";
 import { recordPlay } from "@/lib/games";
 import { BannedScreen } from "@/components/BannedScreen";
 import { GameIntro } from '@/components/GameIntro';
@@ -24,12 +26,14 @@ export const Route = createFileRoute("/embed/$slug")({
 
 function EmbedGame() {
   const { slug } = Route.useParams();
-  const { activeBan } = useAuth();
-  const [html, setHtml] = useState<string | null>(null);
+  const { activeBan, user, ready } = useAuth();
+  const [device, setDevice] = useState<string | null>(null);
+  useEffect(() => setDevice(detectDevice(navigator.userAgent,navigator.maxTouchPoints)), []);
+  
   const [startedGameId, setStartedGameId] = useState<string | null>(null);
   const { data: g, isLoading } = useQuery({
-    queryKey: ["embed", slug],
-    enabled: !activeBan,
+    queryKey: ["embed", slug, user?.id],
+    enabled: ready && !activeBan,
     queryFn: async () => {
       const game = (await supabase.from("games").select("*").eq("slug", slug).eq("published", true).maybeSingle()).data;
       if (!game?.is_paid) return game ? { ...game, locked: false } : null;
@@ -40,29 +44,23 @@ function EmbedGame() {
     },
   });
   const waiting = !!g && waitsForPlay(g.show_play_button, g.id, startedGameId);
+  const compatible = !!device && !!g && isCompatible(g.compatible_devices,device);
+  useEffect(() => { if (g) document.title=gameTabTitle(g.title,g.tab_title); },[g?.title,g?.tab_title]);
   useEffect(() => {
-    if (g?.redirect_url && !g.locked && !waiting) (window.top ?? window).location.href = g.redirect_url;
-  }, [g?.redirect_url, g?.locked, waiting]);
-
-  useEffect(() => {
-    if (!g || g.locked || waiting) return;
-    recordPlay(g.id, null).catch(() => {});
-    if (g.source_type === "html") fetch(g.source_url).then((r) => r.text()).then(setHtml);
-  }, [g?.id, g?.locked, waiting]);
+    if (!g || g.locked || waiting || !compatible) return;
+    void recordPlay(g.id, user?.id ?? null).catch(() => {});
+  }, [g?.id,g?.locked,waiting,compatible,user?.id]);
 
   if (activeBan) return <BannedScreen />;
   const box = "fixed inset-0 flex items-center justify-center bg-background text-muted-foreground";
-  if (isLoading) return <div className={box}>Loading…</div>;
+  if (!ready || !device || isLoading) return <div className={box}>Loading…</div>;
   if (!g) return <div className={box}>Game not found</div>;
+  if (!compatible) return <div className={box}><div className="space-y-3 p-6 text-center"><h1 className="text-xl font-bold">Dispositivo incompatível</h1><p>Este jogo funciona em: {g.compatible_devices.join(", ")}. Dispositivo identificado: {device}.</p></div></div>;
   if (g.locked) return <div className={box}><a href={`/game/${g.slug}`} target="_top" className="text-center font-semibold text-foreground underline">🔒 Paid game · {Math.ceil(g.price ?? 0)} Farcoins</a></div>;
   if (waiting) return <div className="fixed inset-0"><GameIntro game={g} onPlay={() => setStartedGameId(g.id)} /></div>;
   return (
     <div className="fixed inset-0 bg-background">
-      {g.source_type === "html" ? (
-        html !== null ? <iframe title={g.title} srcDoc={html} className="h-full w-full border-0" allow="autoplay; fullscreen; gamepad" sandbox="allow-scripts allow-pointer-lock allow-same-origin" /> : <div className={box}>Loading…</div>
-      ) : (
-        <iframe title={g.title} src={g.source_url} className="h-full w-full border-0" allow="autoplay; fullscreen; gamepad" allowFullScreen />
-      )}
+      <GameRuntime game={g} />
       <a href={`/game/${g.slug}`} target="_blank" rel="noopener" className="absolute bottom-2 right-2 rounded-md bg-card/80 px-2 py-1 text-xs font-semibold text-foreground ring-1 ring-border">FarlandGames</a>
     </div>
   );

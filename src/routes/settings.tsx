@@ -4,6 +4,8 @@ import { Coins, KeyRound, Trash2, Upload, User } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/lib/auth';
+import { TwoFactorSettings } from '@/components/TwoFactor';
+import { CountrySettings } from '@/components/Leaderboards';
 import { useFarcoins } from '@/lib/farcoins';
 import { usePrefs } from '@/lib/i18n';
 import { validateUsername } from '@/lib/roles';
@@ -146,7 +148,7 @@ function SettingsPage() {
           <div className="mt-2"><UserIdentity username={profile.username} role={role} /></div>
         </div>
         <div className="rounded-xl border bg-card px-4 py-2 text-right">
-          <p className="text-xs text-muted-foreground">{t('privateBalance')}</p>
+          <p className="text-xs text-muted-foreground">Saldo público</p>
           <p className="mt-0.5 flex items-center justify-end gap-1.5 font-bold">
             <Coins className="h-4 w-4 text-primary" />
             {(balance.data ?? 0).toLocaleString(lang)} Farcoins
@@ -186,6 +188,8 @@ function SettingsPage() {
         <Button type="submit" disabled={busyProfile}>{busyProfile ? t('loading') : t('save')}</Button>
       </form>
 
+      <CountrySettings />
+      <TwoFactorSettings />
       <form onSubmit={savePassword} className="space-y-4 rounded-2xl bg-card p-6 ring-1 ring-border">
         <h2 className="flex items-center gap-2 text-lg font-bold"><KeyRound className="h-5 w-5 text-primary" />{t('changePassword')}</h2>
         <div className="space-y-1">

@@ -5,7 +5,7 @@ export type ActivityCounts = { playing: number; visits: number; likes: number; d
 
 export function keepIncreasing(previous: ActivityCounts | undefined, next: ActivityCounts): ActivityCounts {
   return {
-    playing: Math.max(previous?.playing ?? 0, next.playing),
+    playing: Math.max(0, next.playing),
     visits: Math.max(previous?.visits ?? 0, next.visits),
     likes: Math.max(previous?.likes ?? 0, next.likes),
     dislikes: Math.max(previous?.dislikes ?? 0, next.dislikes),

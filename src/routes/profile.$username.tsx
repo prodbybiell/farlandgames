@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Calendar, Clock, Coins, Settings } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/lib/auth';
-import { useFarcoins } from '@/lib/farcoins';
+import { formatPlaytime } from '@/lib/player-stats';
 import { usePrefs } from '@/lib/i18n';
 import { signAvatarUrl, type AppRole } from '@/lib/roles';
 import { UserAvatar, UserIdentity } from '@/components/RoleBadge';
@@ -32,7 +32,7 @@ function PublicProfilePage() {
   const { username } = Route.useParams();
   const { t, lang } = usePrefs();
   const { user } = useAuth();
-  const balance = useFarcoins();
+
 
   const profileQuery = useQuery({
     queryKey: ['public-profile', username.toLowerCase()],
@@ -55,6 +55,9 @@ function PublicProfilePage() {
 
   const profile = profileQuery.data;
   const isOwn = !!user && !!profile && user.id === profile.user_id;
+  const balance = useQuery({queryKey:['public-balance',profile?.user_id],enabled:!!profile,queryFn:async()=>{if(!profile)return 0;const {data,error}=await supabase.from('farcoin_balances').select('balance').eq('user_id',profile.user_id).maybeSingle();if(error)throw error;return data?.balance??0;}});
+  const playtime = useQuery({queryKey:['profile-playtime',profile?.user_id],enabled:!!profile,queryFn:async()=>{if(!profile)return [];const {data,error}=await supabase.rpc('get_profile_playtime',{_user_id:profile.user_id});if(error)throw error;return data??[];}});
+
 
   const recentQuery = useQuery({
     queryKey: ['profile-recent', profile?.user_id],
@@ -83,11 +86,11 @@ function PublicProfilePage() {
               <Calendar className="h-4 w-4" />
               {t('memberSince')}: {new Date(profile.created_at).toLocaleDateString(lang)}
             </p>
-            {isOwn && (
+            {(
               <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
                 <Coins className="h-4 w-4 text-primary" />
                 {(balance.data ?? 0).toLocaleString(lang)} Farcoins
-                <span className="text-xs font-normal text-muted-foreground">({t('privateBalance')})</span>
+                <span className="text-xs font-normal text-muted-foreground">(saldo público)</span>
               </p>
             )}
           </div>
@@ -104,6 +107,7 @@ function PublicProfilePage() {
 
       {!isOwn && <FriendsPanel targetUsername={profile.username} />}
       {isOwn && <Tabs defaultValue="friends" className="space-y-4"><TabsList><TabsTrigger value="friends">Amigos</TabsTrigger><TabsTrigger value="trades">Trocas</TabsTrigger><TabsTrigger value="achievements">Conquistas</TabsTrigger></TabsList><TabsContent value="friends"><FriendsPanel /></TabsContent><TabsContent value="trades"><TradesPanel /></TabsContent><TabsContent value="achievements"><AchievementsPanel /></TabsContent></Tabs>}
+      <section className="space-y-3"><h2 className="text-xl font-bold">Tempo de jogo</h2><p className="text-xs text-muted-foreground">Tempo com o jogador aberto e a aba visível, registado a partir de agora. Não comprova ações dentro de jogos externos.</p>{playtime.isError?<p role="alert">Não foi possível carregar o tempo.</p>:playtime.isPending?<p>Carregando…</p>:playtime.data?.length?<div className="grid gap-3 sm:grid-cols-3">{playtime.data.map(g=><article key={g.game_id} className="rounded-xl border bg-card p-4"><Link to="/game/$slug" params={{slug:g.slug}} className="font-bold text-primary">{g.title}</Link><p className="mt-2 text-sm text-muted-foreground">{formatPlaytime(g.seconds)} jogados</p></article>)}</div>:<p>Ainda não há tempo de jogo registado.</p>}</section>
       <section className="space-y-4">
         <h2 className="flex items-center gap-2 text-xl font-bold">
           <Clock className="h-5 w-5 text-primary" />

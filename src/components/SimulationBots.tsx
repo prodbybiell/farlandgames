@@ -1,0 +1,12 @@
+import {useState} from 'react';
+import {useQuery} from '@tanstack/react-query';
+import {supabase} from '@/integrations/supabase/client';
+import {Button} from './ui/button';
+import {Input} from './ui/input';
+export function SimulationBots(){
+ const [name,setName]=useState('');const [busy,setBusy]=useState(false);
+ const bots=useQuery({queryKey:['simulation-bots'],queryFn:async()=>{const {data,error}=await supabase.from('simulation_bots').select('id,name,active,game_id').order('started_at',{ascending:false}).limit(100);if(error)throw error;return data;}});
+ const games=useQuery({queryKey:['simulation-games'],queryFn:async()=>{const {data,error}=await supabase.from('games').select('id,title').eq('published',true).eq('pending_update',false).limit(100);if(error)throw error;return data;}});
+ const [gameId,setGameId]=useState('');const [error,setError]=useState('');
+ return <section className="my-6 space-y-3 rounded-xl border bg-card p-4"><h2 className="text-xl font-bold">Bots de simulação</h2><p className="text-sm text-muted-foreground">Perfis artificiais identificados. Não criam contas de acesso, não executam jogos externos e não recebem recompensas nem entram nos rankings.</p><form className="flex flex-wrap gap-2" onSubmit={async e=>{e.preventDefault();setBusy(true);const {error}=await supabase.from('simulation_bots').insert({name:`${name.trim()} [BOT]`,game_id:gameId||null});if(error)setError('Não foi possível criar o bot.');else{setName('');await bots.refetch();}setBusy(false);}}><Input aria-label="Nome do bot" required minLength={2} maxLength={50} value={name} onChange={e=>setName(e.target.value)}/><select aria-label="Jogo da simulação" className="rounded-md border bg-background p-2" value={gameId} onChange={e=>setGameId(e.target.value)}><option value="">Sem jogo</option>{games.data?.map(g=><option key={g.id} value={g.id}>{g.title}</option>)}</select><Button disabled={busy}>Criar bot identificado</Button></form>{(error||bots.isError)&&<p role="alert">{error||'Não foi possível carregar os bots.'}</p>}{bots.data?.map(bot=><div className="flex justify-between gap-3 border-t py-2" key={bot.id}><span>{bot.name} · {bot.active?'Simulação ativa':'Parado'}</span><Button variant="outline" onClick={async()=>{const {error}=await supabase.from('simulation_bots').update({active:!bot.active}).eq('id',bot.id);if(error)setError('Não foi possível alterar o bot.');else await bots.refetch();}}>{bot.active?'Parar':'Iniciar'}</Button></div>)}</section>;
+}

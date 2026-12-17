@@ -134,6 +134,20 @@
       "when": 1797411690813,
       "tag": "0018_custom_site_ads",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797497794630,
+      "tag": "0019_public_rankings_playtime_and_simulation",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797497858622,
+      "tag": "0020_mfa_sensitive_access_and_variable_playing",
+      "breakpoints": true
     }
   ]
 }

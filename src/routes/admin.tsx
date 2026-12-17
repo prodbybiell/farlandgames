@@ -14,6 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SubmissionReviews } from '@/components/SubmissionReviews';
+import { SimulationBots } from "@/components/SimulationBots";
 import { AdvertisingAdmin } from '@/components/AdvertisingAdmin';
 import { GameSiteSearch } from '@/components/GameSiteSearch';
 import { CommunityAdmin } from '@/components/CommunityAdmin';
@@ -72,7 +73,7 @@ async function upload(file: File, folder: string, contentType?: string) {
   return data.signedUrl;
 }
 
-const blank = { title: "", slug: "", compatible_devices: [] as string[], author_name: "FarlandGames", description: "", category: "action", thumbnail_url: "", source_type: "url", source_url: "", redirect_url: "", published: true, pending_update: false, is_paid: false, price: "", show_play_button: true, preview_video_url: "", intro_background_url: "" };
+const blank = { tab_title: "", title: "", slug: "", compatible_devices: [] as string[], author_name: "FarlandGames", description: "", category: "action", thumbnail_url: "", source_type: "url", source_url: "", redirect_url: "", published: true, pending_update: false, is_paid: false, price: "", show_play_button: true, preview_video_url: "", intro_background_url: "" };
 
 function Admin() {
   const { t } = usePrefs();
@@ -142,7 +143,7 @@ function Admin() {
 
   const startEdit = (g: Game) => {
     setEditId(g.id);
-    setForm({ title: g.title, slug: g.slug, compatible_devices: g.compatible_devices, author_name: g.author_name, description: g.description, category: g.category, thumbnail_url: g.thumbnail_url ?? "", source_type: g.source_type, source_url: g.source_url, redirect_url: g.redirect_url ?? "", published: g.published, pending_update: g.pending_update, is_paid: g.is_paid, price: g.price === null ? "" : String(g.price), show_play_button: g.show_play_button, preview_video_url: g.preview_video_url ?? "", intro_background_url: g.intro_background_url ?? "" });
+    setForm({ tab_title: g.tab_title ?? "", title: g.title, slug: g.slug, compatible_devices: g.compatible_devices, author_name: g.author_name, description: g.description, category: g.category, thumbnail_url: g.thumbnail_url ?? "", source_type: g.source_type, source_url: g.source_url, redirect_url: g.redirect_url ?? "", published: g.published, pending_update: g.pending_update, is_paid: g.is_paid, price: g.price === null ? "" : String(g.price), show_play_button: g.show_play_button, preview_video_url: g.preview_video_url ?? "", intro_background_url: g.intro_background_url ?? "" });
     setVideoFile(null); setIntroFile(null); setThumbFile(null); setHtmlFile(null);
     setThumbMode("url");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -209,7 +210,7 @@ function Admin() {
       <FestivalAdmin />
       <RewardsAdmin />
       <CommunityAdmin />
-      <AdvertisingAdmin />
+      <AdvertisingAdmin /><SimulationBots />
       <SubmissionReviews />
       <form id="game-form" onSubmit={save} className="space-y-5 rounded-2xl bg-card p-6 ring-1 ring-border">
         <h1 className="text-2xl font-bold">{editId ? t("editGame") : t("addGame")}</h1>
@@ -223,6 +224,7 @@ function Admin() {
           </div>
         </div>
         <div className="space-y-2"><Label htmlFor="game-slug">Nome do link do jogo</Label><Input id="game-slug" disabled={!isOwner} placeholder="nome-do-jogo" value={form.slug} onChange={e => set('slug', e.target.value)} /><p className="break-all text-xs text-muted-foreground">{gameHtmlUrl(form.slug || slugify(form.title))}</p><p className="text-xs text-muted-foreground">Apenas Owners podem escolher ou alterar o nome. Para outros administradores, é gerado automaticamente.</p></div>
+        <div className="space-y-2"><Label htmlFor="game-tab-title">Título da aba do jogo (nome e emoji)</Label><Input id="game-tab-title" maxLength={160} placeholder={`${form.title || "GameName"} 🎮 - Play now on FarlandGames`} value={form.tab_title} onChange={e => set("tab_title",e.target.value)} /></div>
         <fieldset className="space-y-3"><legend className="text-sm font-medium">Compatibilidade do jogo</legend><div className="flex flex-wrap gap-4">{GAME_DEVICES.map(device => <Label key={device} className="flex items-center gap-2"><Checkbox checked={form.compatible_devices.includes(device)} onCheckedChange={checked => set('compatible_devices', checked ? [...form.compatible_devices, device] : form.compatible_devices.filter(d => d !== device))} />{device}</Label>)}</div><p className="text-xs text-muted-foreground">Marque apenas os dispositivos testados. Esta indicação não adapta o jogo automaticamente.</p></fieldset>
         <div className="space-y-1"><Label htmlFor="admin-author">{t('authorName')}</Label><Input id="admin-author" required maxLength={80} value={form.author_name} onChange={e => set('author_name', e.target.value)} /></div>
         <div className="space-y-1"><Label>{t("description")}</Label><Textarea rows={4} value={form.description} onChange={(e) => set("description", e.target.value)} /></div>

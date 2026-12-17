@@ -22,7 +22,7 @@ export function GameActivity({ id, interactive = false }: { id: string; interact
     if (!user) { toast.error('Entre na conta para votar'); return; }
     setBusy(true);
     try { const { data, error } = await supabase.rpc('vote_game', { _game_id: id, _vote: nextVote(vote.data ?? 0, chosen) }); if (error) throw error;
-      qc.setQueryData(['game-vote', id, user.id], data); await qc.invalidateQueries({ queryKey: ['game-activity'] });
+      qc.setQueryData(['game-vote', id, user.id], data); await qc.invalidateQueries({ queryKey: ['shared-game-activity'] });
     } catch (e) { toast.error(e instanceof Error ? e.message : 'Não foi possível votar'); }
     finally { setBusy(false); }
   };

@@ -14,6 +14,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { PrefsProvider } from "@/lib/i18n";
+import { TwoFactorGate } from "@/components/TwoFactor";
 import { AuthProvider } from "@/lib/auth";
 import { AppShell } from "@/components/AppShell";
 import { Toaster } from "@/components/ui/sonner";
@@ -142,12 +143,12 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <PrefsProvider>
         <AuthProvider>
-          {bare ? <Outlet /> : (
+          <TwoFactorGate>{bare ? <Outlet /> : (
             <AppShell>
               <Outlet />
             </AppShell>
           )}
-          <Toaster />
+          </TwoFactorGate><Toaster />
         </AuthProvider>
       </PrefsProvider>
     </QueryClientProvider>
