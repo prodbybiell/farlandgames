@@ -1,5 +1,12 @@
 # Roadmap
 
+## Tradução integral
+- [ ] Inventariar textos fixos visíveis e mensagens de interface fora do sistema de idiomas
+- [ ] Ligar todos os ecrãs, painéis e controlos às chaves de tradução, sem alterar regras nem conteúdo dos utilizadores
+- [ ] Completar os dicionários de inglês, português, espanhol, francês, alemão, italiano, japonês e russo
+- [ ] Testar troca de idioma, persistência, interpolação e ausência de traduções em falta
+- [ ] Verificar páginas públicas, conta e Admin no navegador em vários idiomas
+
 ## Segurança selecionada
 - [x] Validar histórico da IA sem aceitar mensagens do cliente como respostas autenticadas; testes passaram
 - [x] Retirar links partilháveis dos fundos restritos; testes de imagens locais, saída e negação anónima passaram

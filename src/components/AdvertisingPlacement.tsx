@@ -2,8 +2,10 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { supabase } from '@/integrations/supabase/client';
 import { adDestination, type AdWithGame } from '@/lib/advertising';
+import { usePrefs } from '@/lib/i18n';
 
 export function AdvertisingPlacement({ placement }: { placement: 'home' | 'game' }) {
+  const { t } = usePrefs();
   const { data: ad } = useQuery({
     queryKey: ['site-ads', 'published', placement],
     queryFn: async (): Promise<AdWithGame | null> => {
@@ -37,8 +39,8 @@ export function AdvertisingPlacement({ placement }: { placement: 'home' | 'game'
   </>;
 
   return (
-    <aside aria-label="Publicidade" className="rounded-xl border bg-card p-3">
-      <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Publicidade</p>
+    <aside aria-label={t('advertising')} className="rounded-xl border bg-card p-3">
+      <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{t('advertising')}</p>
       {destination.kind === 'game' ? (
         <Link to="/game/$slug" params={{ slug: destination.slug }} className="block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           {content}

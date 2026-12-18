@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { injectGameAuthBridge } from '@/lib/game-auth';
 import { useAuth } from '@/lib/auth';
+import { usePrefs } from '@/lib/i18n';
 import type { Game } from '@/lib/games';
 import { AuthForm } from './AuthForm';
 import { Button } from './ui/button';
@@ -10,9 +11,10 @@ import { GameLoadingScreen } from './SplashScreen';
 
 export function GameRuntime({ game, showLoading = false }: { game: Game; showLoading?: boolean }) {
   const { user } = useAuth();
+  const { t } = usePrefs();
   const frame = useRef<HTMLIFrameElement>(null);
   const [html, setHtml] = useState<string | null>(null);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(false);
   const [login, setLogin] = useState(false);
   const [frameReady, setFrameReady] = useState(!showLoading);
   const [minimumDone, setMinimumDone] = useState(!showLoading);
@@ -22,16 +24,16 @@ export function GameRuntime({ game, showLoading = false }: { game: Game; showLoa
   useEffect(() => {
     const controller = new AbortController();
     setHtml(null);
-    setError('');
+    setError(false);
     if (game.source_type === 'html' && !game.redirect_url) {
       fetch(game.source_url, { signal: controller.signal })
         .then((response) => {
-          if (!response.ok) throw new Error('Não foi possível carregar o jogo.');
+          if (!response.ok) throw new Error('load');
           return response.text();
         })
         .then((text) => setHtml(injectGameAuthBridge(text)))
-        .catch((reason) => {
-          if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : 'Falha ao carregar');
+        .catch(() => {
+          if (!controller.signal.aborted) setError(true);
         });
     }
     return () => controller.abort();
@@ -96,9 +98,9 @@ export function GameRuntime({ game, showLoading = false }: { game: Game; showLoa
 
   return (
     <div className="relative h-full w-full">
-      {error ? <p role="alert" className="p-6">{error}</p> : game.source_type === 'html' && !game.redirect_url ? html === null ? <p className="p-6">Carregando jogo…</p> : <iframe ref={frame} title={game.title} srcDoc={html} onLoad={loaded} className="h-full w-full border-0" allow="autoplay; fullscreen; gamepad" sandbox="allow-scripts allow-pointer-lock" allowFullScreen /> : <iframe ref={frame} title={game.title} src={game.redirect_url || game.source_url} onLoad={loaded} className="h-full w-full border-0" allow="autoplay; fullscreen; gamepad" allowFullScreen />}
-      <Button size="sm" variant="secondary" className="absolute bottom-2 left-2" onClick={() => setLogin(true)}>{user ? 'Conta FarlandGames' : 'Entrar no FarlandGames'}</Button>
-      <Dialog open={login} onOpenChange={setLogin}><DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md"><DialogTitle>Conta FarlandGames</DialogTitle><DialogDescription>A sessão do FarlandGames não substitui contas de serviços externos.</DialogDescription>{user ? <p>Sessão iniciada no FarlandGames.</p> : <AuthForm onSuccess={() => setLogin(false)} />}</DialogContent></Dialog>
+      {error ? <p role="alert" className="p-6">{t('Could not load the game.')}</p> : game.source_type === 'html' && !game.redirect_url ? html === null ? <p className="p-6">{t('Loading game…')}</p> : <iframe ref={frame} title={game.title} srcDoc={html} onLoad={loaded} className="h-full w-full border-0" allow="autoplay; fullscreen; gamepad" sandbox="allow-scripts allow-pointer-lock" allowFullScreen /> : <iframe ref={frame} title={game.title} src={game.redirect_url || game.source_url} onLoad={loaded} className="h-full w-full border-0" allow="autoplay; fullscreen; gamepad" allowFullScreen />}
+      <Button size="sm" variant="secondary" className="absolute bottom-2 left-2" onClick={() => setLogin(true)}>{user ? t('FarlandGames account') : t('Log in to FarlandGames')}</Button>
+      <Dialog open={login} onOpenChange={setLogin}><DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md"><DialogTitle>{t('FarlandGames account')}</DialogTitle><DialogDescription>{t('Your FarlandGames session does not replace accounts for external services.')}</DialogDescription>{user ? <p>{t('Signed in to FarlandGames.')}</p> : <AuthForm onSuccess={() => setLogin(false)} />}</DialogContent></Dialog>
       {showLoading && !revealed && <GameLoadingScreen title={game.title} leaving={leaving} />}
     </div>
   );

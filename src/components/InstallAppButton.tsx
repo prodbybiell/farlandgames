@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Download, Share, Smartphone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { usePrefs } from '@/lib/i18n';
 
 type InstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -14,6 +15,7 @@ function isStandaloneDisplay() {
 }
 
 export function InstallAppButton() {
+  const { t } = usePrefs();
   const [promptEvent, setPromptEvent] = useState<InstallPromptEvent | null>(null);
   const [ios, setIos] = useState(false);
   const [standalone, setStandalone] = useState(true);
@@ -57,17 +59,17 @@ export function InstallAppButton() {
 
   return (
     <>
-      <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1.5 rounded-full px-2.5 text-xs sm:h-9 sm:px-3" onClick={() => void install()} aria-label="Instalar App">
+      <Button variant="outline" size="sm" className="h-8 shrink-0 gap-1.5 rounded-full px-2.5 text-xs sm:h-9 sm:px-3" onClick={() => void install()} aria-label={t('Install App')}>
         <Download className="h-4 w-4" />
-        <span className="sm:hidden">Instalar</span>
-        <span className="hidden sm:inline">Instalar App</span>
+        <span className="sm:hidden">{t('Install')}</span>
+        <span className="hidden sm:inline">{t('Install App')}</span>
       </Button>
       <Dialog open={helpOpen} onOpenChange={setHelpOpen}>
         <DialogContent className="w-[calc(100%-2rem)] rounded-2xl sm:max-w-sm">
-          <DialogTitle className="flex items-center gap-2"><Smartphone className="h-5 w-5 text-primary" />Instalar FarlandGames</DialogTitle>
-          <DialogDescription>Adicione a aplicação ao ecrã principal do seu iPhone ou iPad.</DialogDescription>
+          <DialogTitle className="flex items-center gap-2"><Smartphone className="h-5 w-5 text-primary" />{t('Install FarlandGames')}</DialogTitle>
+          <DialogDescription>{t('Add the app to your iPhone or iPad home screen.')}</DialogDescription>
           <div className="rounded-xl bg-card p-4 text-sm leading-6">
-            <p className="flex items-start gap-2"><Share className="mt-1 h-4 w-4 shrink-0 text-primary" /><span>Toca em <strong>Partilhar</strong> e depois em <strong>Adicionar ao Ecrã Principal</strong>.</span></p>
+            <p className="flex items-start gap-2"><Share className="mt-1 h-4 w-4 shrink-0 text-primary" /><span>{t('Tap Share and then Add to Home Screen.')}</span></p>
           </div>
         </DialogContent>
       </Dialog>

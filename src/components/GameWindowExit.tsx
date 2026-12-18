@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { Gamepad2, X } from 'lucide-react';
 import { clampGameWindowPill, shouldSuppressWindowClose } from '@/lib/game-window';
+import { usePrefs } from '@/lib/i18n';
 
 type DragState = {
   pointerId: number;
@@ -14,6 +15,7 @@ export function GameWindowExit({ title, thumbnailUrl, onExit }: { title: string;
   const dragRef = useRef<DragState | null>(null);
   const suppressClickRef = useRef(false);
   const [center, setCenter] = useState<number | null>(null);
+  const { t } = usePrefs();
 
   useEffect(() => {
     const fitToViewport = () => {
@@ -61,12 +63,12 @@ export function GameWindowExit({ title, thumbnailUrl, onExit }: { title: string;
       ref={pillRef}
       className="fixed left-2 z-[90] flex touch-none select-none items-center gap-1 rounded-full border bg-background/95 p-1 shadow-lg backdrop-blur"
       style={{ top: center === null ? '50%' : center, transform: 'translateY(-50%)' }}
-      aria-label="Controlos da janela cheia"
+      aria-label={t('Fullscreen window controls')}
     >
       <button
         type="button"
         className="flex h-9 w-9 cursor-grab items-center justify-center overflow-hidden rounded-full bg-muted active:cursor-grabbing"
-        aria-label="Arrastar controlos do jogo"
+        aria-label={t('Drag game controls')}
         onPointerDown={startDrag}
         onPointerMove={moveDrag}
         onPointerUp={endDrag}
@@ -85,7 +87,7 @@ export function GameWindowExit({ title, thumbnailUrl, onExit }: { title: string;
       <button
         type="button"
         className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-        aria-label="Sair da janela cheia"
+        aria-label={t('Exit fullscreen window')}
         onClick={(event) => {
           if (suppressClickRef.current) {
             event.preventDefault();

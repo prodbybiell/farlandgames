@@ -2,29 +2,29 @@ export const CHALLENGE_ENTRY_COST = 15;
 export const CHALLENGE_REWARD = 25;
 export const CHALLENGE_COUNT = 5;
 export const MAX_POLL_OPTIONS = 10;
-export const RARITIES = { common: 'Comum', uncommon: 'Incomum', rare: 'Raro', epic: 'Épico', legendary: 'Lendário', mythical: 'Mythical', ultra: 'Ultra', impossible: 'Impossible' } as const;
+export const RARITIES = { common: 'Common', uncommon: 'Uncommon', rare: 'Rare', epic: 'Epic', legendary: 'Legendary', mythical: 'Mythical', ultra: 'Ultra', impossible: 'Impossible' } as const;
 export const ACHIEVEMENT_ACTIONS = {
-  account_created: 'Criar a conta',
-  set_avatar: 'Adicionar foto de perfil',
-  account_days: 'Dias como membro',
-  games_played: 'Jogos diferentes jogados',
-  first_task: 'Tarefas diárias concluídas',
-  favorites_count: 'Jogos favoritos',
-  chat_messages: 'Mensagens enviadas nos chats',
-  game_chat_messages: 'Mensagens nos chats de jogos',
-  game_chats_joined: 'Chats de jogos diferentes',
-  farcoins_balance: 'Saldo de Farcoins alcançado',
-  buy_farcoins: 'Compras de Farcoins',
-  buy_game: 'Jogos pagos comprados',
-  festival_challenge: 'Desafios concluídos e aprovados',
-  challenge_entries: 'Inscrições em desafios',
-  festival_votes: 'Votos em votações da festa',
-  codes_redeemed: 'Códigos resgatados',
-  friends_count: 'Amizades formadas',
-  support_creator: 'Criadores apoiados',
-  submissions_sent: 'Jogos enviados para avaliação',
-  submissions_approved: 'Jogos aprovados',
-  achievements_unlocked: 'Conquistas desbloqueadas',
+  account_created: 'Create an account',
+  set_avatar: 'Add a profile photo',
+  account_days: 'Days as a member',
+  games_played: 'Different games played',
+  first_task: 'Daily tasks completed',
+  favorites_count: 'Favorite games',
+  chat_messages: 'Messages sent in chats',
+  game_chat_messages: 'Messages in game chats',
+  game_chats_joined: 'Different game chats joined',
+  farcoins_balance: 'Farcoins balance reached',
+  buy_farcoins: 'Farcoins purchases',
+  buy_game: 'Paid games purchased',
+  festival_challenge: 'Challenges completed and approved',
+  challenge_entries: 'Challenge entries',
+  festival_votes: 'Votes in festival polls',
+  codes_redeemed: 'Codes redeemed',
+  friends_count: 'Friendships formed',
+  support_creator: 'Creators supported',
+  submissions_sent: 'Games submitted for review',
+  submissions_approved: 'Games approved',
+  achievements_unlocked: 'Achievements unlocked',
 } as const;
 export function achievementActionLabel(action: string) {
   return ACHIEVEMENT_ACTIONS[action as keyof typeof ACHIEVEMENT_ACTIONS] ?? action;
