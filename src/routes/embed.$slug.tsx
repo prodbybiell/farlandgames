@@ -60,7 +60,7 @@ function EmbedGame() {
   if (waiting) return <div className="fixed inset-0"><GameIntro game={g} onPlay={() => setStartedGameId(g.id)} /></div>;
   return (
     <div className="fixed inset-0 bg-background">
-      <GameRuntime game={g} />
+      <GameRuntime game={g} showLoading={startedGameId === g.id} />
       <a href={`/game/${g.slug}`} target="_blank" rel="noopener" className="absolute bottom-2 right-2 rounded-md bg-card/80 px-2 py-1 text-xs font-semibold text-foreground ring-1 ring-border">FarlandGames</a>
     </div>
   );

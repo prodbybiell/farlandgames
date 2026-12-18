@@ -10,7 +10,7 @@ import { useAuth } from '@/lib/auth';
 import { supabase } from '@/integrations/supabase/client';
 import { hasMinRole } from '@/lib/roles';
 
-export function BackgroundPicker() {
+export function BackgroundPicker({ showWallpaper = true }: { showWallpaper?: boolean }) {
   const { t, hue, setHue } = usePrefs();
   const { isAdmin, user, role, activeBan } = useAuth();
   const [selected, setSelected] = useState('');
@@ -27,7 +27,7 @@ export function BackgroundPicker() {
   const active = resolveBackground(visible, selected);
   const choose = (id: string) => { setSelected(id); localStorage.setItem('fg-background', id); };
   return <>
-    {active && createPortal(<div className="site-wallpaper" aria-hidden="true"><img src={active.url} alt="" onError={() => choose('')} /></div>, document.body)}
+    {showWallpaper && active && createPortal(<div className="site-wallpaper" aria-hidden="true"><img src={active.url} alt="" onError={() => choose('')} /></div>, document.body)}
     <Dialog>
       <DialogTrigger asChild><Button variant="ghost" size="icon" className="h-8 w-8 shrink-0 sm:h-9 sm:w-9" aria-label={t('siteThemes')} title={t('siteThemes')}><Palette className="h-4 w-4 sm:h-5 sm:w-5" /></Button></DialogTrigger>
       <DialogContent className="max-h-[80vh] overflow-y-auto">

@@ -7,6 +7,7 @@ import type { Game } from './games';
 const makeGame = (id: string, overrides: Partial<Game> = {}): Game => ({
   id,
   title: `Game ${id}`,
+  tab_title: null,
   slug: `game-${id}`,
   description: '',
   category: 'action',

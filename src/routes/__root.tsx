@@ -17,6 +17,7 @@ import { PrefsProvider } from "@/lib/i18n";
 import { TwoFactorGate } from "@/components/TwoFactor";
 import { AuthProvider } from "@/lib/auth";
 import { AppShell } from "@/components/AppShell";
+import { CardFormatProvider } from "@/lib/card-format";
 import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
@@ -94,7 +95,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:description", content: "Free browser games on FarlandGames" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      
+      { name: "theme-color", content: "#8b5cf6" },
+      { name: "application-name", content: "FarlandGames" },
+      { name: "mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
+      { name: "apple-mobile-web-app-title", content: "FarlandGames" },
     ],
     links: [
       {
@@ -102,6 +108,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", type: "image/png", href: "/favicon.png" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "apple-touch-icon", type: "image/png", href: "/apple-touch-icon.png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" },
@@ -142,14 +149,16 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <PrefsProvider>
-        <AuthProvider>
-          <TwoFactorGate>{bare ? <Outlet /> : (
-            <AppShell>
-              <Outlet />
-            </AppShell>
-          )}
-          </TwoFactorGate><Toaster />
-        </AuthProvider>
+        <CardFormatProvider>
+          <AuthProvider>
+            <TwoFactorGate>{bare ? <Outlet /> : (
+              <AppShell>
+                <Outlet />
+              </AppShell>
+            )}
+            </TwoFactorGate><Toaster />
+          </AuthProvider>
+        </CardFormatProvider>
       </PrefsProvider>
     </QueryClientProvider>
   );

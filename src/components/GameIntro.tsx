@@ -30,7 +30,7 @@ export function GameIntro({ game, onPlay }: { game: Game; onPlay: () => void }) 
         <div className="absolute inset-0 z-10 cursor-default" aria-hidden="true" onClick={(e) => e.preventDefault()} onContextMenu={(e) => e.preventDefault()} />
       </div>
     )
-      : game.thumbnail_url ? <img src={game.thumbnail_url} alt={game.title} className="max-h-[55%] w-auto max-w-[80%] object-contain" />
+      : game.thumbnail_url ? <img src={game.thumbnail_url} alt={game.title} width={512} height={512} fetchPriority="high" className="aspect-square max-h-[55%] w-auto max-w-[80%] rounded-2xl object-cover" />
       : <Gamepad2 className="h-16 w-16 shrink-0 text-primary" />}
     <h2 className="max-w-full break-words text-base font-bold sm:text-xl">{game.title}</h2>
     <Button size="sm" onClick={onPlay} className="shrink-0 rounded-lg px-6"><Play className="h-4 w-4" />Play</Button>

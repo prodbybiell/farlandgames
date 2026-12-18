@@ -14,3 +14,10 @@
 - [ ] Playing variável, visitas acumuladas
 - [ ] Título configurável com emoji
 - [ ] Autenticação de duas etapas
+- [ ] PWA instalável com ícones oficiais e botão Instalar App
+- [ ] Navegação inferior móvel/app e splash de abertura
+- [ ] Cartões quadrados na app, mantendo funções e fundo dinâmico
+- [ ] Splash com mascote ao clicar em Play, com fade-out
+- [ ] Trailer sem som e em loop no hover dos cartões da Home
+- [ ] Seletor quadrado/retangular ao lado da pesquisa, persistido localmente
+- [ ] Janela cheia na mesma página, scroll bloqueado, ESC e pílula arrastável na esquerda

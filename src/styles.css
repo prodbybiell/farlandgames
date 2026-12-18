@@ -189,3 +189,39 @@ a[title*="Lovable" i][href*="lovable"] {
   position: absolute !important;
   clip-path: inset(50%) !important;
 }
+
+/* Installable app layout and loading transitions */
+.app-bottom-nav { display: none; }
+.app-splash {
+  background: color-mix(in oklab, var(--background) 84%, transparent);
+  backdrop-filter: blur(12px);
+}
+.app-splash::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 38%, color-mix(in oklab, var(--primary) 20%, transparent), transparent 42%);
+}
+.app-splash-art { position: relative; }
+.app-mascot-float { animation: app-mascot-float 1.8s ease-in-out infinite; }
+.app-loading-bar { width: 45%; animation: app-loading-bar 1.2s ease-in-out infinite; }
+@keyframes app-mascot-float {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-8px) scale(1.025); }
+}
+@keyframes app-loading-bar {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(330%); }
+}
+@media (max-width: 767px), (display-mode: standalone) {
+  .app-bottom-nav { display: grid; }
+  .app-header-secondary, .app-top-search, .app-sidebar { display: none !important; }
+  .app-content { padding-left: 0 !important; padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+}
+html[data-game-window='true'] .app-bottom-nav { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .app-mascot-float, .app-loading-bar { animation: none; }
+  .app-loading-bar { width: 100%; }
+  .app-splash { transition-duration: 0.01ms; }
+}

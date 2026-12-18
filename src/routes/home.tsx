@@ -12,9 +12,10 @@ import { DailyTasks } from '@/components/DailyTasks';
 import { FestivalHome } from '@/components/FestivalHome';
 
 export const Route = createFileRoute("/home")({
-  validateSearch: (s: Record<string, unknown>): { q?: string | undefined; category?: string | undefined } => ({
+  validateSearch: (s: Record<string, unknown>): { q?: string | undefined; category?: string | undefined; section?: string | undefined } => ({
     q: typeof s["q"] === "string" ? s["q"] : undefined,
     category: typeof s["category"] === "string" ? s["category"] : undefined,
+    section: typeof s["section"] === "string" ? s["section"] : undefined,
   }),
   head: () => ({
     meta: [
@@ -30,7 +31,7 @@ export const Route = createFileRoute("/home")({
 });
 
 function Home() {
-  const { q, category } = Route.useSearch();
+  const { q, category, section } = Route.useSearch();
   const { t } = usePrefs();
   const { user, ready } = useAuth();
   const games = useQuery({
@@ -44,8 +45,9 @@ function Home() {
   const all = games.data ?? [];
   const term = (q ?? "").toLowerCase().trim();
   const filtered = all.filter((g) => (!category || g.category === category) && (!term || g.title.toLowerCase().includes(term)));
-  const filtering = !!term || !!category;
   const sections = computeHomeSections(all, recent.data ?? [], favoriteIds.data ?? [], favoriteCounts.data ?? {});
+  const favoritesOnly = section === 'favorites';
+  const filtering = !!term || !!category || favoritesOnly;
 
   return (
     <div className="space-y-10">
@@ -86,9 +88,11 @@ function Home() {
         </section>
       )}
       <section>
-        <h2 className="mb-4 text-xl font-bold">{category ? t(catKey(category)) : t("recentlyAdded")}</h2>
+        <h2 className="mb-4 text-xl font-bold">{favoritesOnly ? t('favoriteGames') : category ? t(catKey(category)) : t("recentlyAdded")}</h2>
         {games.isLoading ? (
           <p className="text-muted-foreground">{t("loading")}</p>
+        ) : favoritesOnly ? (
+          sections.favorites.length ? <GameGrid games={sections.favorites} /> : <p className="rounded-xl border border-dashed bg-card p-6 text-sm text-muted-foreground">{t('noFavorites')}</p>
         ) : filtered.length ? (
           <GameGrid games={filtered} />
         ) : (

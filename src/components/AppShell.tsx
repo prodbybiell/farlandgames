@@ -13,6 +13,10 @@ import { BackgroundPicker } from '@/components/BackgroundPicker';
 import { BannedScreen } from '@/components/BannedScreen';
 import { UserAvatar } from '@/components/RoleBadge';
 import { FestivalAnnouncements } from '@/components/FestivalAnnouncements';
+import { InstallAppButton } from '@/components/InstallAppButton';
+import { SplashScreen } from '@/components/SplashScreen';
+import { MobileAppNavigation } from '@/components/MobileAppNavigation';
+import { CardFormatToggle } from '@/components/CardFormatToggle';
 
 const ICONS: Record<string, typeof Home> = { action: Swords, adventure: Compass, puzzle: Puzzle, racing: Car, sports: Trophy, shooting: Crosshair, casual: Smile, multiplayer: Users };
 const CONTACT = CONTACT_EMAIL;
@@ -38,8 +42,9 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="site-shell min-h-screen">
+      <SplashScreen />
       <header className="fixed inset-x-0 top-0 z-40 flex h-16 items-center gap-0.5 border-b bg-background/90 px-1.5 backdrop-blur sm:gap-2 sm:px-3">
-        <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0 sm:h-9 sm:w-9" onClick={() => setOpen((o) => !o)} aria-label="Menu"><Menu className="h-4 w-4 sm:h-5 sm:w-5" /></Button>
+        <Button variant="ghost" size="icon" className="app-header-secondary h-8 w-8 shrink-0 sm:h-9 sm:w-9" onClick={() => setOpen((o) => !o)} aria-label="Menu"><Menu className="h-4 w-4 sm:h-5 sm:w-5" /></Button>
         <Link to="/home" search={{}} className="flex shrink-0 items-center gap-2 font-display text-xl font-extrabold">
           <img
             src="/mascote.png"
@@ -49,28 +54,32 @@ export function AppShell({ children }: { children: ReactNode }) {
           <img
             src="/farlandgamesname.png"
             alt="FarlandGames"
-            className="hidden h-8 w-auto object-contain sm:inline-block"
+            className="h-7 w-auto max-w-24 object-contain sm:h-8 sm:max-w-none"
           />
         </Link>
-        <CommunityHeader />
-        <div className="relative mx-auto hidden min-w-0 flex-1 max-w-xl sm:block">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <input
-            value={q}
-            onChange={(e) => navigate({ to: "/home", search: { q: e.target.value || undefined }, replace: true })}
-            placeholder={t("search")}
-            className="h-10 w-full rounded-full border bg-card pl-9 pr-4 text-sm outline-none focus:ring-2 focus:ring-ring"
-          />
+        <div className="app-header-secondary contents"><CommunityHeader /></div>
+        <div className="app-top-search relative mx-auto hidden min-w-0 flex-1 max-w-xl items-center gap-2 sm:flex">
+          <div className="relative min-w-0 flex-1">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <input
+              value={q}
+              onChange={(e) => navigate({ to: "/home", search: { q: e.target.value || undefined }, replace: true })}
+              placeholder={t("search")}
+              className="h-10 w-full rounded-full border bg-card pl-9 pr-4 text-sm outline-none focus:ring-2 focus:ring-ring"
+            />
+          </div>
+          <CardFormatToggle />
         </div>
-        <div className="flex-1 sm:hidden" />
-        <BackgroundPicker />
-        <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0 sm:h-9 sm:w-9" onClick={toggleTheme} aria-label="Theme">{theme === "dark" ? <Sun className="h-4 w-4 sm:h-5 sm:w-5" /> : <Moon className="h-4 w-4 sm:h-5 sm:w-5" />}</Button>
-        <select aria-label={t("language")} title={t("language")} value={lang} onChange={(e) => setLang(e.target.value as Lang)} className="h-8 w-11 shrink-0 rounded-full border bg-card px-1 text-[11px] font-bold sm:h-9 sm:w-auto sm:px-2 sm:text-xs">
+        <div className="app-header-secondary flex-1 max-sm:block" />
+        <InstallAppButton />
+        <div className="app-header-secondary contents"><BackgroundPicker /></div>
+        <Button variant="ghost" size="icon" className="app-header-secondary h-8 w-8 shrink-0 sm:h-9 sm:w-9" onClick={toggleTheme} aria-label="Theme">{theme === "dark" ? <Sun className="h-4 w-4 sm:h-5 sm:w-5" /> : <Moon className="h-4 w-4 sm:h-5 sm:w-5" />}</Button>
+        <select aria-label={t("language")} title={t("language")} value={lang} onChange={(e) => setLang(e.target.value as Lang)} className="app-header-secondary h-8 w-11 shrink-0 rounded-full border bg-card px-1 text-[11px] font-bold sm:h-9 sm:w-auto sm:px-2 sm:text-xs">
           {(Object.keys(LANGS) as Lang[]).map((l) => <option key={l} value={l}>{l.toUpperCase()} · {LANGS[l]}</option>)}
         </select>
-        {isMod && <Button asChild variant="outline" size="sm" className="hidden md:inline-flex"><Link to="/admin" search={{ tab: isAdmin ? "catalog" : "users" }}><Shield />{t("admin")}</Link></Button>}
+        {isMod && <Button asChild variant="outline" size="sm" className="app-header-secondary hidden md:inline-flex"><Link to="/admin" search={{ tab: isAdmin ? "catalog" : "users" }}><Shield />{t("admin")}</Link></Button>}
         {user ? (
-          <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
+          <div className="app-header-secondary flex shrink-0 items-center gap-0.5 sm:gap-1">
             {profile && (
               <Link to="/profile/$username" params={{ username: profile.username }} className="hidden items-center gap-2 rounded-full px-2 py-1 text-sm font-medium hover:bg-accent sm:flex" title={t("myProfile")}>
                 <UserAvatar username={profile.username} avatarUrl={profile.avatar_url} size="sm" />
@@ -80,11 +89,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Button variant="ghost" size="icon" className="h-8 w-8 sm:h-9 sm:w-auto sm:px-3" onClick={handleSignOut} title={t("logout")} aria-label={t("logout")}><LogOut className="h-4 w-4" /><span className="hidden lg:inline">{t("logout")}</span></Button>
           </div>
         ) : (
-          <Button asChild size="sm" className="h-8 px-2 text-xs sm:h-9 sm:px-3 sm:text-sm"><Link to="/auth">{t("login")}</Link></Button>
+          <Button asChild size="sm" className="app-header-secondary h-8 px-2 text-xs sm:h-9 sm:px-3 sm:text-sm"><Link to="/auth">{t("login")}</Link></Button>
         )}
       </header>
 
-      <aside className={`fixed bottom-0 left-0 top-16 z-30 overflow-y-auto border-r bg-background p-3 transition-all ${open ? "w-56" : "w-16"}`}>
+      <aside className={`app-sidebar fixed bottom-0 left-0 top-16 z-30 overflow-y-auto border-r bg-background p-3 transition-all ${open ? "w-56" : "w-16"}`}>
         <nav className="space-y-1">
           <Link to="/home" search={{}} className={item} activeProps={active} activeOptions={{ exact: true, includeSearch: true }}><Home className="h-5 w-5 shrink-0" />{open && t("home")}</Link>
           <Link to="/recent" className={item} activeProps={active}><Clock className="h-5 w-5 shrink-0" />{open && t("recent")}</Link>
@@ -116,7 +125,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
       </aside>
 
-      <div className={`min-w-0 pt-16 transition-all ${open ? "md:pl-56 pl-16" : "pl-16"}`}>
+      <div className={`app-content min-w-0 pt-16 transition-all ${open ? "md:pl-56 pl-16" : "pl-16"}`}>
         <main className="mx-auto min-h-[calc(100vh-4rem)] max-w-7xl p-3 sm:p-6"><FestivalAnnouncements />{children}</main>
         <footer className="border-t bg-card px-6 py-8">
           <div className="mx-auto flex max-w-7xl flex-col gap-6 md:flex-row md:items-start md:justify-between">
@@ -136,6 +145,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </footer>
       </div>
+      <MobileAppNavigation />
     </div>
   );
 }
