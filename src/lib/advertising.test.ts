@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { AD_PLAN, adDestination } from './advertising';
 
 describe('first-party advertising', () => {
-  it('limits the catalog and game pages to one placement outside the player', () => {
+  it('places ads below each category and outside the game player', () => {
     expect(AD_PLAN.home.maximum).toBe(1);
+    expect(AD_PLAN.home.location).toBe("after-each-category");
     expect(AD_PLAN.game.maximum).toBe(1);
     expect(AD_PLAN.game.location).toBe('after-description');
     expect(AD_PLAN.interruptPlayer).toBe(false);

@@ -130,7 +130,7 @@ export function AdvertisingAdmin() {
     <section className="space-y-5 rounded-2xl border bg-card p-5">
       <div>
         <h2 className="text-xl font-bold">Anúncios do FarlandGames</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Crie banners próprios. Eles aparecem uma vez depois do catálogo ou abaixo do conteúdo do jogo, nunca dentro do player.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Crie banners próprios. Eles aparecem abaixo de cada categoria/secção da Home ou abaixo do conteúdo do jogo, nunca dentro do player.</p>
       </div>
       <form onSubmit={save} className="grid gap-4 md:grid-cols-2">
         <div className="space-y-1"><Label htmlFor="ad-name">Nome do anúncio</Label><Input id="ad-name" required maxLength={100} value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} /></div>

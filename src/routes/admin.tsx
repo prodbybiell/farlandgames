@@ -27,6 +27,7 @@ import { ChatModerationAdmin } from '@/components/ChatModerationAdmin';
 import { ActiveBansAdmin, ModerationHistoryAdmin } from '@/components/BansAndLogsAdmin';
 import { RoleStylesAdmin } from '@/components/RoleStylesAdmin';
 import { SiteTextsAdmin } from '@/components/SiteTextsAdmin';
+import { FarpassAdmin } from '@/components/FarpassAdmin';
 import { FestivalAdmin } from '@/components/FestivalAdmin';
 import { RewardsAdmin } from '@/components/RewardsAdmin';
 import { AdminAiChat } from '@/components/AdminAiChat';
@@ -208,6 +209,7 @@ function Admin() {
       <SiteTextsAdmin />
       <FarcoinsAdmin />
       <FestivalAdmin />
+      <FarpassAdmin />
       <RewardsAdmin />
       <CommunityAdmin />
       <AdvertisingAdmin /><SimulationBots />

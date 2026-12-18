@@ -1,7 +1,7 @@
 import type { Tables } from '@/integrations/supabase/types';
 
 export const AD_PLAN = {
-  home: { maximum: 1, location: 'after-catalog' },
+  home: { maximum: 1, location: 'after-each-category' },
   game: { maximum: 1, location: 'after-description' },
   popups: false,
   interruptPlayer: false,

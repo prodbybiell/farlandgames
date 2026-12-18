@@ -89,6 +89,11 @@ export function MobileAppNavigation() {
           <div className="grid gap-2">
             {user && profile && <Button asChild variant="outline" className="justify-start"><Link to="/profile/$username" params={{ username: profile.username }} onClick={() => setAccountOpen(false)}><UserRound />{t('myProfile')}</Link></Button>}
             {user && <Button asChild variant="outline" className="justify-start"><Link to="/settings" onClick={() => setAccountOpen(false)}><Settings />{t('accountSettings')}</Link></Button>}
+            <Button asChild variant="outline" className="justify-start"><Link to="/memberships" onClick={() => setAccountOpen(false)}><Coins />VIP e Premium</Link></Button>
+            <Button asChild variant="outline" className="justify-start"><Link to="/farpass" onClick={() => setAccountOpen(false)}><Trophy />Farpass</Link></Button>
+            <Button asChild variant="outline" className="justify-start"><Link to="/referrals" onClick={() => setAccountOpen(false)}><Users />Convidar amigos</Link></Button>
+            <Button asChild variant="outline" className="justify-start"><Link to="/rankings" onClick={() => setAccountOpen(false)}><Trophy />Rankings</Link></Button>
+            <Button asChild variant="outline" className="justify-start"><Link to="/roulette" onClick={() => setAccountOpen(false)}><Coins />Roleta diária</Link></Button>
             <Button asChild variant="outline" className="justify-start"><Link to="/recent" onClick={() => setAccountOpen(false)}><Clock />{t('recent')}</Link></Button>
             <Button asChild variant="outline" className="justify-start"><Link to="/buy-farcoins" onClick={() => setAccountOpen(false)}><Coins />{t('buyFarcoins')}</Link></Button>
             <Button asChild variant="outline" className="justify-start"><Link to="/developers" onClick={() => setAccountOpen(false)}><Code2 />{t('developerPortal')}</Link></Button>

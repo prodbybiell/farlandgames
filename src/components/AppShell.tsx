@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Ban, Clock, Coins, History, Home, Menu, MessageSquareWarning, Moon, Search, Settings, Shield, Sun, LogOut, User, UserCog, Swords, Compass, Puzzle, Car, Trophy, Crosshair, Smile, Users } from "lucide-react";
+import { Star as StarIcon, Ban, Clock, Coins, History, Home, Menu, MessageSquareWarning, Moon, Search, Settings, Shield, Sun, LogOut, User, UserCog, Swords, Compass, Puzzle, Car, Trophy, Crosshair, Smile, Users } from "lucide-react";
 import { toast } from "sonner";
 import { Copy, Code2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -96,6 +96,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       <aside className={`app-sidebar fixed bottom-0 left-0 top-16 z-30 overflow-y-auto border-r bg-background p-3 transition-all ${open ? "w-56" : "w-16"}`}>
         <nav className="space-y-1">
           <Link to="/home" search={{}} className={item} activeProps={active} activeOptions={{ exact: true, includeSearch: true }}><Home className="h-5 w-5 shrink-0" />{open && t("home")}</Link>
+          <Link to="/memberships" className={item} activeProps={active}><StarIcon className="h-5 w-5 shrink-0" />{open && "VIP e Premium"}</Link>
+          <Link to="/farpass" className={item} activeProps={active}><Trophy className="h-5 w-5 shrink-0" />{open && "Farpass"}</Link>
+          <Link to="/referrals" className={item} activeProps={active}><Users className="h-5 w-5 shrink-0" />{open && "Convidar amigos"}</Link>
+          <Link to="/rankings" className={item} activeProps={active}><Trophy className="h-5 w-5 shrink-0" />{open && "Rankings"}</Link>
+          <Link to="/roulette" className={item} activeProps={active}><Coins className="h-5 w-5 shrink-0" />{open && "Roleta diária"}</Link>
           <Link to="/recent" className={item} activeProps={active}><Clock className="h-5 w-5 shrink-0" />{open && t("recent")}</Link>
           <Link to="/embed-html" className={item} activeProps={active}><Code2 className="h-5 w-5 shrink-0" />{open && t("embedNav")}</Link>
           <Link to="/buy-farcoins" className={item} activeProps={active}><Coins className="h-5 w-5 shrink-0 text-primary" />{open && t("buyFarcoins")}</Link>

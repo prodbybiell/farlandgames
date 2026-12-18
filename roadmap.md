@@ -21,3 +21,12 @@
 - [ ] Trailer sem som e em loop no hover dos cartões da Home
 - [ ] Seletor quadrado/retangular ao lado da pesquisa, persistido localmente
 - [ ] Janela cheia na mesma página, scroll bloqueado, ESC e pílula arrastável na esquerda
+
+## Pedido atual
+- [ ] Rankings numa aba própria, mundial/regional e por dia/semana/mês
+- [ ] Anúncios abaixo de cada categoria/secção; mais dez categorias
+- [ ] Botão de jogo aleatório
+- [ ] Roleta diária, giros extra de 25 FC e prémios/chances da Festa no Admin
+- [ ] VIP/Premium e Farpass — aguarda preços, renovação e progressão
+- [ ] Convites premiados — aguarda condição de validação
+- [ ] Selos PREMIUM com diamante e VIP com coroa ao lado do cargo

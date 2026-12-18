@@ -12,11 +12,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-export function AuthForm({ onSuccess }: { onSuccess?: (() => void) | undefined }) {
+export function AuthForm({ onSuccess, referralCode, initialMode = 'login' }: { onSuccess?: (() => void) | undefined; referralCode?: string; initialMode?: 'login' | 'signup' }) {
   const { t } = usePrefs();
   const navigate = useNavigate();
   const signInServer = useServerFn(signInWithIdentifier);
-  const [mode, setMode] = useState<'login' | 'signup'>('login');
+  const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
   const [identifier, setIdentifier] = useState('');
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
@@ -66,7 +66,7 @@ export function AuthForm({ onSuccess }: { onSuccess?: (() => void) | undefined }
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(),
           password,
-          options: { emailRedirectTo: window.location.origin, data: { username: check.value } },
+          options: { emailRedirectTo: window.location.origin, data: { username: check.value, ...(referralCode ? { referral_code: referralCode } : {}) } },
         });
         if (error) toast.error(error.message);
         else if (data.session) complete();
@@ -80,7 +80,7 @@ export function AuthForm({ onSuccess }: { onSuccess?: (() => void) | undefined }
   return (
     <div>
       <h1 className="mb-6 text-2xl font-bold">{mode === 'login' ? t('login') : t('signup')}</h1>
-      <SocialAuthButtons disabled={busy} onSuccess={complete} />
+      {!referralCode && <SocialAuthButtons disabled={busy} onSuccess={complete} />}
       <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" /><span>{t('orContinueWith')}</span><span className="h-px flex-1 bg-border" /></div>
       <form onSubmit={submit} className="space-y-4">
         {mode === 'login' ? (

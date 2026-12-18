@@ -3,7 +3,7 @@ import type { Tables } from "@/integrations/supabase/types";
 import type { TKey } from "./i18n";
 
 export type Game = Tables<"games">;
-export const CATEGORIES = ["action", "adventure", "puzzle", "racing", "sports", "shooting", "casual", "multiplayer"] as const;
+export const CATEGORIES = ["action", "adventure", "puzzle", "racing", "sports", "shooting", "casual", "multiplayer", "io", "arcade", "strategy", "simulation", "platformer", "horror", "survival", "clicker", "board", "music"] as const;
 export const catKey = (c: string) => `cat_${c}` as TKey;
 
 const LS = "fg-recent";
@@ -50,4 +50,9 @@ export async function fetchRecent(userId: string | null): Promise<Game[]> {
   const { data } = await supabase.from("games").select("*").in("id", ids).eq("published", true);
   const map = new Map((data ?? []).map((g) => [g.id, g]));
   return ids.map((id) => map.get(id)).filter(Boolean) as Game[];
+}
+
+export function randomGame<T>(games: readonly T[], random = Math.random): T | null {
+  if (!games.length) return null;
+  return games[Math.min(games.length - 1, Math.max(0, Math.floor(random() * games.length)))] ?? null;
 }

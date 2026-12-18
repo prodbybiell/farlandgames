@@ -15,15 +15,21 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BuyFarcoinsRouteImport } from './routes/buy-farcoins'
 import { Route as DevelopersRouteImport } from './routes/developers'
 import { Route as EmbedHtmlRouteImport } from './routes/embed-html'
+import { Route as FarpassRouteImport } from './routes/farpass'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as HomeRouteImport } from './routes/home'
+import { Route as MembershipsRouteImport } from './routes/memberships'
+import { Route as RankingsRouteImport } from './routes/rankings'
 import { Route as RecentRouteImport } from './routes/recent'
+import { Route as ReferralsRouteImport } from './routes/referrals'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as RouletteRouteImport } from './routes/roulette'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ApiAdminAiRouteImport } from './routes/api/admin-ai'
 import { Route as EmbedSlugRouteImport } from './routes/embed.$slug'
 import { Route as GameSlugRouteImport } from './routes/game.$slug'
 import { Route as HtmlSlugRouteImport } from './routes/html.$slug'
+import { Route as InviteCodeRouteImport } from './routes/invite.$code'
 import { Route as PlayIdRouteImport } from './routes/play.$id'
 import { Route as ProfileUsernameRouteImport } from './routes/profile.$username'
 
@@ -57,6 +63,11 @@ const EmbedHtmlRoute = EmbedHtmlRouteImport.update({
   path: '/embed-html',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FarpassRoute = FarpassRouteImport.update({
+  id: '/farpass',
+  path: '/farpass',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   id: '/forgot-password',
   path: '/forgot-password',
@@ -67,14 +78,34 @@ const HomeRoute = HomeRouteImport.update({
   path: '/home',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MembershipsRoute = MembershipsRouteImport.update({
+  id: '/memberships',
+  path: '/memberships',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RankingsRoute = RankingsRouteImport.update({
+  id: '/rankings',
+  path: '/rankings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RecentRoute = RecentRouteImport.update({
   id: '/recent',
   path: '/recent',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ReferralsRoute = ReferralsRouteImport.update({
+  id: '/referrals',
+  path: '/referrals',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RouletteRoute = RouletteRouteImport.update({
+  id: '/roulette',
+  path: '/roulette',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsRoute = SettingsRouteImport.update({
@@ -102,6 +133,11 @@ const HtmlSlugRoute = HtmlSlugRouteImport.update({
   path: '/html/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const InviteCodeRoute = InviteCodeRouteImport.update({
+  id: '/invite/$code',
+  path: '/invite/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlayIdRoute = PlayIdRouteImport.update({
   id: '/play/$id',
   path: '/play/$id',
@@ -120,15 +156,21 @@ export interface FileRoutesByFullPath {
   '/buy-farcoins': typeof BuyFarcoinsRoute
   '/developers': typeof DevelopersRoute
   '/embed-html': typeof EmbedHtmlRoute
+  '/farpass': typeof FarpassRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/home': typeof HomeRoute
+  '/memberships': typeof MembershipsRoute
+  '/rankings': typeof RankingsRoute
   '/recent': typeof RecentRoute
+  '/referrals': typeof ReferralsRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/roulette': typeof RouletteRoute
   '/settings': typeof SettingsRoute
   '/api/admin-ai': typeof ApiAdminAiRoute
   '/embed/$slug': typeof EmbedSlugRoute
   '/game/$slug': typeof GameSlugRoute
   '/html/$slug': typeof HtmlSlugRoute
+  '/invite/$code': typeof InviteCodeRoute
   '/play/$id': typeof PlayIdRoute
   '/profile/$username': typeof ProfileUsernameRoute
 }
@@ -139,15 +181,21 @@ export interface FileRoutesByTo {
   '/buy-farcoins': typeof BuyFarcoinsRoute
   '/developers': typeof DevelopersRoute
   '/embed-html': typeof EmbedHtmlRoute
+  '/farpass': typeof FarpassRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/home': typeof HomeRoute
+  '/memberships': typeof MembershipsRoute
+  '/rankings': typeof RankingsRoute
   '/recent': typeof RecentRoute
+  '/referrals': typeof ReferralsRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/roulette': typeof RouletteRoute
   '/settings': typeof SettingsRoute
   '/api/admin-ai': typeof ApiAdminAiRoute
   '/embed/$slug': typeof EmbedSlugRoute
   '/game/$slug': typeof GameSlugRoute
   '/html/$slug': typeof HtmlSlugRoute
+  '/invite/$code': typeof InviteCodeRoute
   '/play/$id': typeof PlayIdRoute
   '/profile/$username': typeof ProfileUsernameRoute
 }
@@ -159,15 +207,21 @@ export interface FileRoutesById {
   '/buy-farcoins': typeof BuyFarcoinsRoute
   '/developers': typeof DevelopersRoute
   '/embed-html': typeof EmbedHtmlRoute
+  '/farpass': typeof FarpassRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/home': typeof HomeRoute
+  '/memberships': typeof MembershipsRoute
+  '/rankings': typeof RankingsRoute
   '/recent': typeof RecentRoute
+  '/referrals': typeof ReferralsRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/roulette': typeof RouletteRoute
   '/settings': typeof SettingsRoute
   '/api/admin-ai': typeof ApiAdminAiRoute
   '/embed/$slug': typeof EmbedSlugRoute
   '/game/$slug': typeof GameSlugRoute
   '/html/$slug': typeof HtmlSlugRoute
+  '/invite/$code': typeof InviteCodeRoute
   '/play/$id': typeof PlayIdRoute
   '/profile/$username': typeof ProfileUsernameRoute
 }
@@ -180,15 +234,21 @@ export interface FileRouteTypes {
     | '/buy-farcoins'
     | '/developers'
     | '/embed-html'
+    | '/farpass'
     | '/forgot-password'
     | '/home'
+    | '/memberships'
+    | '/rankings'
     | '/recent'
+    | '/referrals'
     | '/reset-password'
+    | '/roulette'
     | '/settings'
     | '/api/admin-ai'
     | '/embed/$slug'
     | '/game/$slug'
     | '/html/$slug'
+    | '/invite/$code'
     | '/play/$id'
     | '/profile/$username'
   fileRoutesByTo: FileRoutesByTo
@@ -199,15 +259,21 @@ export interface FileRouteTypes {
     | '/buy-farcoins'
     | '/developers'
     | '/embed-html'
+    | '/farpass'
     | '/forgot-password'
     | '/home'
+    | '/memberships'
+    | '/rankings'
     | '/recent'
+    | '/referrals'
     | '/reset-password'
+    | '/roulette'
     | '/settings'
     | '/api/admin-ai'
     | '/embed/$slug'
     | '/game/$slug'
     | '/html/$slug'
+    | '/invite/$code'
     | '/play/$id'
     | '/profile/$username'
   id:
@@ -218,15 +284,21 @@ export interface FileRouteTypes {
     | '/buy-farcoins'
     | '/developers'
     | '/embed-html'
+    | '/farpass'
     | '/forgot-password'
     | '/home'
+    | '/memberships'
+    | '/rankings'
     | '/recent'
+    | '/referrals'
     | '/reset-password'
+    | '/roulette'
     | '/settings'
     | '/api/admin-ai'
     | '/embed/$slug'
     | '/game/$slug'
     | '/html/$slug'
+    | '/invite/$code'
     | '/play/$id'
     | '/profile/$username'
   fileRoutesById: FileRoutesById
@@ -238,15 +310,21 @@ export interface RootRouteChildren {
   BuyFarcoinsRoute: typeof BuyFarcoinsRoute
   DevelopersRoute: typeof DevelopersRoute
   EmbedHtmlRoute: typeof EmbedHtmlRoute
+  FarpassRoute: typeof FarpassRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   HomeRoute: typeof HomeRoute
+  MembershipsRoute: typeof MembershipsRoute
+  RankingsRoute: typeof RankingsRoute
   RecentRoute: typeof RecentRoute
+  ReferralsRoute: typeof ReferralsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  RouletteRoute: typeof RouletteRoute
   SettingsRoute: typeof SettingsRoute
   ApiAdminAiRoute: typeof ApiAdminAiRoute
   EmbedSlugRoute: typeof EmbedSlugRoute
   GameSlugRoute: typeof GameSlugRoute
   HtmlSlugRoute: typeof HtmlSlugRoute
+  InviteCodeRoute: typeof InviteCodeRoute
   PlayIdRoute: typeof PlayIdRoute
   ProfileUsernameRoute: typeof ProfileUsernameRoute
 }
@@ -295,6 +373,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EmbedHtmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/farpass': {
+      id: '/farpass'
+      path: '/farpass'
+      fullPath: '/farpass'
+      preLoaderRoute: typeof FarpassRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/forgot-password': {
       id: '/forgot-password'
       path: '/forgot-password'
@@ -309,6 +394,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HomeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/memberships': {
+      id: '/memberships'
+      path: '/memberships'
+      fullPath: '/memberships'
+      preLoaderRoute: typeof MembershipsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rankings': {
+      id: '/rankings'
+      path: '/rankings'
+      fullPath: '/rankings'
+      preLoaderRoute: typeof RankingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/recent': {
       id: '/recent'
       path: '/recent'
@@ -316,11 +415,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RecentRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/referrals': {
+      id: '/referrals'
+      path: '/referrals'
+      fullPath: '/referrals'
+      preLoaderRoute: typeof ReferralsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/roulette': {
+      id: '/roulette'
+      path: '/roulette'
+      fullPath: '/roulette'
+      preLoaderRoute: typeof RouletteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings': {
@@ -358,6 +471,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HtmlSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/invite/$code': {
+      id: '/invite/$code'
+      path: '/invite/$code'
+      fullPath: '/invite/$code'
+      preLoaderRoute: typeof InviteCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/play/$id': {
       id: '/play/$id'
       path: '/play/$id'
@@ -382,15 +502,21 @@ const rootRouteChildren: RootRouteChildren = {
   BuyFarcoinsRoute: BuyFarcoinsRoute,
   DevelopersRoute: DevelopersRoute,
   EmbedHtmlRoute: EmbedHtmlRoute,
+  FarpassRoute: FarpassRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   HomeRoute: HomeRoute,
+  MembershipsRoute: MembershipsRoute,
+  RankingsRoute: RankingsRoute,
   RecentRoute: RecentRoute,
+  ReferralsRoute: ReferralsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  RouletteRoute: RouletteRoute,
   SettingsRoute: SettingsRoute,
   ApiAdminAiRoute: ApiAdminAiRoute,
   EmbedSlugRoute: EmbedSlugRoute,
   GameSlugRoute: GameSlugRoute,
   HtmlSlugRoute: HtmlSlugRoute,
+  InviteCodeRoute: InviteCodeRoute,
   PlayIdRoute: PlayIdRoute,
   ProfileUsernameRoute: ProfileUsernameRoute,
 }

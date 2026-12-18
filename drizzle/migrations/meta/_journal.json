@@ -148,6 +148,34 @@
       "when": 1797497858622,
       "tag": "0020_mfa_sensitive_access_and_variable_playing",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797596651436,
+      "tag": "0021_period_rankings_and_daily_roulette",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797596851899,
+      "tag": "0022_memberships_farpass_referrals",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797597008021,
+      "tag": "0023_farpass_reads_membership_badges_and_roulette_odds",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797597097085,
+      "tag": "0024_roulette_exact_odds_and_game_awards",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,5 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { AuthForm } from '@/components/AuthForm';
+import { useAuth } from '@/lib/auth';
+export const Route = createFileRoute('/invite/$code')({ head: () => ({ meta: [{ title: 'Convite — FarlandGames' }, { name: 'description', content: 'Crie a sua conta no FarlandGames através de um convite.' }, { property: 'og:title', content: 'Convite — FarlandGames' }, { property: 'og:description', content: 'Junte-se ao FarlandGames.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }] }), component: InvitePage });
+function InvitePage() { const { code } = Route.useParams(); const { user } = useAuth(); return <div className="mx-auto max-w-sm space-y-5 rounded-2xl border bg-card p-6"><h2 className="text-xl font-bold">Foi convidado para o FarlandGames!</h2><p className="text-sm text-muted-foreground">Crie uma nova conta por email e confirme-a para validar o convite.</p>{user ? <p>Já tem uma conta. Os prémios de convite são apenas para novos jogadores.</p> : <AuthForm referralCode={code} initialMode="signup"/>}</div>; }

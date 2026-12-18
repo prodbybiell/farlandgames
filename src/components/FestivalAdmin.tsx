@@ -1,3 +1,4 @@
+import { RouletteAdmin } from '@/components/RouletteAdmin';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { PartyPopper, Check, X, Pencil } from 'lucide-react';
@@ -48,6 +49,7 @@ export function FestivalAdmin() {
   const polls=useQuery({queryKey:['admin-polls'],queryFn:async()=>{const {data,error}=await supabase.from('festival_polls').select('*').order('created_at',{ascending:false});if(error)throw error;return data??[];}});
   const [pollId,setPollId]=useState<string|null>(null); const [title,setTitle]=useState('');const [options,setOptions]=useState('');const [published,setPublished]=useState(false);
   return <section className="space-y-6 border-b pb-6"><h2 className="flex items-center gap-2 text-xl font-bold"><PartyPopper/>Festas</h2>
+    <RouletteAdmin />
     <div className="grid gap-6 lg:grid-cols-2">{festivals.map(f=><FestivalSettings key={`${f.id}-${f.activation_id}-${f.ends_at}-${f.active}`} festival={f}/>)}</div>
     <details className="space-y-4"><summary className="cursor-pointer font-semibold">Pacotes de Farcoins</summary><div className="grid gap-5 lg:grid-cols-2">{packages.data?.map(p=><PackageEditor key={`${p.id}-${p.coins}-${p.price_cents}-${p.festival_coins}-${p.festival_price_cents}`} pkg={p}/>)}</div></details>
     <details className="space-y-4"><summary className="cursor-pointer font-semibold">Cinco desafios · aprovação pelo Admin</summary><div className="grid gap-5 lg:grid-cols-2">{challenges.data?.map(c=><ChallengeEditor key={`${c.id}-${c.title}-${c.description}-${c.game_id}`} challenge={c} games={games.data??[]}/>)}</div></details>

@@ -37,7 +37,7 @@ use the editor.
 - Site text overrides are plain strings keyed by translation key and language with admin-only writes; sharing them through PrefsProvider allows content changes without executable code.
 - Chat edits use an admin-checked RPC that preserves authorship and logs before/after text; ordinary users cannot update messages directly.
 - Game and embed players share GameIntro and honor each game's optional Play gate before loading or redirecting to gameplay, preserving purchase locks.
-- Publisher ads stay disabled until verified publisher setup and consent are ready; limit placements to one below the catalog or game content, never inside the player.
+- Use first-party ads below each catalog section/category and below game content, never inside the player; this keeps ads separate from gameplay.
 - Community content is admin-managed through RLS; UTC task rewards use atomic database claims after a server timestamp and minimum wait, preventing duplicate awards without implying gameplay telemetry.
 - Farcoin balances subscribe to owner-filtered changes with effect cleanup; this keeps the header and open chat synchronized without exposing other players' balances.
 - Queued content uses shared visibility fields and an admin-checked atomic publication function; this keeps catalog, news and tasks hidden until release.

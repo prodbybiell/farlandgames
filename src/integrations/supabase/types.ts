@@ -315,6 +315,28 @@ export type Database = {
         }
         Relationships: []
       }
+      farcoin_earnings: {
+        Row: {
+          amount: number
+          earned_at: string
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          earned_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          earned_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       farcoin_orders: {
         Row: {
           coins: number
@@ -394,6 +416,88 @@ export type Database = {
           sort_order?: number
         }
         Relationships: []
+      }
+      farpass_claims: {
+        Row: {
+          created_at: string
+          reward_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          reward_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          reward_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "farpass_claims_reward_id_fkey"
+            columns: ["reward_id"]
+            isOneToOne: false
+            referencedRelation: "farpass_rewards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      farpass_rewards: {
+        Row: {
+          banner_id: string | null
+          coins: number
+          game_id: string | null
+          id: string
+          kind: string
+          level: number
+          name: string
+          premium: boolean
+          published: boolean
+          season_month: string
+        }
+        ComputedFields: never
+        Insert: {
+          banner_id?: string | null
+          coins?: number
+          game_id?: string | null
+          id?: string
+          kind: string
+          level: number
+          name: string
+          premium?: boolean
+          published?: boolean
+          season_month?: string
+        }
+        Update: {
+          banner_id?: string | null
+          coins?: number
+          game_id?: string | null
+          id?: string
+          kind?: string
+          level?: number
+          name?: string
+          premium?: boolean
+          published?: boolean
+          season_month?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "farpass_rewards_banner_id_fkey"
+            columns: ["banner_id"]
+            isOneToOne: false
+            referencedRelation: "site_backgrounds"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "farpass_rewards_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "games"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       festival_challenges: {
         Row: {
@@ -905,6 +1009,53 @@ export type Database = {
         }
         Relationships: []
       }
+      membership_claims: {
+        Row: {
+          amount: number
+          claim_month: string
+          created_at: string
+          plan: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          claim_month: string
+          created_at?: string
+          plan: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          claim_month?: string
+          created_at?: string
+          plan?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      memberships: {
+        Row: {
+          cancelled_at: string | null
+          plan: string
+          purchased_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cancelled_at?: string | null
+          plan: string
+          purchased_at?: string
+          user_id: string
+        }
+        Update: {
+          cancelled_at?: string | null
+          plan?: string
+          purchased_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       moderation_logs: {
         Row: {
           action: string
@@ -1031,6 +1182,61 @@ export type Database = {
           },
         ]
       }
+      referral_codes: {
+        Row: {
+          code: string
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          code?: string
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      referrals: {
+        Row: {
+          confirmed_at: string | null
+          created_at: string
+          game_id: string | null
+          invitee_id: string
+          inviter_id: string
+          rewarded_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          confirmed_at?: string | null
+          created_at?: string
+          game_id?: string | null
+          invitee_id: string
+          inviter_id: string
+          rewarded_at?: string | null
+        }
+        Update: {
+          confirmed_at?: string | null
+          created_at?: string
+          game_id?: string | null
+          invitee_id?: string
+          inviter_id?: string
+          rewarded_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "referrals_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "games"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reward_codes: {
         Row: {
           active: boolean
@@ -1097,6 +1303,103 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      roulette_prizes: {
+        Row: {
+          banner_id: string | null
+          coins: number
+          created_at: string
+          game_id: string | null
+          id: string
+          kind: string
+          name: string
+          published: boolean
+          scope: string
+          weight: number
+        }
+        ComputedFields: never
+        Insert: {
+          banner_id?: string | null
+          coins?: number
+          created_at?: string
+          game_id?: string | null
+          id?: string
+          kind: string
+          name: string
+          published?: boolean
+          scope?: string
+          weight?: number
+        }
+        Update: {
+          banner_id?: string | null
+          coins?: number
+          created_at?: string
+          game_id?: string | null
+          id?: string
+          kind?: string
+          name?: string
+          published?: boolean
+          scope?: string
+          weight?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "roulette_prizes_banner_id_fkey"
+            columns: ["banner_id"]
+            isOneToOne: false
+            referencedRelation: "site_backgrounds"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "roulette_prizes_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "games"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      roulette_spins: {
+        Row: {
+          cost: number
+          created_at: string
+          id: string
+          kind: string
+          prize_id: string | null
+          prize_name: string
+          spin_day: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cost: number
+          created_at?: string
+          id?: string
+          kind: string
+          prize_id?: string | null
+          prize_name: string
+          spin_day?: string
+          user_id: string
+        }
+        Update: {
+          cost?: number
+          created_at?: string
+          id?: string
+          kind?: string
+          prize_id?: string | null
+          prize_name?: string
+          spin_day?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "roulette_spins_prize_id_fkey"
+            columns: ["prize_id"]
+            isOneToOne: false
+            referencedRelation: "roulette_prizes"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       simulation_bots: {
         Row: {
@@ -1629,9 +1932,17 @@ export type Database = {
         Args: { _ban_id: string; _note?: string }
         Returns: undefined
       }
+      buy_membership: { Args: { _plan: string }; Returns: undefined }
+      cancel_membership: { Args: { _plan: string }; Returns: undefined }
       cancel_or_decline_trade: {
         Args: { _trade_id: string }
         Returns: undefined
+      }
+      claim_farpass_reward: { Args: { _reward_id: string }; Returns: undefined }
+      claim_membership_reward: { Args: { _plan: string }; Returns: number }
+      claim_referral_rewards: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
       claim_task_reward: { Args: { _task_id: string }; Returns: number }
       consume_admin_ai_credit: {
@@ -1657,12 +1968,47 @@ export type Database = {
         }
         Returns: string
       }
+      current_roulette_scope: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      deliver_site_reward: {
+        Args: {
+          _banner: string
+          _coins: number
+          _game: string
+          _kind: string
+          _user: string
+        }
+        Returns: undefined
+      }
       festival_poll_results: {
         Args: { _poll_id: string }
         Returns: {
           option_index: number
           votes: number
         }[]
+      }
+      get_current_farpass_rewards: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          banner_id: string | null
+          coins: number
+          game_id: string | null
+          id: string
+          kind: string
+          level: number
+          name: string
+          premium: boolean
+          published: boolean
+          season_month: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "farpass_rewards"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       get_game_activity: {
         Args: Record<PropertyKey, never>
@@ -1710,6 +2056,25 @@ export type Database = {
           remaining: number
         }[]
       }
+      get_my_farpass: { Args: Record<PropertyKey, never>; Returns: Json }
+      get_my_referral_code: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      get_my_roulette_status: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      get_period_leaderboard: {
+        Args: { _country?: string; _metric: string; _period?: string }
+        Returns: {
+          country_code: string
+          rank: number
+          score: number
+          user_id: string
+          username: string
+        }[]
+      }
       get_profile_playtime: {
         Args: { _user_id: string }
         Returns: {
@@ -1754,12 +2119,39 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      get_public_membership_badges: {
+        Args: { _username: string }
+        Returns: {
+          plan: string
+        }[]
+      }
       get_public_roles: {
         Args: { _user_ids: string[] }
         Returns: {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }[]
+      }
+      get_roulette_options: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          banner_id: string | null
+          coins: number
+          created_at: string
+          game_id: string | null
+          id: string
+          kind: string
+          name: string
+          published: boolean
+          scope: string
+          weight: number
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "roulette_prizes"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       get_trade_inventory: { Args: { _username: string }; Returns: Json }
       get_user_verification: { Args: { _username: string }; Returns: boolean }
@@ -1851,6 +2243,7 @@ export type Database = {
         Returns: string
       }
       set_creator_support: { Args: { _creator_id: string }; Returns: undefined }
+      spin_roulette: { Args: Record<PropertyKey, never>; Returns: Json }
       start_play_session: { Args: { _game_id: string }; Returns: string }
       start_task_session: { Args: { _task_id: string }; Returns: string }
       submit_festival_challenge: {
