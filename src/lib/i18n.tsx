@@ -145,7 +145,9 @@ export const TEXT_KEYS = Object.keys(en) as TKey[];
 export const baseText = (lang: Lang, key: TKey): string => dicts[lang][key] ?? en[key];
 export const HUES = [285, 0, 25, 50, 90, 145, 175, 200, 230, 255, 320, 345];
 
-type Ctx = { lang: Lang; setLang: (l: Lang) => void; t: (k: TKey) => string; theme: "dark" | "light"; toggleTheme: () => void; hue: number; setHue: (h: number) => void };
+export type TParams = Record<string, string | number>;
+export function fillText(text: string, params?: TParams): string { return params ? text.replace(/\{(\w+)\}/g, (match, name: string) => name in params ? String(params[name]) : match) : text; }
+type Ctx = { lang: Lang; setLang: (l: Lang) => void; t: (k: string, params?: TParams) => string; theme: "dark" | "light"; toggleTheme: () => void; hue: number; setHue: (h: number) => void };
 const PrefsContext = createContext<Ctx | null>(null);
 
 export function PrefsProvider({ children }: { children: ReactNode }) {
@@ -167,7 +169,7 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
   }, [theme, lang]);
   const setLang = (l: Lang) => { setLangState(l); localStorage.setItem("fg-lang", l); };
   const toggleTheme = () => setTheme((p) => { const n = p === "dark" ? "light" : "dark"; localStorage.setItem("fg-theme", n); return n; });
-  return <PrefsContext.Provider value={{ lang, setLang, t: (k) => texts.data?.[`${lang}:${k}`] ?? baseText(lang, k), theme, toggleTheme, hue, setHue }}>{children}</PrefsContext.Provider>;
+  return <PrefsContext.Provider value={{ lang, setLang, t: (k, params) => fillText(texts.data?.[`${lang}:${k}`] ?? (k in en ? baseText(lang, k as TKey) : k), params), theme, toggleTheme, hue, setHue }}>{children}</PrefsContext.Provider>;
 }
 export function usePrefs() {
   const c = useContext(PrefsContext);
