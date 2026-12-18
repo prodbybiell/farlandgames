@@ -9,6 +9,7 @@ import { usePrefs, HUES } from '@/lib/i18n';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/integrations/supabase/client';
 import { hasMinRole } from '@/lib/roles';
+import { BackgroundImage } from './BackgroundImage';
 
 export function BackgroundPicker({ showWallpaper = true }: { showWallpaper?: boolean }) {
   const { t, hue, setHue } = usePrefs();
@@ -27,7 +28,7 @@ export function BackgroundPicker({ showWallpaper = true }: { showWallpaper?: boo
   const active = resolveBackground(visible, selected);
   const choose = (id: string) => { setSelected(id); localStorage.setItem('fg-background', id); };
   return <>
-    {showWallpaper && active && createPortal(<div className="site-wallpaper" aria-hidden="true"><img src={active.url} alt="" onError={() => choose('')} /></div>, document.body)}
+    {showWallpaper && active && createPortal(<div className="site-wallpaper" aria-hidden="true"><BackgroundImage path={active.image_path} alt="" onError={() => choose('')} /></div>, document.body)}
     <Dialog>
       <DialogTrigger asChild><Button variant="ghost" size="icon" className="h-8 w-8 shrink-0 sm:h-9 sm:w-9" aria-label={t('siteThemes')} title={t('siteThemes')}><Palette className="h-4 w-4 sm:h-5 sm:w-5" /></Button></DialogTrigger>
       <DialogContent className="max-h-[80vh] overflow-y-auto">
@@ -37,7 +38,7 @@ export function BackgroundPicker({ showWallpaper = true }: { showWallpaper?: boo
         <div className="grid grid-cols-2 gap-3">
           <Button variant={!active ? 'default' : 'outline'} className="h-28 whitespace-normal" onClick={() => choose('')}>{!active && <Check />}{t('defaultBackground')}</Button>
           {visible.map(bg => <Button key={bg.id} variant={active?.id === bg.id ? 'default' : 'outline'} className="h-auto min-w-0 flex-col overflow-hidden p-0" onClick={() => choose(bg.id)} aria-pressed={active?.id === bg.id}>
-            <img src={bg.url} alt="" loading="lazy" className="aspect-video w-full object-cover" />
+            <BackgroundImage path={bg.image_path} alt="" loading="lazy" className="aspect-video w-full object-cover" />
             <span className="flex w-full items-center justify-center gap-2 whitespace-normal break-words p-2">{active?.id === bg.id && <Check className="shrink-0" />}{bg.name}{bg.admin_only && ' · Admin'}{bg.creator_only && ` · Exclusivo · ${inventory.data?.find(item => item.banner_id === bg.id)?.quantity ?? 0} cópias`}</span>
           </Button>)}
         </div>

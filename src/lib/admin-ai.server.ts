@@ -10,6 +10,7 @@ import {
 } from "./admin-ai-types";
 import { buildAdminSiteSnapshot } from "./admin-ai-context.server";
 import { ADMIN_AI_TOOLS, executeAdminTool } from "./admin-ai-tools.server";
+import { clientMessageAsUser } from "./ai-message-validation";
 
 const MAX_TOOL_ROUNDS = 8;
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
@@ -84,10 +85,10 @@ function formatChatMessages(instructions: string, messages: AdminAiMessage[]): C
           )
           .join("\n")}]`
       : "";
-    formatted.push({
-      role: m.role === "assistant" ? "assistant" : "user",
+    formatted.push(clientMessageAsUser({
+      role: m.role,
       content: `${String(m.content ?? "").slice(0, 4000)}${attachNote}`,
-    });
+    }));
   }
   return formatted;
 }

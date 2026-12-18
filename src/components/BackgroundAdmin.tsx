@@ -9,6 +9,7 @@ import { Switch } from '@/components/ui/switch';
 import { supabase } from '@/integrations/supabase/client';
 import { backgroundOptions, type Background } from '@/lib/backgrounds';
 import { usePrefs } from '@/lib/i18n';
+import { BackgroundImage } from './BackgroundImage';
 
 export function BackgroundAdmin() {
   const { t } = usePrefs();
@@ -71,7 +72,7 @@ export function BackgroundAdmin() {
     {backgrounds.isError && <Button variant="outline" onClick={() => backgrounds.refetch()}>{t('retry')}</Button>}
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {backgrounds.data?.map(bg => <article key={bg.id} className="overflow-hidden rounded-lg border bg-card">
-        <img src={bg.url} alt={bg.name} loading="lazy" className="aspect-video w-full object-cover" />
+        <BackgroundImage path={bg.image_path} alt={bg.name} loading="lazy" className="aspect-video w-full object-cover" />
         <div className="space-y-3 p-3"><p className="break-words font-semibold">{bg.name}</p><div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2"><Switch id={`bg-${bg.id}`} checked={bg.published} disabled={busy} onCheckedChange={v => toggle(bg, v)} /><Label htmlFor={`bg-${bg.id}`}>{bg.published ? t('published') : t('hiddenDraft')}</Label></div>
           <div className="flex items-center gap-2"><Switch id={`bga-${bg.id}`} checked={bg.admin_only} disabled={busy} onCheckedChange={v => toggle(bg, v, 'admin_only')} /><Label htmlFor={`bga-${bg.id}`}>Só admins</Label></div>

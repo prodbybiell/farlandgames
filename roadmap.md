@@ -1,5 +1,12 @@
 # Roadmap
 
+## Segurança selecionada
+- [x] Validar histórico da IA sem aceitar mensagens do cliente como respostas autenticadas; testes passaram
+- [x] Retirar links partilháveis dos fundos restritos; testes de imagens locais, saída e negação anónima passaram
+- [x] Restringir detalhes de atribuição dos verificados, mantendo selos públicos; regras e acesso anónimo verificados
+- [ ] Autoatribuições administrativas, preços/recompensas e privacidade do histórico/inventário — aguarda confirmação das mudanças de comportamento
+- [ ] Leituras públicas intencionais (saldos, perfis, estilos de cargo, festas, fundos publicados e avatares) — aguarda aprovação dos falsos positivos críticos
+
 - [ ] Pesquisa de jogos, botão Adicionar jogo e links embed no Admin
 - [ ] Recuperação de palavra-passe com envio de email e definição de nova senha
 - [ ] Banners exclusivos no painel e seletor; várias cópias por inventário e nas trocas
