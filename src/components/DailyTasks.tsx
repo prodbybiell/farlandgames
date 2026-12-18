@@ -16,7 +16,7 @@ export function DailyTasks() {
   const [active, setActive] = useState<string | null>(null);
   const [started, setStarted] = useState<string | null>(null);
   const [now, setNow] = useState(Date.now());
-  useEffect(() => { if (!active) return; const timer = setInterval(() => setNow(Date.now()), 250); return () => clearInterval(timer); }, [active]);
+  useEffect(() => { if (!active) return; const timer = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(timer); }, [active]);
   useEffect(() => { const timer = setInterval(() => setDay(utcDay()), 30000); return () => clearInterval(timer); }, []);
   const tasks = useQuery({ queryKey: ['daily-tasks', day], queryFn: async () => {
     const { data, error } = await supabase.from('daily_tasks').select('*, games!inner(title,slug,published,is_paid,price)').eq('task_date', day).eq('pending_update', false).eq('games.published', true).order('created_at');
@@ -40,7 +40,7 @@ export function DailyTasks() {
       const done = !!completions.data?.some(c => c.task_id === task.id);
       return <article key={task.id} className="space-y-3 rounded-lg border bg-card p-4"><h3 className="break-words font-semibold">{task.title}</h3><p className="whitespace-pre-wrap break-words text-sm text-muted-foreground">{task.description}</p><p className="flex items-center gap-2 text-sm font-semibold"><Coins className="h-4 w-4 text-primary" />{task.reward_coins} Farcoins · {task.min_seconds}s</p><p className="text-sm">{task.games.title}</p><PaidGameBadge paid={task.games.is_paid} price={task.games.price} /><div className="flex flex-wrap items-center gap-2">{user ? <><Button variant="outline" size="sm" disabled={busy === task.id || completions.isPending || !canCompleteTask(task.task_date, done)} onClick={() => { setStarted(null); setActive(task.id); }}><Gamepad2 />{t('playGame')}</Button><Button size="sm" disabled variant={done ? 'secondary' : 'default'}><Check />{done ? t('claimed') : t('claimCoins')}</Button></> : <Button asChild size="sm"><Link to="/auth">{t('signInTasks')}</Link></Button>}</div></article>;
     })}</div>}
-    <Dialog open={!!selected} onOpenChange={open => { if (!open) { setActive(null); setStarted(null); } }}><DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-5xl overflow-y-auto rounded-lg"><DialogTitle>{selected?.games.title}</DialogTitle><DialogDescription>{selected?.title} · {selected?.reward_coins} Farcoins</DialogDescription>
+    <Dialog open={!!selected} onOpenChange={open => { if (!open) { setActive(null); setStarted(null); } }}><DialogContent className="max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-5xl touch-pan-y overflow-y-auto overscroll-contain rounded-lg"><DialogTitle>{selected?.games.title}</DialogTitle><DialogDescription>{selected?.title} · {selected?.reward_coins} Farcoins</DialogDescription>
       {selected && <><PaidGameBadge paid={selected.games.is_paid} price={selected.games.price} />{selected.games.is_paid && <p className="text-sm text-muted-foreground">{t('mustBuy')}</p>}
       {started ? <iframe title={selected.games.title} src={`/embed/${encodeURIComponent(selected.games.slug)}`} className="aspect-video w-full rounded-md border" allow="autoplay; fullscreen; gamepad" allowFullScreen /> : <Button disabled={busy === selected.id} onClick={async () => {
         setBusy(selected.id);

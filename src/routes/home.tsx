@@ -10,6 +10,7 @@ import { GameGrid } from "@/components/GameCard";
 import { AdvertisingPlacement } from '@/components/AdvertisingPlacement';
 import { DailyTasks } from '@/components/DailyTasks';
 import { FestivalHome } from '@/components/FestivalHome';
+import { Leaderboards } from '@/components/Leaderboards';
 
 export const Route = createFileRoute("/home")({
   validateSearch: (s: Record<string, unknown>): { q?: string | undefined; category?: string | undefined; section?: string | undefined } => ({
@@ -102,6 +103,7 @@ function Home() {
           </div>
         )}
       </section>
+      {!filtering && <Leaderboards />}
       {!filtering && filtered.length > 0 && <AdvertisingPlacement placement="home" />}
     </div>
   );

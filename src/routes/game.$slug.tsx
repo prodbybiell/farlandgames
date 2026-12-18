@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Maximize } from "lucide-react";
@@ -20,6 +20,7 @@ import { GameIntro } from '@/components/GameIntro';
 import { waitsForPlay } from '@/lib/game-presentation';
 import { detectDevice, isCompatible, gameTabTitle } from "@/lib/device-compatibility";
 import { FriendChat } from '@/components/FriendChat';
+import { GameWindowExit } from '@/components/GameWindowExit';
 
 export const Route = createFileRoute("/game/$slug")({
   head: () => ({
@@ -40,10 +41,10 @@ function PlayGame() {
   const { t } = usePrefs();
   const { user, ready } = useAuth();
   const qc = useQueryClient();
-  const frameWrap = useRef<HTMLDivElement>(null);
   const [device, setDevice] = useState<string | null>(null);
   useEffect(() => setDevice(detectDevice(navigator.userAgent,navigator.maxTouchPoints)), []);
   const [startedGameId, setStartedGameId] = useState<string | null>(null);
+  const [windowed, setWindowed] = useState(false);
 
   const game = useQuery({ queryKey: ["game", slug], queryFn: async () => (await supabase.from("games").select("*").eq("slug", slug).maybeSingle()).data });
   const g = game.data;
@@ -66,13 +67,30 @@ function PlayGame() {
 
   const compatible = !!g && !!device && isCompatible(g.compatible_devices,device);
   useEffect(() => {if(g) document.title=gameTabTitle(g.title,g.tab_title);},[g?.title,g?.tab_title]);
+  useEffect(() => setWindowed(false), [g?.id]);
+  useEffect(() => {
+    if (!windowed) return;
+    const bodyOverflow = document.body.style.overflow;
+    const rootOverflow = document.documentElement.style.overflow;
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') setWindowed(false); };
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+    document.documentElement.dataset["gameWindow"] = 'true';
+    window.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.body.style.overflow = bodyOverflow;
+      document.documentElement.style.overflow = rootOverflow;
+      delete document.documentElement.dataset["gameWindow"];
+      window.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [windowed]);
 
   if (game.isLoading) return <p className="text-muted-foreground">{t("loading")}</p>;
   if (!g) return <p className="text-lg">{t("notFound")}</p>;
 
   return (
     <div className="mx-auto max-w-5xl">
-      <div ref={frameWrap} className="aspect-video min-h-[280px] overflow-hidden rounded-xl bg-card ring-1 ring-border shadow-glow sm:min-h-0">
+      <div data-game-window={windowed ? 'true' : undefined} className={windowed ? 'fixed inset-0 z-[70] h-[100dvh] w-screen overflow-hidden bg-card' : 'aspect-video min-h-[280px] overflow-hidden rounded-xl bg-card ring-1 ring-border shadow-glow sm:min-h-0'}>
         {!device ? <p className="p-6">Verificando dispositivo…</p> : !compatible ? <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center"><h2 className="text-xl font-bold">Dispositivo incompatível</h2><p>Este jogo funciona em: {g.compatible_devices.join(", ")}. Dispositivo identificado: {device}.</p></div> : locked ? (
           <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
             <Lock className="h-10 w-10 text-primary" />
@@ -84,6 +102,7 @@ function PlayGame() {
           </div>
         ) : <iframe title={g.title} src={`/embed/${encodeURIComponent(g.slug)}`} className="h-full w-full border-0" allow="autoplay; fullscreen; gamepad" allowFullScreen />}
 
+        {windowed && <GameWindowExit title={g.title} thumbnailUrl={g.thumbnail_url} onExit={() => setWindowed(false)} />}
       </div>
       <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
         <div>
@@ -97,7 +116,7 @@ function PlayGame() {
         <div className="flex flex-wrap items-center gap-2">
           <FavoriteButton gameId={g.id} size="sm" />
           <FriendChat gameId={g.id} />
-          <Button disabled={locked || !compatible} onClick={() => frameWrap.current?.requestFullscreen()}><Maximize />{t("fullscreen")}</Button>
+          <Button disabled={locked || !compatible || windowed} onClick={() => setWindowed(true)}><Maximize />{t("fullscreen")}</Button>
         </div>
       </div>
       {g.description && <p className="mt-4 whitespace-pre-line text-muted-foreground">{g.description}</p>}

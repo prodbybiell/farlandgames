@@ -47,3 +47,15 @@ export function parseInventory(value: unknown): Inventory {
 }
 export function nextVote(current: number, chosen: 1 | -1): number { return current === chosen ? 0 : chosen; }
 export function canChooseGameSlug(role: string): boolean { return role === 'owner'; }
+
+export function expandBannerCopies(id: string, requested: number, available: number, otherSelected = 0): string[] {
+  const safeRequested = Number.isFinite(requested) ? Math.floor(requested) : 0;
+  const count = Math.max(0, Math.min(safeRequested, Math.floor(available), 10 - Math.max(0, Math.floor(otherSelected))));
+  return Array.from({ length: count }, () => id);
+}
+
+export function summarizeCopies(items: string[]): string[] {
+  const counts = new Map<string, number>();
+  for (const item of items) counts.set(item, (counts.get(item) ?? 0) + 1);
+  return [...counts].map(([item, count]) => count > 1 ? `${item} ×${count}` : item);
+}
