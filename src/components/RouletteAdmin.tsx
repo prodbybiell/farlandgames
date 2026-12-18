@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { toast } from 'sonner';
-const blank = { name: '', scope: 'normal', kind: 'coins', coins: 0, game_id: '', banner_id: '', weight: 50, published: false };
+const blank = { name: '', scope: 'normal', kind: 'coins', coins: 25, game_id: '', banner_id: '', weight: 50, published: false };
 export function RouletteAdmin() {
  const qc = useQueryClient(); const [form, setForm] = useState(blank); const [edit, setEdit] = useState<string | null>(null);
  const prizes = useQuery({ queryKey: ['admin-roulette'], queryFn: async () => { const { data, error } = await supabase.from('roulette_prizes').select('*').order('created_at'); if (error) throw error; return data; } });
@@ -16,7 +16,7 @@ export function RouletteAdmin() {
  const refresh = async () => { await qc.invalidateQueries({ queryKey: ['admin-roulette'] }); await qc.invalidateQueries({ queryKey: ['roulette-options'] }); };
  const save = useMutation({ mutationFn: async () => { const values = { ...form, coins: form.kind === 'coins' ? form.coins : 0, game_id: form.kind === 'game' ? form.game_id : null, banner_id: form.kind === 'banner' ? form.banner_id : null }; const { error } = edit ? await supabase.from('roulette_prizes').update(values).eq('id', edit) : await supabase.from('roulette_prizes').insert(values); if (error) throw new Error(error.message); }, onSuccess: async () => { await refresh(); setForm(blank); setEdit(null); toast.success('Prémio guardado.'); } });
  const toggle = useMutation({ mutationFn: async ({ id, published }: { id: string; published: boolean }) => { const { error } = await supabase.from('roulette_prizes').update({ published }).eq('id', id); if (error) throw new Error(error.message); }, onSuccess: refresh });
- return <details className="space-y-4 rounded-xl border bg-card p-4"><summary className="cursor-pointer text-lg font-bold">Roleta · prémios e chances da Festa do Henricaco</summary><p className="text-sm text-muted-foreground">Configure a roleta normal e a versão da festa. Use pesos 50/40/10 para Farcoins/banner/jogo; as chances são o peso dividido pelo total publicado e elegível. Sem prémios publicados, não há giros.</p>
+ return <details className="space-y-4 rounded-xl border bg-card p-4"><summary className="cursor-pointer text-lg font-bold">Roleta · prémios e chances da Festa do Henricaco</summary><p className="text-sm text-muted-foreground">Configure a roleta normal e a versão da festa. Configuração inicial: 25 Farcoins com peso 49, 300000 Farcoins com peso 1, banners com peso 40 e jogos com peso 10. Os pesos publicados devem somar 100; as restrições dos banners são preservadas e um giro só é permitido se todos os prémios forem elegíveis. Sem prémios publicados, não há giros.</p>
  <form className="grid gap-3 sm:grid-cols-2" onSubmit={e => { e.preventDefault(); save.mutate(); }}>
  <div><Label htmlFor="roulette-name">Nome do prémio</Label><Input id="roulette-name" required maxLength={120} value={form.name} onChange={e => setForm({ ...form, name: e.target.value })}/></div>
  <div><Label htmlFor="roulette-scope">Roleta</Label><select id="roulette-scope" className="h-10 w-full rounded-md border bg-background px-3" value={form.scope} onChange={e => setForm({ ...form, scope: e.target.value })}><option value="normal">Normal</option><option value="henricaco">Festa do Henricaco</option></select></div>

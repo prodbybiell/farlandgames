@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/lib/auth';
 import { rankingQuery, normalizeRankingPeriod, RANKING_PERIODS, type RankingPeriod } from '@/lib/rankings';
@@ -15,11 +15,11 @@ export function Leaderboards({ period: rawPeriod, regional = false, onChange }: 
  <div className="flex flex-wrap gap-2" aria-label="Região do ranking"><Button variant={!regional ? 'default' : 'outline'} onClick={() => onChange({ period })}>Mundial</Button><Button variant={regional ? 'default' : 'outline'} onClick={() => onChange({ period, region: 'country' })}>Regional · meu país</Button></div>
  <div className="flex flex-wrap gap-2" aria-label="Período do ranking">{RANKING_PERIODS.map(value => <Button key={value} variant={period === value ? 'default' : 'outline'} onClick={() => onChange({ period: value, ...(regional ? { region: 'country' } : {}) })}>{({ all: 'Todos os tempos', daily: 'Diário', weekly: 'Semanal', monthly: 'Mensal' })[value]}</Button>)}</div>
  {period !== 'all' && <p className="rounded-xl border bg-card p-4 text-sm text-muted-foreground">Períodos de calendário UTC. Farcoins conta os ganhos registados a partir da ativação destes rankings, não o saldo total nem um histórico inventado.</p>}
- {regional && country.isPending && user ? <p>Carregando país…</p> : regional && !country.data ? <p>Escolha o país nas <Link to="/settings" className="text-primary underline">definições da conta</Link> para ver o ranking regional.</p> : <div className="grid gap-4 lg:grid-cols-3">{(['farcoins', 'games', 'achievements'] as const).map(metric => <Ranking key={metric} metric={metric} country={regional ? country.data ?? null : null} period={period} />)}</div>}
+ {regional && country.isPending && user ? <p>Carregando país…</p> : regional && !country.data ? <p>Escolha o país nas <Link to="/settings" className="text-primary underline">definições da conta</Link> para ver o ranking regional.</p> : <div className="grid gap-4 lg:grid-cols-3">{(['farcoins', 'games', 'achievements'] as const).map(metric => <Suspense key={metric} fallback={<p>A carregar ranking…</p>}><Ranking metric={metric} country={regional ? country.data ?? null : null} period={period} /></Suspense>)}</div>}
  </section>;
 }
 function Ranking({ metric, country, period }: { metric: 'farcoins' | 'games' | 'achievements'; country: string | null; period: RankingPeriod }) {
- const query = useQuery(rankingQuery(metric, country, period));
+ const query = useSuspenseQuery(rankingQuery(metric, country, period));
  return <article className="rounded-xl border bg-card p-4"><h2 className="mb-3 text-lg font-bold">{({ farcoins: period === 'all' ? 'Farcoins' : 'Farcoins ganhos', games: 'Jogos comprados', achievements: 'Conquistas' })[metric]}{country && ` · ${country}`}</h2>{metric === 'farcoins' && <p className="mb-3 text-xs text-muted-foreground">Owners não incluídos</p>}{query.isPending ? <p>Carregando…</p> : query.isError ? <p role="alert">Não foi possível carregar. <Button variant="outline" onClick={() => void query.refetch()}>Tentar novamente</Button></p> : <><ol className="max-h-[65vh] space-y-2 overflow-y-auto">{query.data?.map(row => <li key={row.user_id} className="grid grid-cols-[3rem_minmax(0,1fr)_auto] gap-2 border-b py-2"><span>#{row.rank}</span><Link to="/profile/$username" params={{ username: row.username }} className="truncate text-primary">{row.username}</Link><strong>{row.score.toLocaleString()}</strong></li>)}</ol>{!query.data?.length && <p className="text-sm text-muted-foreground">Sem resultados neste período.</p>}</>}</article>;
 }
 export function CountrySettings(){

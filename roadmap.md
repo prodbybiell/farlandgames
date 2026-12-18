@@ -23,10 +23,13 @@
 - [ ] Janela cheia na mesma página, scroll bloqueado, ESC e pílula arrastável na esquerda
 
 ## Pedido atual
-- [ ] Rankings numa aba própria, mundial/regional e por dia/semana/mês
-- [ ] Anúncios abaixo de cada categoria/secção; mais dez categorias
-- [ ] Botão de jogo aleatório
-- [ ] Roleta diária, giros extra de 25 FC e prémios/chances da Festa no Admin
-- [ ] VIP/Premium e Farpass — aguarda preços, renovação e progressão
-- [ ] Convites premiados — aguarda condição de validação
-- [ ] Selos PREMIUM com diamante e VIP com coroa ao lado do cargo
+- [x] Rankings numa aba própria, mundial/regional e por dia/semana/mês
+- [x] Anúncios abaixo de cada categoria/secção; mais dez categorias
+- [x] Botão de jogo aleatório
+- [x] Roleta diária, giros extra de 25 FC e prémios/chances da Festa no Admin
+- [x] VIP 6000 FC e Premium 3000 FC, compra única, recompensas mensais e cancelamento
+- [x] Farpass mensal por tarefas, duas faixas e configuração de recompensas no Admin
+- [x] Convites por nova conta confirmada; jogo aleatório +1000 FC, sem duplicação
+- [x] Selos PREMIUM com diamante e VIP com coroa ao lado do cargo
+- [ ] Publicar prémios da roleta — aguarda escolha de banners/jogos no Admin e total de pesos 100
+- [ ] Publicar recompensas mensais do Farpass — aguarda conteúdo definido no Admin

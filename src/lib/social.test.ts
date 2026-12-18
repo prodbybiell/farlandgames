@@ -12,7 +12,7 @@ describe('requested social rules', () => {
     expect(nextVote(-1, -1)).toBe(0);
   });
   it('keeps games and banners in the correct trade inventory', () => {
-    expect(parseInventory({ user_id: 'p', username: 'Player', games: [{ id: 'g', title: 'Game' }], banners: [{ id: 'b', name: 'Banner' }] })).toEqual({ user_id: 'p', username: 'Player', games: [{ id: 'g', title: 'Game' }], banners: [{ id: 'b', name: 'Banner' }] });
+    expect(parseInventory({ user_id: 'p', username: 'Player', games: [{ id: 'g', title: 'Game' }], banners: [{ id: 'b', name: 'Banner' }] })).toEqual({ user_id: 'p', username: 'Player', games: [{ id: 'g', title: 'Game' }], banners: [{ id: 'b', name: 'Banner', quantity: 1 }] });
     expect(() => parseInventory(null)).toThrow();
   });
 });
