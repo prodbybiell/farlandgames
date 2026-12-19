@@ -930,21 +930,34 @@ export type Database = {
       games: {
         Row: {
           author_name: string
+          categories: string[]
           category: string
           compatible_devices: string[]
+          controls: NonNullable<Json>
           created_at: string
           created_by: string | null
           description: string
+          developer: string
+          difficulty: string
+          engine: string | null
+          game_modes: string
+          how_to_play: string
           id: string
           intro_background_url: string | null
           is_paid: boolean
+          mobile_support: boolean
+          multiplayer: boolean
+          orientation: string
           pending_update: boolean
           player_count: number
           plays: number
           preview_video_url: string | null
           price: number | null
+          pro_tips: string
           published: boolean
+          publisher: string
           redirect_url: string | null
+          release_year: number | null
           show_play_button: boolean
           slug: string
           source_type: string
@@ -957,21 +970,34 @@ export type Database = {
         ComputedFields: never
         Insert: {
           author_name?: string
+          categories?: string[]
           category?: string
           compatible_devices?: string[]
+          controls?: NonNullable<Json>
           created_at?: string
           created_by?: string | null
           description?: string
+          developer?: string
+          difficulty?: string
+          engine?: string | null
+          game_modes?: string
+          how_to_play?: string
           id?: string
           intro_background_url?: string | null
           is_paid?: boolean
+          mobile_support?: boolean
+          multiplayer?: boolean
+          orientation?: string
           pending_update?: boolean
           player_count?: number
           plays?: number
           preview_video_url?: string | null
           price?: number | null
+          pro_tips?: string
           published?: boolean
+          publisher?: string
           redirect_url?: string | null
+          release_year?: number | null
           show_play_button?: boolean
           slug: string
           source_type?: string
@@ -983,21 +1009,34 @@ export type Database = {
         }
         Update: {
           author_name?: string
+          categories?: string[]
           category?: string
           compatible_devices?: string[]
+          controls?: NonNullable<Json>
           created_at?: string
           created_by?: string | null
           description?: string
+          developer?: string
+          difficulty?: string
+          engine?: string | null
+          game_modes?: string
+          how_to_play?: string
           id?: string
           intro_background_url?: string | null
           is_paid?: boolean
+          mobile_support?: boolean
+          multiplayer?: boolean
+          orientation?: string
           pending_update?: boolean
           player_count?: number
           plays?: number
           preview_video_url?: string | null
           price?: number | null
+          pro_tips?: string
           published?: boolean
+          publisher?: string
           redirect_url?: string | null
+          release_year?: number | null
           show_play_button?: boolean
           slug?: string
           source_type?: string
@@ -2088,21 +2127,34 @@ export type Database = {
         Args: { _user_id: string }
         Returns: {
           author_name: string
+          categories: string[]
           category: string
           compatible_devices: string[]
+          controls: NonNullable<Json>
           created_at: string
           created_by: string | null
           description: string
+          developer: string
+          difficulty: string
+          engine: string | null
+          game_modes: string
+          how_to_play: string
           id: string
           intro_background_url: string | null
           is_paid: boolean
+          mobile_support: boolean
+          multiplayer: boolean
+          orientation: string
           pending_update: boolean
           player_count: number
           plays: number
           preview_video_url: string | null
           price: number | null
+          pro_tips: string
           published: boolean
+          publisher: string
           redirect_url: string | null
+          release_year: number | null
           show_play_button: boolean
           slug: string
           source_type: string

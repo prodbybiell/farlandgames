@@ -47,3 +47,11 @@
 - [x] Selos PREMIUM com diamante e VIP com coroa ao lado do cargo
 - [ ] Publicar prémios da roleta — aguarda escolha de banners/jogos no Admin e total de pesos 100
 - [ ] Publicar recompensas mensais do Farpass — aguarda conteúdo definido no Admin
+
+## Página dos jogos e categorias (19 dez)
+- [ ] Cadastro: orientação, até 10 categorias, motor obrigatório, upload de pasta, informações do jogo
+- [ ] Página do jogo: About, Game info, How to Play, Controls, Pro Tips, You might like it
+- [ ] Cartões: sem visitas/playing (playing só em Popular), likes compactos (1K, 1.2K)
+- [ ] Links /en/g e /br/g conforme idioma do dispositivo (home e jogos; pergunta ficou sem resposta)
+- [ ] Categorias sem ícones, mais 200 e com pesquisa
+- [ ] Pesquisar não salta para o topo; Editar jogo vai para o formulário

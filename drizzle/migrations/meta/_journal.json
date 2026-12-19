@@ -183,6 +183,13 @@
       "when": 1797597526541,
       "tag": "0025_restrict_verification_assignment_details",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1797642211926,
+      "tag": "0026_game_details_orientation_engine_folder",
+      "breakpoints": true
     }
   ]
 }
