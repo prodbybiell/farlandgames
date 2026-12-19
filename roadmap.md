@@ -49,9 +49,9 @@
 - [ ] Publicar recompensas mensais do Farpass — aguarda conteúdo definido no Admin
 
 ## Página dos jogos e categorias (19 dez)
-- [ ] Cadastro: orientação, até 10 categorias, motor obrigatório, upload de pasta, informações do jogo
+- [ ] Cadastro: orientação, até 10 categorias, motor obrigatório, upload de pasta, informações do jogo — base de dados pronta, falta o formulário no Admin
 - [ ] Página do jogo: About, Game info, How to Play, Controls, Pro Tips, You might like it
 - [ ] Cartões: sem visitas/playing (playing só em Popular), likes compactos (1K, 1.2K)
 - [ ] Links /en/g e /br/g conforme idioma do dispositivo (home e jogos; pergunta ficou sem resposta)
-- [ ] Categorias sem ícones, mais 200 e com pesquisa
+- [ ] Categorias sem ícones, mais 200 e com pesquisa — lista criada (src/lib/category-list.ts), falta ligá-la ao site
 - [ ] Pesquisar não salta para o topo; Editar jogo vai para o formulário
