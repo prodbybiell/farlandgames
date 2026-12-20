@@ -97,7 +97,7 @@ function Developers() {
           <div><Label htmlFor="title">{t('title')}</Label><Input id="title" required maxLength={160} value={form.title} onChange={(event) => set('title', event.target.value)} /></div>
         </div>
         <div><Label htmlFor="description">{t('description')}</Label><Textarea id="description" rows={4} value={form.description} onChange={(event) => set('description', event.target.value)} /></div>
-        <GameDetailsFields idPrefix="developer-game" value={form} onChange={setForm} />
+        <GameDetailsFields idPrefix="developer-game" value={form} onChange={(details) => setForm((current) => ({ ...current, ...details }))} />
         <div className="space-y-2">
           <Label htmlFor="cover">{t('thumbnail')}</Label>
           <Tabs value={thumbMode} onValueChange={setThumbMode}><TabsList><TabsTrigger value="url">{t('imageUrl')}</TabsTrigger><TabsTrigger value="file">{t('uploadFile')}</TabsTrigger></TabsList></Tabs>

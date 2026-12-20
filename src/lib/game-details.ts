@@ -29,8 +29,9 @@ export const blankGameDetails: GameDetailsForm = {
   how_to_play: '', controls: [], pro_tips: '',
 };
 
-type GameDetailsRecord = Omit<GameDetailsForm, 'release_year' | 'controls'> & {
+type GameDetailsRecord = Omit<GameDetailsForm, 'release_year' | 'controls' | 'engine'> & {
   category: string;
+  engine: string | null;
   release_year: number | null;
   controls: Json;
 };
@@ -50,7 +51,7 @@ export function gameDetailsFormFromRow(row: GameDetailsRecord): GameDetailsForm 
   return {
     orientation: GAME_ORIENTATIONS.includes(row.orientation as (typeof GAME_ORIENTATIONS)[number]) ? row.orientation : 'both',
     categories: normalizeGameCategories(row.categories.length ? row.categories : [row.category]),
-    engine: row.engine,
+    engine: row.engine ?? '',
     developer: row.developer,
     publisher: row.publisher,
     release_year: row.release_year === null ? '' : String(row.release_year),
@@ -89,7 +90,7 @@ export function gameDetailsRow(form: GameDetailsForm) {
     difficulty: form.difficulty.trim(),
     game_modes: form.game_modes.trim(),
     how_to_play: form.how_to_play.trim(),
-    controls: controls as unknown as Json,
+    controls: controls as unknown as NonNullable<Json>,
     pro_tips: form.pro_tips.trim(),
   };
 }

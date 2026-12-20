@@ -233,7 +233,7 @@ function Admin() {
         <fieldset className="space-y-3"><legend className="text-sm font-medium">Compatibilidade do jogo</legend><div className="flex flex-wrap gap-4">{GAME_DEVICES.map(device => <Label key={device} className="flex items-center gap-2"><Checkbox checked={form.compatible_devices.includes(device)} onCheckedChange={checked => set('compatible_devices', checked ? [...form.compatible_devices, device] : form.compatible_devices.filter(d => d !== device))} />{device}</Label>)}</div><p className="text-xs text-muted-foreground">Marque apenas os dispositivos testados. Esta indicação não adapta o jogo automaticamente.</p></fieldset>
         <div className="space-y-1"><Label htmlFor="admin-author">{t('authorName')}</Label><Input id="admin-author" required maxLength={80} value={form.author_name} onChange={e => set('author_name', e.target.value)} /></div>
         <div className="space-y-1"><Label htmlFor="admin-description">{t("description")}</Label><Textarea id="admin-description" rows={4} value={form.description} onChange={(e) => set("description", e.target.value)} /></div>
-        <GameDetailsFields idPrefix="admin-game" value={form} onChange={setForm} />
+        <GameDetailsFields idPrefix="admin-game" value={form} onChange={(details) => setForm((current) => ({ ...current, ...details }))} />
 
         <div className="space-y-2">
           <Label>{t("thumbnail")}</Label>

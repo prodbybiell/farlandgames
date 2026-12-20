@@ -42,6 +42,8 @@ const makeGame = (id: string, overrides: Partial<Game> = {}): Game => ({
   how_to_play: '',
   controls: [],
   pro_tips: '',
+  folder_path: null,
+  folder_entry: null,
   ...overrides,
 });
 
