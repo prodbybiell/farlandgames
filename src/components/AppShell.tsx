@@ -49,12 +49,12 @@ export function AppShell({ children }: { children: ReactNode }) {
           <img
             src="/mascote.png"
             alt="Mascote FarlandGames"
-            className="h-8 w-8 rounded-md object-contain sm:h-9 sm:w-9"
+            className="h-9 w-9 rounded-md object-contain sm:h-11 sm:w-11"
           />
           <img
             src="/farlandgamesname.png"
             alt="FarlandGames"
-            className="h-7 w-auto max-w-24 object-contain sm:h-8 sm:max-w-none"
+            className="h-9 w-auto max-w-36 object-contain sm:h-12 sm:max-w-none"
           />
         </Link>
         <div className="app-header-secondary contents"><CommunityHeader /></div>
@@ -138,7 +138,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <img
                 src="/farlandgamesname.png"
                 alt="FarlandGames"
-                className="h-8 w-auto object-contain"
+                className="h-11 w-auto object-contain"
               />
             </div>
             <div className="max-w-md">
