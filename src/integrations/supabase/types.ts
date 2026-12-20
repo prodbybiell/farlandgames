@@ -843,11 +843,26 @@ export type Database = {
       game_submissions: {
         Row: {
           author_name: string
+          categories: string[]
           category: string
+          controls: NonNullable<Json>
           created_at: string
           description: string
+          developer: string
+          difficulty: string
+          engine: string | null
+          folder_entry: string | null
+          folder_path: string | null
           game_id: string | null
+          game_modes: string
+          how_to_play: string
           id: string
+          mobile_support: boolean
+          multiplayer: boolean
+          orientation: string
+          pro_tips: string
+          publisher: string
+          release_year: number | null
           source_type: string
           source_url: string
           status: string
@@ -859,11 +874,26 @@ export type Database = {
         ComputedFields: never
         Insert: {
           author_name: string
+          categories?: string[]
           category?: string
+          controls?: NonNullable<Json>
           created_at?: string
           description?: string
+          developer?: string
+          difficulty?: string
+          engine?: string | null
+          folder_entry?: string | null
+          folder_path?: string | null
           game_id?: string | null
+          game_modes?: string
+          how_to_play?: string
           id?: string
+          mobile_support?: boolean
+          multiplayer?: boolean
+          orientation?: string
+          pro_tips?: string
+          publisher?: string
+          release_year?: number | null
           source_type?: string
           source_url: string
           status?: string
@@ -874,11 +904,26 @@ export type Database = {
         }
         Update: {
           author_name?: string
+          categories?: string[]
           category?: string
+          controls?: NonNullable<Json>
           created_at?: string
           description?: string
+          developer?: string
+          difficulty?: string
+          engine?: string | null
+          folder_entry?: string | null
+          folder_path?: string | null
           game_id?: string | null
+          game_modes?: string
+          how_to_play?: string
           id?: string
+          mobile_support?: boolean
+          multiplayer?: boolean
+          orientation?: string
+          pro_tips?: string
+          publisher?: string
+          release_year?: number | null
           source_type?: string
           source_url?: string
           status?: string
@@ -940,6 +985,8 @@ export type Database = {
           developer: string
           difficulty: string
           engine: string | null
+          folder_entry: string | null
+          folder_path: string | null
           game_modes: string
           how_to_play: string
           id: string
@@ -980,6 +1027,8 @@ export type Database = {
           developer?: string
           difficulty?: string
           engine?: string | null
+          folder_entry?: string | null
+          folder_path?: string | null
           game_modes?: string
           how_to_play?: string
           id?: string
@@ -1019,6 +1068,8 @@ export type Database = {
           developer?: string
           difficulty?: string
           engine?: string | null
+          folder_entry?: string | null
+          folder_path?: string | null
           game_modes?: string
           how_to_play?: string
           id?: string
@@ -2137,6 +2188,8 @@ export type Database = {
           developer: string
           difficulty: string
           engine: string | null
+          folder_entry: string | null
+          folder_path: string | null
           game_modes: string
           how_to_play: string
           id: string

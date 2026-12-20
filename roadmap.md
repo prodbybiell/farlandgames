@@ -55,3 +55,6 @@
 - [ ] Links /en/g e /br/g conforme idioma do dispositivo (home e jogos; pergunta ficou sem resposta)
 - [ ] Categorias sem ícones, mais 200 e com pesquisa — lista criada (src/lib/category-list.ts), falta ligá-la ao site
 - [ ] Pesquisar não salta para o topo; Editar jogo vai para o formulário
+
+## GitHub (20 dez)
+- [ ] Explicar e configurar o que pode sincronizar: código no GitHub; jogos, banners, tarefas, conquistas e contas permanecem protegidos no Lovable Cloud

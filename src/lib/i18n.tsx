@@ -63,6 +63,11 @@ const en = {
   orContinueWith: "or with email", socialAuthFailed: "Could not complete sign-in. Try again.",
   adminAi: "Admin AI", adminAiIntro: "Ask to inspect or change any site data, or attach images, HTML games, or MP4 trailers to upload and publish.",
   adminAiPlaceholder: "Ask the Admin AI to read or update the site...", adminAiStop: "Stop", adminAiClear: "Clear",
+  gameOrientation: 'Screen orientation', orientation_both: 'Landscape and portrait', orientation_landscape: 'Landscape', orientation_portrait: 'Portrait',
+  gameEngine: 'Game engine', selectGameEngine: 'Choose the engine', gameCategories: 'Categories (up to 10)', removeCategory: 'Remove category', searchCategories: 'Search categories...', noCategoriesFound: 'No categories found.',
+  gameInfo: 'Game info', developer: 'Developer', publisher: 'Publisher', releaseYear: 'Release year', multiplayer: 'Multiplayer', mobileSupport: 'Mobile support', difficulty: 'Difficulty', gameModes: 'Game modes', howToPlay: 'How to Play', controls: 'Controls', controlInput: 'Key / command', controlAction: 'Action', removeControl: 'Remove control', addControl: 'Add control', proTips: 'Pro Tips',
+  gameFolder: 'Complete game folder', chooseGameFolder: 'Choose a folder with HTML, Build and other game files', folderFilesSelected: '{count} files selected.', existingFolderKept: 'The current folder will be kept unless you choose another one.', folderUploadError: 'Could not use this folder.', folderUploadHint: 'The folder must contain index.html at its root, with up to 500 files and 500 MB in total.',
+  aboutGame: 'About {title}', youMightLike: 'You might like it', platform: 'Platform', browserApp: 'Browser / FarlandGames App', yes: 'Yes', no: 'No',
 };
 const pt: typeof en = {
   siteTexts: 'Textos do site', textField: 'Texto a alterar', textContent: 'Conteúdo do texto', restoreText: 'Restaurar padrão', showPlayButton: 'Mostrar Play antes de iniciar', previewVideo: 'URL do vídeo de apresentação (opcional)', editedMessage: 'editada', composeChat: 'Escrever no chat', chatChannel: 'Destino da mensagem', globalChat: 'Chat geral',
@@ -126,6 +131,11 @@ const pt: typeof en = {
   orContinueWith: "ou com e-mail", socialAuthFailed: "Não foi possível concluir o login. Tente novamente.",
   adminAi: "IA Admin", adminAiIntro: "Peça para consultar ou alterar qualquer dado do site, ou anexe imagens, jogos HTML ou trailers MP4 para enviar e publicar.",
   adminAiPlaceholder: "Peça à IA Admin para consultar ou alterar o site...", adminAiStop: "Parar", adminAiClear: "Limpar",
+  gameOrientation: 'Orientação do ecrã', orientation_both: 'Horizontal e vertical', orientation_landscape: 'Horizontal', orientation_portrait: 'Vertical',
+  gameEngine: 'Motor do jogo', selectGameEngine: 'Escolha o motor', gameCategories: 'Categorias (até 10)', removeCategory: 'Remover categoria', searchCategories: 'Pesquisar categorias...', noCategoriesFound: 'Nenhuma categoria encontrada.',
+  gameInfo: 'Informações do jogo', developer: 'Developer', publisher: 'Publisher', releaseYear: 'Ano de lançamento', multiplayer: 'Multijogador', mobileSupport: 'Suporte para telemóvel', difficulty: 'Dificuldade', gameModes: 'Modos de jogo', howToPlay: 'Como jogar', controls: 'Controlos', controlInput: 'Tecla / comando', controlAction: 'Ação', removeControl: 'Remover controlo', addControl: 'Adicionar controlo', proTips: 'Dicas profissionais',
+  gameFolder: 'Pasta completa do jogo', chooseGameFolder: 'Escolha uma pasta com HTML, Build e os outros ficheiros do jogo', folderFilesSelected: '{count} ficheiros selecionados.', existingFolderKept: 'A pasta atual será mantida, a menos que escolha outra.', folderUploadError: 'Não foi possível usar esta pasta.', folderUploadHint: 'A pasta deve conter index.html na raiz, com no máximo 500 ficheiros e 500 MB no total.',
+  aboutGame: 'Sobre {title}', youMightLike: 'Também pode gostar', platform: 'Plataforma', browserApp: 'Navegador / App FarlandGames', yes: 'Sim', no: 'Não',
 };
 
 const chatKeys = ['home','recent','categories','search','login','logout','chat','noMessages','chatName','chatMessage','sendMessage','signInChat','siteThemes','defaultBackground','themeColor','language','play','loading','retry','allGames','news','dailyTasks'] as const;

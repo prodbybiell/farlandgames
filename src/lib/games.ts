@@ -1,10 +1,12 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
-import type { TKey } from "./i18n";
+import { EXTRA_CATEGORIES, EXTRA_CATEGORY_NAMES } from './category-list';
 
 export type Game = Tables<"games">;
-export const CATEGORIES = ["action", "adventure", "puzzle", "racing", "sports", "shooting", "casual", "multiplayer", "io", "arcade", "strategy", "simulation", "platformer", "horror", "survival", "clicker", "board", "music"] as const;
-export const catKey = (c: string) => `cat_${c}` as TKey;
+const CORE_CATEGORIES = ["action", "adventure", "puzzle", "racing", "sports", "shooting", "casual", "multiplayer", "io", "arcade", "strategy", "simulation", "platformer", "horror", "survival", "clicker", "board", "music"];
+export const CATEGORIES: readonly string[] = [...CORE_CATEGORIES, ...EXTRA_CATEGORIES.map((category) => category.slug)];
+export const catKey = (c: string) => EXTRA_CATEGORY_NAMES[c] ?? `cat_${c}`;
+export const gameCategories = (game: Pick<Game, 'category' | 'categories'>) => game.categories.length ? game.categories : [game.category];
 
 const LS = "fg-recent";
 export const MAX_RECENT = 10;

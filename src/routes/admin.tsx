@@ -34,6 +34,10 @@ import { AdminAiChat } from '@/components/AdminAiChat';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Checkbox } from '@/components/ui/checkbox';
 import { GAME_DEVICES, extractEmbedUrl, gameEmbedUrl, gameHtmlUrl, normalizeDevices } from '@/lib/game-links';
+import { GameDetailsFields } from '@/components/GameDetailsFields';
+import { blankGameDetails, gameDetailsFormFromRow, gameDetailsRow } from '@/lib/game-details';
+import { GameFolderPicker } from '@/components/GameFolderPicker';
+import { uploadGameFolder } from '@/lib/game-folder';
 
 type AdminTab = "catalog" | "users" | "chat" | "bans" | "logs" | "roles" | "ai";
 const VALID_TABS: AdminTab[] = ["catalog", "users", "chat", "bans", "logs", "roles", "ai"];
@@ -74,11 +78,11 @@ async function upload(file: File, folder: string, contentType?: string) {
   return data.signedUrl;
 }
 
-const blank = { tab_title: "", title: "", slug: "", compatible_devices: [] as string[], author_name: "FarlandGames", description: "", category: "action", thumbnail_url: "", source_type: "url", source_url: "", redirect_url: "", published: true, pending_update: false, is_paid: false, price: "", show_play_button: true, preview_video_url: "", intro_background_url: "" };
+const blank = { tab_title: "", title: "", slug: "", compatible_devices: [] as string[], author_name: "FarlandGames", description: "", ...blankGameDetails, thumbnail_url: "", source_type: "url", source_url: "", folder_path: null as string | null, folder_entry: null as string | null, redirect_url: "", published: true, pending_update: false, is_paid: false, price: "", show_play_button: true, preview_video_url: "", intro_background_url: "" };
 
 function Admin() {
   const { t } = usePrefs();
-  const { isAdmin, isOwner } = useAuth();
+  const { user, isAdmin, isOwner } = useAuth();
   const navigate = Route.useNavigate();
   const { tab, q = '', siteQ = '', page = 1 } = Route.useSearch();
   const currentPage = Math.max(1, Math.floor(page));
@@ -95,6 +99,7 @@ function Admin() {
   const [thumbMode, setThumbMode] = useState<"file" | "url">("file");
   const [thumbFile, setThumbFile] = useState<File | null>(null);
   const [htmlFile, setHtmlFile] = useState<File | null>(null);
+  const [folderFiles, setFolderFiles] = useState<File[]>([]);
   const [videoFile, setVideoFile] = useState<File | null>(null);
   const [introFile, setIntroFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
@@ -117,19 +122,25 @@ function Admin() {
   }});
 
   const set = <K extends keyof typeof blank>(k: K, v: (typeof blank)[K]) => setForm((f) => ({ ...f, [k]: v }));
-  const reset = () => { setForm(blank); setEditId(null); setThumbFile(null); setHtmlFile(null); setVideoFile(null); setIntroFile(null); };
+  const reset = () => { setForm(blank); setEditId(null); setThumbFile(null); setHtmlFile(null); setFolderFiles([]); setVideoFile(null); setIntroFile(null); };
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
     try {
       const { slug: chosenSlug, ...fields } = form;
-      const row = { ...fields, compatible_devices: normalizeDevices(form.compatible_devices), price: form.is_paid && form.price !== "" ? Number(form.price) : null, thumbnail_url: form.thumbnail_url || null, redirect_url: form.redirect_url.trim() || null, preview_video_url: form.preview_video_url.trim() || null, intro_background_url: form.intro_background_url.trim() || null, ...(!editId || isOwner ? { slug: slugify(chosenSlug || form.title) } : {}) };
+      const row = { ...fields, ...gameDetailsRow(form), compatible_devices: normalizeDevices(form.compatible_devices), price: form.is_paid && form.price !== "" ? Number(form.price) : null, thumbnail_url: form.thumbnail_url || null, redirect_url: form.redirect_url.trim() || null, preview_video_url: form.preview_video_url.trim() || null, intro_background_url: form.intro_background_url.trim() || null, ...(!editId || isOwner ? { slug: slugify(chosenSlug || form.title) } : {}) };
       if (thumbMode === "file" && thumbFile) row.thumbnail_url = await upload(thumbFile, "thumbs");
       if (videoFile) row.preview_video_url = await upload(videoFile, "videos", "video/mp4");
       if (introFile) row.intro_background_url = await upload(introFile, "thumbs");
       if (form.source_type === "html" && htmlFile) row.source_url = await upload(htmlFile, "html", "text/html");
-      if (!row.source_url) throw new Error(form.source_type === "html" ? t("htmlFile") : t("gameUrl"));
+      if (form.source_type === 'folder' && folderFiles.length) {
+        if (!user) throw new Error(t('login'));
+        const folder = await uploadGameFolder(folderFiles, user.id);
+        row.folder_path = folder.folderPath; row.folder_entry = folder.entry; row.source_url = folder.sourceUrl;
+      }
+      if (form.source_type !== 'folder') { row.folder_path = null; row.folder_entry = null; }
+      if (!row.source_url) throw new Error(form.source_type === "html" ? t("htmlFile") : form.source_type === 'folder' ? t('gameFolder') : t("gameUrl"));
       let { error } = editId ? await supabase.from("games").update({ ...row, updated_at: new Date().toISOString() }).eq("id", editId) : await supabase.from("games").insert({ ...row, slug: slugify(chosenSlug || form.title) });
       if (error?.code === '23505') throw new Error('Este nome de link já está em uso. Escolha outro nome.');
       if (error) throw error;
@@ -144,10 +155,10 @@ function Admin() {
 
   const startEdit = (g: Game) => {
     setEditId(g.id);
-    setForm({ tab_title: g.tab_title ?? "", title: g.title, slug: g.slug, compatible_devices: g.compatible_devices, author_name: g.author_name, description: g.description, category: g.category, thumbnail_url: g.thumbnail_url ?? "", source_type: g.source_type, source_url: g.source_url, redirect_url: g.redirect_url ?? "", published: g.published, pending_update: g.pending_update, is_paid: g.is_paid, price: g.price === null ? "" : String(g.price), show_play_button: g.show_play_button, preview_video_url: g.preview_video_url ?? "", intro_background_url: g.intro_background_url ?? "" });
-    setVideoFile(null); setIntroFile(null); setThumbFile(null); setHtmlFile(null);
+    setForm({ tab_title: g.tab_title ?? "", title: g.title, slug: g.slug, compatible_devices: g.compatible_devices, author_name: g.author_name, description: g.description, ...gameDetailsFormFromRow(g), thumbnail_url: g.thumbnail_url ?? "", source_type: g.source_type, source_url: g.source_url, folder_path: g.folder_path, folder_entry: g.folder_entry, redirect_url: g.redirect_url ?? "", published: g.published, pending_update: g.pending_update, is_paid: g.is_paid, price: g.price === null ? "" : String(g.price), show_play_button: g.show_play_button, preview_video_url: g.preview_video_url ?? "", intro_background_url: g.intro_background_url ?? "" });
+    setVideoFile(null); setIntroFile(null); setThumbFile(null); setHtmlFile(null); setFolderFiles([]);
     setThumbMode("url");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    document.getElementById('game-form')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   };
 
   const remove = async (id: string) => {
@@ -216,20 +227,13 @@ function Admin() {
       <SubmissionReviews />
       <form id="game-form" onSubmit={save} className="space-y-5 rounded-2xl bg-card p-6 ring-1 ring-border">
         <h1 className="text-2xl font-bold">{editId ? t("editGame") : t("addGame")}</h1>
-        <div className="grid gap-5 md:grid-cols-2">
-          <div className="space-y-1"><Label htmlFor="game-title">{t("title")}</Label><Input id="game-title" required value={form.title} onChange={(e) => set("title", e.target.value)} /></div>
-          <div className="space-y-1">
-            <Label>{t("category")}</Label>
-            <select value={form.category} onChange={(e) => set("category", e.target.value)} className="h-9 w-full rounded-md border bg-background px-3 text-sm">
-              {CATEGORIES.map((c) => <option key={c} value={c}>{t(catKey(c))}</option>)}
-            </select>
-          </div>
-        </div>
+        <div className="space-y-1"><Label htmlFor="game-title">{t("title")}</Label><Input id="game-title" required value={form.title} onChange={(e) => set("title", e.target.value)} /></div>
         <div className="space-y-2"><Label htmlFor="game-slug">Nome do link do jogo</Label><Input id="game-slug" disabled={!isOwner} placeholder="nome-do-jogo" value={form.slug} onChange={e => set('slug', e.target.value)} /><p className="break-all text-xs text-muted-foreground">{gameHtmlUrl(form.slug || slugify(form.title))}</p><p className="text-xs text-muted-foreground">Apenas Owners podem escolher ou alterar o nome. Para outros administradores, é gerado automaticamente.</p></div>
         <div className="space-y-2"><Label htmlFor="game-tab-title">Título da aba do jogo (nome e emoji)</Label><Input id="game-tab-title" maxLength={160} placeholder={`${form.title || "GameName"} 🎮 - Play now on FarlandGames`} value={form.tab_title} onChange={e => set("tab_title",e.target.value)} /></div>
         <fieldset className="space-y-3"><legend className="text-sm font-medium">Compatibilidade do jogo</legend><div className="flex flex-wrap gap-4">{GAME_DEVICES.map(device => <Label key={device} className="flex items-center gap-2"><Checkbox checked={form.compatible_devices.includes(device)} onCheckedChange={checked => set('compatible_devices', checked ? [...form.compatible_devices, device] : form.compatible_devices.filter(d => d !== device))} />{device}</Label>)}</div><p className="text-xs text-muted-foreground">Marque apenas os dispositivos testados. Esta indicação não adapta o jogo automaticamente.</p></fieldset>
         <div className="space-y-1"><Label htmlFor="admin-author">{t('authorName')}</Label><Input id="admin-author" required maxLength={80} value={form.author_name} onChange={e => set('author_name', e.target.value)} /></div>
-        <div className="space-y-1"><Label>{t("description")}</Label><Textarea rows={4} value={form.description} onChange={(e) => set("description", e.target.value)} /></div>
+        <div className="space-y-1"><Label htmlFor="admin-description">{t("description")}</Label><Textarea id="admin-description" rows={4} value={form.description} onChange={(e) => set("description", e.target.value)} /></div>
+        <GameDetailsFields idPrefix="admin-game" value={form} onChange={setForm} />
 
         <div className="space-y-2">
           <Label>{t("thumbnail")}</Label>
@@ -243,13 +247,13 @@ function Admin() {
           <Label>{t("sourceType")}</Label>
           <div className="space-y-2 rounded-lg border p-3"><Label htmlFor="original-embed">Link embed original ou código iframe</Label><Textarea id="original-embed" placeholder="Cole o link fornecido pelo site original ou o código iframe" value={embedInput} onChange={e => setEmbedInput(e.target.value)} /><Button type="button" variant="outline" onClick={() => { const url = extractEmbedUrl(embedInput); if (!url) { toast.error('Cole um link http/https ou um iframe com src válido.'); return; } set('source_type', 'url'); set('source_url', url); toast.success('Link embed aplicado ao jogo'); }}>Usar link embed</Button><p className="text-xs text-muted-foreground">Use um endereço autorizado pelo site original. Alguns sites não permitem incorporar seus jogos.</p></div>
           <Tabs value={form.source_type} onValueChange={(v) => set("source_type", v)}>
-            <TabsList><TabsTrigger value="url">{t("external")}</TabsTrigger><TabsTrigger value="html">{t("htmlFile")}</TabsTrigger></TabsList>
+            <TabsList className="max-w-full flex-wrap"><TabsTrigger value="url">{t("external")}</TabsTrigger><TabsTrigger value="html">{t("htmlFile")}</TabsTrigger><TabsTrigger value="folder">{t('gameFolder')}</TabsTrigger></TabsList>
           </Tabs>
           {form.source_type === "url" ? (
             <Input type="url" required placeholder="https://..." value={form.source_url} onChange={(e) => set("source_url", e.target.value)} />
-          ) : (
-            <Input type="file" accept=".html,text/html" onChange={(e) => setHtmlFile(e.target.files?.[0] ?? null)} />
-          )}
+          ) : form.source_type === 'html' ? (
+            <Input aria-label={t('htmlFile')} type="file" accept=".html,text/html" onChange={(e) => setHtmlFile(e.target.files?.[0] ?? null)} />
+          ) : <GameFolderPicker id="admin-game-folder" files={folderFiles} onChange={setFolderFiles} hasExistingFolder={!!form.folder_path} />}
         </div>
 
         <div className="space-y-1">
@@ -270,7 +274,7 @@ function Admin() {
 
       <section id="game-list">
         <h2 className="mb-4 text-xl font-bold">{t("existing")}</h2>
-        <Input aria-label="Pesquisar jogos" placeholder="Pesquisar jogos por nome" className="mb-4" value={q} onChange={e => void navigate({ search: { tab: 'catalog', q: e.target.value, siteQ, page: 1 }, replace: true })} />
+        <Input aria-label="Pesquisar jogos" placeholder="Pesquisar jogos por nome" className="mb-4" value={q} onChange={e => void navigate({ search: { tab: 'catalog', q: e.target.value, siteQ, page: 1 }, replace: true, resetScroll: false })} />
         {games.isError && <p role="alert">Não foi possível carregar os jogos. <Button variant="outline" onClick={() => void games.refetch()}>Tentar novamente</Button></p>}
         {games.isPending ? <p>{t('loading')}</p> : !games.data?.rows.length ? <p className="text-muted-foreground">{q ? 'Nenhum jogo encontrado.' : t("noGamesAdmin")}</p> : (
           <div className="divide-y rounded-2xl bg-card ring-1 ring-border">
