@@ -54,7 +54,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <img
             src="/farlandgamesname.png"
             alt="FarlandGames"
-            className="h-9 w-auto max-w-36 object-contain sm:h-12 sm:max-w-none"
+            className="h-10 w-auto max-w-44 object-contain sm:h-12 sm:max-w-none"
           />
         </Link>
         <div className="app-header-secondary contents"><CommunityHeader /></div>
