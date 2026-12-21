@@ -9,6 +9,7 @@ export type GameControl = { input: string; action: string };
 
 export type GameDetailsForm = {
   orientation: string;
+  update_version: string;
   categories: string[];
   engine: string;
   developer: string;
@@ -24,7 +25,7 @@ export type GameDetailsForm = {
 };
 
 export const blankGameDetails: GameDetailsForm = {
-  orientation: 'both', categories: ['action'], engine: '', developer: '', publisher: '',
+  orientation: 'both', update_version: '', categories: ['action'], engine: '', developer: '', publisher: '',
   release_year: '', multiplayer: false, mobile_support: false, difficulty: '', game_modes: '',
   how_to_play: '', controls: [], pro_tips: '',
 };
@@ -50,6 +51,7 @@ export function gameDetailsFormFromRow(row: GameDetailsRecord): GameDetailsForm 
   }) : [];
   return {
     orientation: GAME_ORIENTATIONS.includes(row.orientation as (typeof GAME_ORIENTATIONS)[number]) ? row.orientation : 'both',
+    update_version: row.update_version,
     categories: normalizeGameCategories(row.categories.length ? row.categories : [row.category]),
     engine: row.engine ?? '',
     developer: row.developer,
@@ -81,6 +83,7 @@ export function gameDetailsRow(form: GameDetailsForm) {
     category: categories[0] ?? 'action',
     categories,
     orientation: GAME_ORIENTATIONS.includes(form.orientation as (typeof GAME_ORIENTATIONS)[number]) ? form.orientation : 'both',
+    update_version: form.update_version.trim(),
     engine: form.engine,
     developer: form.developer.trim(),
     publisher: form.publisher.trim(),

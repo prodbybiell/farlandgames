@@ -20,6 +20,12 @@ describe('shared game details', () => {
     expect(row.release_year).toBe(2026);
     expect(gameDetailsFormFromRow({ ...blankGameDetails, ...row, engine: 'Godot', categories: ['action'] }).controls).toEqual([{ input: 'W', action: 'Jump' }]);
   });
+
+  it('keeps the update version in both shared forms', () => {
+    const row = gameDetailsRow({ ...blankGameDetails, engine: 'Godot', update_version: ' 0.0.1 ' });
+    expect(row.update_version).toBe('0.0.1');
+    expect(gameDetailsFormFromRow({ ...blankGameDetails, ...row }).update_version).toBe('0.0.1');
+  });
 });
 
 describe('game folders', () => {

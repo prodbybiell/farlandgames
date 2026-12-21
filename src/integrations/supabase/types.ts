@@ -868,6 +868,7 @@ export type Database = {
           status: string
           thumbnail_url: string | null
           title: string
+          update_version: string
           updated_at: string
           user_id: string
         }
@@ -899,6 +900,7 @@ export type Database = {
           status?: string
           thumbnail_url?: string | null
           title: string
+          update_version?: string
           updated_at?: string
           user_id?: string
         }
@@ -929,6 +931,7 @@ export type Database = {
           status?: string
           thumbnail_url?: string | null
           title?: string
+          update_version?: string
           updated_at?: string
           user_id?: string
         }
@@ -1012,6 +1015,7 @@ export type Database = {
           tab_title: string | null
           thumbnail_url: string | null
           title: string
+          update_version: string
           updated_at: string
         }
         ComputedFields: never
@@ -1054,6 +1058,7 @@ export type Database = {
           tab_title?: string | null
           thumbnail_url?: string | null
           title: string
+          update_version?: string
           updated_at?: string
         }
         Update: {
@@ -1095,6 +1100,7 @@ export type Database = {
           tab_title?: string | null
           thumbnail_url?: string | null
           title?: string
+          update_version?: string
           updated_at?: string
         }
         Relationships: []
@@ -2215,6 +2221,7 @@ export type Database = {
           tab_title: string | null
           thumbnail_url: string | null
           title: string
+          update_version: string
           updated_at: string
         }[]
         SetofOptions: {

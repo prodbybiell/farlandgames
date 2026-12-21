@@ -21,6 +21,8 @@ import { waitsForPlay } from '@/lib/game-presentation';
 import { detectDevice, isCompatible, gameTabTitle } from "@/lib/device-compatibility";
 import { FriendChat } from '@/components/FriendChat';
 import { GameWindowExit } from '@/components/GameWindowExit';
+import { GameDetails } from '@/components/GameDetails';
+import { GameGrid } from '@/components/GameCard';
 
 export const Route = createFileRoute("/game/$slug")({
   head: () => ({
@@ -48,6 +50,16 @@ function PlayGame() {
 
   const game = useQuery({ queryKey: ["game", slug], queryFn: async () => (await supabase.from("games").select("*").eq("slug", slug).maybeSingle()).data });
   const g = game.data;
+  const recommendations = useQuery({
+    queryKey: ['game-recommendations', g?.id],
+    enabled: !!g,
+    queryFn: async () => {
+      if (!g) return [];
+      const { data, error } = await supabase.from('games').select('*').eq('published', true).neq('id', g.id).order('created_at', { ascending: false }).order('id', { ascending: true }).limit(8);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
   const coins = useFarcoins();
   const [buying, setBuying] = useState(false);
   const owned = useQuery({ queryKey: ["purchase", g?.id, user?.id], enabled: !!g?.is_paid && !!user, queryFn: async () => {
@@ -90,7 +102,7 @@ function PlayGame() {
 
   return (
     <div className="mx-auto max-w-5xl">
-      <div data-game-window={windowed ? 'true' : undefined} className={windowed ? 'fixed inset-0 z-[70] h-[100dvh] w-screen overflow-hidden bg-card' : 'aspect-video min-h-[280px] overflow-hidden rounded-xl bg-card ring-1 ring-border shadow-glow sm:min-h-0'}>
+      <div data-game-window={windowed ? 'true' : undefined} className={windowed ? 'fixed inset-0 z-[70] h-[100dvh] w-screen overflow-hidden bg-card' : 'h-[280px] w-full overflow-hidden rounded-xl bg-card ring-1 ring-border shadow-glow sm:aspect-video sm:h-auto'}>
         {!device ? <p className="p-6">Verificando dispositivo…</p> : !compatible ? <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center"><h2 className="text-xl font-bold">Dispositivo incompatível</h2><p>Este jogo funciona em: {g.compatible_devices.join(", ")}. Dispositivo identificado: {device}.</p></div> : locked ? (
           <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
             <Lock className="h-10 w-10 text-primary" />
@@ -119,7 +131,11 @@ function PlayGame() {
           <Button disabled={locked || !compatible || windowed} onClick={() => setWindowed(true)}><Maximize />{t("fullscreen")}</Button>
         </div>
       </div>
-      {g.description && <p className="mt-4 whitespace-pre-line text-muted-foreground">{g.description}</p>}
+      <GameDetails game={g} />
+      <section aria-labelledby="game-recommendations" className="mt-12 space-y-5">
+        <h2 id="game-recommendations" className="text-2xl font-bold sm:text-3xl">{t('You might like it')}</h2>
+        {recommendations.isPending ? <p className="text-muted-foreground">{t('loading')}</p> : recommendations.isError ? <div className="space-y-3"><p className="text-muted-foreground">{t('loadError')}</p><Button variant="outline" onClick={() => void recommendations.refetch()}>{t('retry')}</Button></div> : recommendations.data?.length ? <GameGrid games={recommendations.data} /> : <p className="text-muted-foreground">{t('No other games published yet.')}</p>}
+      </section>
       <GameChat key={g.id} gameId={g.id} title={g.title} />
       <AdvertisingPlacement placement="game" />
     </div>

@@ -27,6 +27,8 @@ export function GameDetailsFields({ value, onChange, idPrefix }: { value: GameDe
         <select id={`${idPrefix}-orientation`} value={value.orientation} onChange={(event) => set('orientation', event.target.value)} className="h-10 w-full rounded-md border bg-background px-3 text-sm">
           {GAME_ORIENTATIONS.map((orientation) => <option key={orientation} value={orientation}>{t(`orientation_${orientation}`)}</option>)}
         </select>
+        <Label htmlFor={`${idPrefix}-update`}>{t('Update')}</Label>
+        <Input id={`${idPrefix}-update`} placeholder="0.0.1" maxLength={80} value={value.update_version} onChange={(event) => set('update_version', event.target.value)} />
       </div>
       <div className="space-y-2">
         <Label htmlFor={`${idPrefix}-engine`}>{t('gameEngine')} *</Label>

@@ -30,6 +30,7 @@ const makeGame = (id: string, overrides: Partial<Game> = {}): Game => ({
   show_play_button: true,
   compatible_devices: [],
   orientation: 'both',
+  update_version: '',
   categories: ['action'],
   engine: null,
   developer: '',

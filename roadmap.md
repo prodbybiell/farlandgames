@@ -58,3 +58,11 @@
 
 ## GitHub (20 dez)
 - [ ] Explicar e configurar o que pode sincronizar: código no GitHub; jogos, banners, tarefas, conquistas e contas permanecem protegidos no Lovable Cloud
+
+## Página do jogo e arquivos (21 dez)
+- [x] Exibir os dados cadastrados em ordem: About, Game Info, How to Play, Controls e Pro Tips, preservando o fundo
+- [x] Acrescentar You might like it após os dados, com jogos publicados e sem repetir o jogo aberto
+- [x] Aproximar o mascote e o nome no cabeçalho
+- [ ] Verificar a página em computador e celular e confirmar compilação
+- [ ] Guardar arquivos dos jogos na pasta sitefiles no GitHub — aguarda o endereço completo do repositório e uma conexão disponível; não enviar contas ou segredos
+- [x] Versão abaixo da orientação nos formulários Admin e Developer Portal, preservada na aprovação e exibida como Update após a data de publicação

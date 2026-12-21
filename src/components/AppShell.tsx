@@ -45,7 +45,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <SplashScreen />
       <header className="fixed inset-x-0 top-0 z-40 flex h-16 items-center gap-0.5 border-b bg-background/90 px-1.5 backdrop-blur sm:gap-2 sm:px-3">
         <Button variant="ghost" size="icon" className="app-header-secondary h-8 w-8 shrink-0 sm:h-9 sm:w-9" onClick={() => setOpen((o) => !o)} aria-label="Menu"><Menu className="h-4 w-4 sm:h-5 sm:w-5" /></Button>
-        <Link to="/home" search={{}} className="flex shrink-0 items-center gap-2 font-display text-xl font-extrabold">
+        <Link to="/home" search={{}} className="flex shrink-0 items-center gap-0 font-display text-xl font-extrabold">
           <img
             src="/mascote.png"
             alt="Mascote FarlandGames"
@@ -54,7 +54,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <img
             src="/farlandgamesname.png"
             alt="FarlandGames"
-            className="h-10 w-auto max-w-44 object-contain sm:h-12 sm:max-w-none"
+            className="-ml-1 h-10 w-auto max-w-44 object-contain sm:-ml-2 sm:h-12 sm:max-w-none"
           />
         </Link>
         <div className="app-header-secondary contents"><CommunityHeader /></div>
