@@ -66,3 +66,13 @@
 - [ ] Verificar a página em computador e celular e confirmar compilação
 - [ ] Guardar arquivos dos jogos na pasta sitefiles no GitHub — aguarda o endereço completo do repositório e uma conexão disponível; não enviar contas ou segredos
 - [x] Versão abaixo da orientação nos formulários Admin e Developer Portal, preservada na aprovação e exibida como Update após a data de publicação
+
+## Aparência, lojas e IA (22 dez)
+- [ ] Links opcionais por jogo no Admin e Developer Portal; botões antes das recomendações
+- [ ] Remover cores do seletor de fundos; mascote e cor visual compartilhados no Admin
+- [ ] Renovação mensal UTC da quota interna da IA; manter ferramentas de criação existentes
+- [ ] Testes focados e verificação visual
+- [ ] GitHub sitefiles — aguarda URL do repositório e conexão por administrador do workspace
+- [ ] IA para gerar jogos e telas HTML como rascunhos revisáveis; não alterar o código principal; usa o OpenRouter já existente
+
+- [ ] Criar repositório e guardar jogos/banners automaticamente — bloqueado sem conexão GitHub; contas e segredos não serão enviados. GitHub não gera domínios automaticamente.

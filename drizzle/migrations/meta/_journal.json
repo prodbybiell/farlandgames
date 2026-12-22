@@ -204,6 +204,13 @@
       "when": 1797812020518,
       "tag": "0028_game_update_versions",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1797898275024,
+      "tag": "0029_game_store_links_and_monthly_admin_ai",
+      "breakpoints": true
     }
   ]
 }

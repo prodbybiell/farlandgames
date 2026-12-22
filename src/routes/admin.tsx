@@ -21,6 +21,7 @@ import { CommunityAdmin } from '@/components/CommunityAdmin';
 import { FarcoinsAdmin } from '@/components/FarcoinsAdmin';
 import { VisibilitySelect } from '@/components/VisibilitySelect';
 import { visibilityFields, visibilityOf } from '@/lib/community';
+import { BrandingAdmin } from '@/components/BrandingAdmin';
 import { BackgroundAdmin } from '@/components/BackgroundAdmin';
 import { UserManagementAdmin } from '@/components/UserManagementAdmin';
 import { ChatModerationAdmin } from '@/components/ChatModerationAdmin';
@@ -216,6 +217,7 @@ function Admin() {
         <Button onClick={() => { reset(); document.getElementById('game-form')?.scrollIntoView({ behavior: 'smooth' }); }}><Plus />Adicionar jogo</Button>
       </section>
       <GameSiteSearch query={siteQ} onQueryChange={value => void navigate({ search: { tab: 'catalog', q, siteQ: value, page: 1 }, replace: true })} />
+      <BrandingAdmin />
       <BackgroundAdmin />
       <SiteTextsAdmin />
       <FarcoinsAdmin />

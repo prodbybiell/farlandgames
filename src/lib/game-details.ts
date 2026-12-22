@@ -1,4 +1,5 @@
 import type { Json } from '@/integrations/supabase/types';
+import { normalizeStoreLink } from './store-links';
 import { CATEGORIES } from '@/lib/games';
 
 export const GAME_ENGINES = ['Unity', 'Godot', 'Construct', 'Phaser', 'Cocos', 'Custom', 'Others'] as const;
@@ -10,6 +11,8 @@ export type GameControl = { input: string; action: string };
 export type GameDetailsForm = {
   orientation: string;
   update_version: string;
+  play_store_url: string;
+  app_store_url: string;
   categories: string[];
   engine: string;
   developer: string;
@@ -25,7 +28,7 @@ export type GameDetailsForm = {
 };
 
 export const blankGameDetails: GameDetailsForm = {
-  orientation: 'both', update_version: '', categories: ['action'], engine: '', developer: '', publisher: '',
+  orientation: 'both', update_version: '', play_store_url: '', app_store_url: '', categories: ['action'], engine: '', developer: '', publisher: '',
   release_year: '', multiplayer: false, mobile_support: false, difficulty: '', game_modes: '',
   how_to_play: '', controls: [], pro_tips: '',
 };
@@ -52,6 +55,8 @@ export function gameDetailsFormFromRow(row: GameDetailsRecord): GameDetailsForm 
   return {
     orientation: GAME_ORIENTATIONS.includes(row.orientation as (typeof GAME_ORIENTATIONS)[number]) ? row.orientation : 'both',
     update_version: row.update_version,
+    play_store_url: row.play_store_url,
+    app_store_url: row.app_store_url,
     categories: normalizeGameCategories(row.categories.length ? row.categories : [row.category]),
     engine: row.engine ?? '',
     developer: row.developer,
@@ -84,6 +89,8 @@ export function gameDetailsRow(form: GameDetailsForm) {
     categories,
     orientation: GAME_ORIENTATIONS.includes(form.orientation as (typeof GAME_ORIENTATIONS)[number]) ? form.orientation : 'both',
     update_version: form.update_version.trim(),
+    play_store_url: normalizeStoreLink(form.play_store_url, 'play'),
+    app_store_url: normalizeStoreLink(form.app_store_url, 'apple'),
     engine: form.engine,
     developer: form.developer.trim(),
     publisher: form.publisher.trim(),

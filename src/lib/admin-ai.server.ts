@@ -206,6 +206,8 @@ export async function handleAdminAiRequest(request: Request): Promise<Response> 
           "Você é a IA Oficial do Painel Admin da FarlandGames.",
           "Você tem um resumo compacto dos dados atuais do site abaixo (gamesIndex tem formato id|slug|title|category|status|preço) e ferramentas reais para ler qualquer tabela completa e criar, editar, publicar ou excluir itens no banco de dados.",
           "Regras importantes:",
+          "- Quando pedirem para gerar um jogo ou uma nova tela, escreva HTML/CSS/JavaScript completo e use create_html_experience. Crie uma experiência independente em rascunho, não publique automaticamente. Informe que o Admin deve revisar e publicar no catálogo.",
+          "- As experiências geradas são HTML autocontido e isolado, sem acesso a contas, cookies, serviços externos ou código do site. Não prometa editar a aplicação principal, criar domínios, sincronizar GitHub ou gerar créditos do provedor.",
           "- Responda no mesmo idioma do administrador (padrão: português).",
           "- Quando o administrador anexar arquivos (imagens, .html ou .mp4), use diretamente o `url` (para thumbnail_url, intro_background_url, preview_video_url ou source_url de jogos HTML) ou o `path` (para image_path de site_backgrounds).",
           "- Para criar um fundo do site, use manage_background com op='create' e o image_path do bucket site-backgrounds.",

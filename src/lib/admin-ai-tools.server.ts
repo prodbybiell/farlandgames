@@ -4,6 +4,7 @@ import type { AdminCaller } from "./admin-ai-context.server";
 import { CATEGORIES, slugify } from "@/lib/games";
 import { LANGS, TEXT_KEYS } from "@/lib/i18n";
 import { visibilityFields } from "@/lib/community";
+import { prepareAiExperience } from './ai-experience';
 import { validPollOptions } from "@/lib/festival-rules";
 
 export type ToolExecResult = { ok: boolean; mutated: boolean; label: string; summary: string; data?: unknown };
@@ -19,6 +20,10 @@ const fn = (name: string, description: string, properties: Record<string, unknow
 });
 
 export const ADMIN_AI_TOOLS = [
+  fn("create_html_experience", "Generate a self-contained HTML game or standalone screen. Supply all HTML/CSS/JavaScript inline, without external services or libraries. Saves a hidden draft for admin review; does not modify the site's source code.", {
+    title: { type: "string" }, description: { type: "string" }, html: { type: "string", description: "Complete HTML document, at most 200 KB" },
+    category: { type: "string", enum: [...CATEGORIES] },
+  }, ["title", "html"]),
   fn("upsert_game", "Create a new game or update an existing game in the catalog (by id or slug). Supports uploaded image/HTML/MP4 URLs.", {
     id: { type: "string" }, slug: { type: "string" }, title: { type: "string" }, author_name: { type: "string" },
     description: { type: "string" }, category: { type: "string", enum: [...CATEGORIES] },
@@ -84,6 +89,27 @@ export async function executeAdminTool(
   args: Args,
 ): Promise<ToolExecResult> {
   try {
+    if (name === "create_html_experience") {
+      if (!await supabase.rpc('has_role', { _user_id: caller.userId, _role: 'admin' }).then(result => result.data === true)) throw new Error('Apenas administradores podem criar experiências.');
+      const title = str(args['title']).slice(0, 120);
+      if (!title) throw new Error('Informe o título.');
+      const html = prepareAiExperience(str(args['html']));
+      const path = `html/ai-${crypto.randomUUID()}.html`;
+      const upload = await supabase.storage.from('game-assets').upload(path, new Blob([html], { type: 'text/html' }), { contentType: 'text/html' });
+      if (upload.error) throw upload.error;
+      try {
+        const signed = await supabase.storage.from('game-assets').createSignedUrl(path, 60*60*24*365*10);
+        if (signed.error) throw signed.error;
+        const category = CATEGORIES.includes(str(args['category'])) ? str(args['category']) : 'action';
+        const { data, error } = await supabase.from('games').insert({
+          title, description: str(args['description']).slice(0,6000), slug: `${slugify(title)}-${crypto.randomUUID().slice(0,8)}`,
+          source_type: 'html', source_url: signed.data.signedUrl, category, categories: [category], engine: 'Custom',
+          created_by: caller.userId, author_name: 'FarlandGames', published: false, pending_update: false,
+        }).select('id,slug,title').single();
+        if (error) throw error;
+        return { ok: true, mutated: true, label: 'Experiência criada como rascunho', summary: `${data.title}: revise no catálogo Admin antes de publicar.`, data };
+      } catch (error) { await supabase.storage.from('game-assets').remove([path]); throw error; }
+    }
     if (name === "upsert_game") {
       const existingId = str(args["id"]);
       const existingSlug = str(args["slug"]);

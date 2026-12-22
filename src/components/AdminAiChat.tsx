@@ -241,6 +241,7 @@ export function AdminAiChat() {
         <div className="space-y-1">
           <h1 className="flex items-center gap-2 text-2xl font-bold"><Sparkles className="h-6 w-6 text-primary" />{t("adminAi")}</h1>
           <p className="max-w-3xl text-sm text-muted-foreground">{t("adminAiIntro")}</p>
+          <p className="text-xs text-muted-foreground">Quota interna mensal: Owner 500, Admin 20. Renova no dia 1 em UTC, sem acumular. Não representa créditos Lovable nem saldo do provedor de IA.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {credits && (
@@ -310,8 +311,8 @@ export function AdminAiChat() {
           <Textarea aria-label={t("adminAiPlaceholder")} placeholder={exhausted ? "Seus créditos da IA Admin acabaram." : t("adminAiPlaceholder")} value={prompt} disabled={busy || exhausted} maxLength={4000} rows={2} onChange={(event) => setPrompt(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void send(); } }} />
           {busy ? <Button type="button" variant="destructive" className="shrink-0" onClick={() => abortRef.current?.abort()}><Square className="h-4 w-4" />{t("adminAiStop")}</Button> : <Button type="submit" className="shrink-0" disabled={exhausted || (!prompt.trim() && files.length === 0)}><Send className="h-4 w-4" />Enviar</Button>}
         </div>
-        {exhausted && <p role="status" className="text-xs font-medium text-destructive">Limite de créditos atingido ({credits?.used}/{credits?.limit}). Owners têm 500 créditos e Admins têm 20.</p>}
-        <p className="text-xs text-muted-foreground">Até 5 arquivos: imagens, HTML ou MP4. As alterações feitas pela IA aparecem em cada resposta.</p>
+        {exhausted && <p role="status" className="text-xs font-medium text-destructive">Limite de créditos atingido ({credits?.used}/{credits?.limit}). Owners têm 500 créditos/mês e Admins têm 20. A quota renova no dia 1 em UTC.</p>}
+        <p className="text-xs text-muted-foreground">Cria jogos e telas HTML isolados como rascunhos no catálogo para você revisar antes de publicar. Não altera o código principal do site. Usa OpenRouter, com cobrança do seu provedor. Até 5 arquivos: imagens, HTML ou MP4. As alterações feitas pela IA aparecem em cada resposta.</p>
       </form>
     </section>
   );

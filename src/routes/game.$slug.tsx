@@ -21,6 +21,7 @@ import { waitsForPlay } from '@/lib/game-presentation';
 import { detectDevice, isCompatible, gameTabTitle } from "@/lib/device-compatibility";
 import { FriendChat } from '@/components/FriendChat';
 import { GameWindowExit } from '@/components/GameWindowExit';
+import { GameStoreLinks } from '@/components/GameStoreLinks';
 import { GameDetails } from '@/components/GameDetails';
 import { GameGrid } from '@/components/GameCard';
 
@@ -132,6 +133,7 @@ function PlayGame() {
         </div>
       </div>
       <GameDetails game={g} />
+      <GameStoreLinks game={g} />
       <section aria-labelledby="game-recommendations" className="mt-12 space-y-5">
         <h2 id="game-recommendations" className="text-2xl font-bold sm:text-3xl">{t('You might like it')}</h2>
         {recommendations.isPending ? <p className="text-muted-foreground">{t('loading')}</p> : recommendations.isError ? <div className="space-y-3"><p className="text-muted-foreground">{t('loadError')}</p><Button variant="outline" onClick={() => void recommendations.refetch()}>{t('retry')}</Button></div> : recommendations.data?.length ? <GameGrid games={recommendations.data} /> : <p className="text-muted-foreground">{t('No other games published yet.')}</p>}

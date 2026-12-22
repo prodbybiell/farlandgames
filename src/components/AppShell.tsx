@@ -18,10 +18,14 @@ import { SplashScreen } from '@/components/SplashScreen';
 import { MobileAppNavigation } from '@/components/MobileAppNavigation';
 import { CardFormatToggle } from '@/components/CardFormatToggle';
 
+import { BrandImage } from '@/components/BrandImage';
+import { useSiteBranding } from '@/lib/site-branding';
+
 const ICONS: Record<string, typeof Home> = { action: Swords, adventure: Compass, puzzle: Puzzle, racing: Car, sports: Trophy, shooting: Crosshair, casual: Smile, multiplayer: Users };
 const CONTACT = CONTACT_EMAIL;
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const branding = useSiteBranding();
   const { t, lang, setLang, theme, toggleTheme } = usePrefs();
   const { user, profile, isMod, isAdmin, activeBan, signOut } = useAuth();
   const [open, setOpen] = useState(false);
@@ -46,12 +50,14 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header className="fixed inset-x-0 top-0 z-40 flex h-16 items-center gap-0.5 border-b bg-background/90 px-1.5 backdrop-blur sm:gap-2 sm:px-3">
         <Button variant="ghost" size="icon" className="app-header-secondary h-8 w-8 shrink-0 sm:h-9 sm:w-9" onClick={() => setOpen((o) => !o)} aria-label="Menu"><Menu className="h-4 w-4 sm:h-5 sm:w-5" /></Button>
         <Link to="/home" search={{}} className="flex shrink-0 items-center gap-0 font-display text-xl font-extrabold">
-          <img
-            src="/mascote.png"
+          <BrandImage
+            color={branding.data?.color}
+            src={branding.data?.mascot || "/mascote.png"}
             alt="Mascote FarlandGames"
             className="h-9 w-9 rounded-md object-contain sm:h-11 sm:w-11"
           />
-          <img
+          <BrandImage
+            color={branding.data?.color}
             src="/farlandgamesname.png"
             alt="FarlandGames"
             className="-ml-1 h-10 w-auto max-w-44 object-contain sm:-ml-2 sm:h-12 sm:max-w-none"
@@ -135,7 +141,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         <footer className="border-t bg-card px-6 py-8">
           <div className="mx-auto flex max-w-7xl flex-col gap-6 md:flex-row md:items-start md:justify-between">
             <div>
-              <img
+              <BrandImage
+                color={branding.data?.color}
                 src="/farlandgamesname.png"
                 alt="FarlandGames"
                 className="h-11 w-auto object-contain"

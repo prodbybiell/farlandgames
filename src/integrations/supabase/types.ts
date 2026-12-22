@@ -52,17 +52,20 @@ export type Database = {
         Row: {
           credits_used: number
           updated_at: string
+          usage_month: string
           user_id: string
         }
         ComputedFields: never
         Insert: {
           credits_used?: number
           updated_at?: string
+          usage_month?: string
           user_id: string
         }
         Update: {
           credits_used?: number
           updated_at?: string
+          usage_month?: string
           user_id?: string
         }
         Relationships: []
@@ -842,6 +845,7 @@ export type Database = {
       }
       game_submissions: {
         Row: {
+          app_store_url: string
           author_name: string
           categories: string[]
           category: string
@@ -860,6 +864,7 @@ export type Database = {
           mobile_support: boolean
           multiplayer: boolean
           orientation: string
+          play_store_url: string
           pro_tips: string
           publisher: string
           release_year: number | null
@@ -874,6 +879,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          app_store_url?: string
           author_name: string
           categories?: string[]
           category?: string
@@ -892,6 +898,7 @@ export type Database = {
           mobile_support?: boolean
           multiplayer?: boolean
           orientation?: string
+          play_store_url?: string
           pro_tips?: string
           publisher?: string
           release_year?: number | null
@@ -905,6 +912,7 @@ export type Database = {
           user_id?: string
         }
         Update: {
+          app_store_url?: string
           author_name?: string
           categories?: string[]
           category?: string
@@ -923,6 +931,7 @@ export type Database = {
           mobile_support?: boolean
           multiplayer?: boolean
           orientation?: string
+          play_store_url?: string
           pro_tips?: string
           publisher?: string
           release_year?: number | null
@@ -977,6 +986,7 @@ export type Database = {
       }
       games: {
         Row: {
+          app_store_url: string
           author_name: string
           categories: string[]
           category: string
@@ -999,6 +1009,7 @@ export type Database = {
           multiplayer: boolean
           orientation: string
           pending_update: boolean
+          play_store_url: string
           player_count: number
           plays: number
           preview_video_url: string | null
@@ -1020,6 +1031,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          app_store_url?: string
           author_name?: string
           categories?: string[]
           category?: string
@@ -1042,6 +1054,7 @@ export type Database = {
           multiplayer?: boolean
           orientation?: string
           pending_update?: boolean
+          play_store_url?: string
           player_count?: number
           plays?: number
           preview_video_url?: string | null
@@ -1062,6 +1075,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          app_store_url?: string
           author_name?: string
           categories?: string[]
           category?: string
@@ -1084,6 +1098,7 @@ export type Database = {
           multiplayer?: boolean
           orientation?: string
           pending_update?: boolean
+          play_store_url?: string
           player_count?: number
           plays?: number
           preview_video_url?: string | null
@@ -2183,6 +2198,7 @@ export type Database = {
       get_profile_recent_games: {
         Args: { _user_id: string }
         Returns: {
+          app_store_url: string
           author_name: string
           categories: string[]
           category: string
@@ -2205,6 +2221,7 @@ export type Database = {
           multiplayer: boolean
           orientation: string
           pending_update: boolean
+          play_store_url: string
           player_count: number
           plays: number
           preview_video_url: string | null

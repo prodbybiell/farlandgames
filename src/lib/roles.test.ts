@@ -31,6 +31,8 @@ const makeGame = (id: string, overrides: Partial<Game> = {}): Game => ({
   compatible_devices: [],
   orientation: 'both',
   update_version: '',
+  play_store_url: '',
+  app_store_url: '',
   categories: ['action'],
   engine: null,
   developer: '',

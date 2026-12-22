@@ -2,13 +2,17 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { usePrefs } from '@/lib/i18n';
 
+import { BrandImage } from './BrandImage';
+import { useSiteBranding } from '@/lib/site-branding';
+
 function LoadingArtwork() {
+  const branding = useSiteBranding();
   const { t } = usePrefs();
   return (
     <div className="app-splash-art flex flex-col items-center gap-5 text-center">
-      <img src="/mascote.png" alt={t('FarlandGames mascot')} width={160} height={160} fetchPriority="high" className="app-mascot-float h-32 w-32 rounded-3xl object-contain sm:h-40 sm:w-40" />
+      <BrandImage color={branding.data?.color} src={branding.data?.mascot || "/mascote.png"} alt={t('FarlandGames mascot')} width={160} height={160} fetchPriority="high" className="app-mascot-float h-32 w-32 rounded-3xl object-contain sm:h-40 sm:w-40" />
       <div>
-        <p className="font-display text-2xl font-extrabold">FarlandGames</p>
+        <p style={{ color: branding.data?.color || undefined }} className="font-display text-2xl font-extrabold">FarlandGames</p>
         <p className="mt-1 text-sm text-muted-foreground">{t('Preparing your games…')}</p>
       </div>
       <div className="h-1.5 w-44 overflow-hidden rounded-full bg-muted" aria-hidden="true">

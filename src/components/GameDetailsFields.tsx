@@ -39,6 +39,12 @@ export function GameDetailsFields({ value, onChange, idPrefix }: { value: GameDe
       </div>
     </div>
 
+    <div className="grid gap-4 sm:grid-cols-2">
+      <div className="space-y-2"><Label htmlFor={`${idPrefix}-play-store`}>Google Play (opcional)</Label><Input id={`${idPrefix}-play-store`} type="url" value={value.play_store_url} onChange={event => set('play_store_url', event.target.value)} placeholder="https://play.google.com/store/apps/details?id=…" /></div>
+      <div className="space-y-2"><Label htmlFor={`${idPrefix}-app-store`}>App Store (opcional)</Label><Input id={`${idPrefix}-app-store`} type="url" value={value.app_store_url} onChange={event => set('app_store_url', event.target.value)} placeholder="https://apps.apple.com/…/id…" /></div>
+      <p className="text-sm text-muted-foreground sm:col-span-2">Cada botão aparece na página do jogo apenas quando o seu link estiver preenchido.</p>
+    </div>
+
     <fieldset className="space-y-3">
       <legend className="text-sm font-medium">{t('gameCategories')} * <span className="font-normal text-muted-foreground">({value.categories.length}/{MAX_GAME_CATEGORIES})</span></legend>
       {value.categories.length > 0 && <div className="flex flex-wrap gap-2">{value.categories.map((category) => <Button key={category} type="button" size="sm" variant="secondary" onClick={() => toggleCategory(category)} aria-label={`${t('removeCategory')} ${t(catKey(category))}`}>{t(catKey(category))}<X /></Button>)}</div>}
