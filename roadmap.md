@@ -76,3 +76,21 @@
 - [ ] IA para gerar jogos e telas HTML como rascunhos revisáveis; não alterar o código principal; usa o OpenRouter já existente
 
 - [ ] Criar repositório e guardar jogos/banners automaticamente — bloqueado sem conexão GitHub; contas e segredos não serão enviados. GitHub não gera domínios automaticamente.
+
+## Pedido de 23 dezembro — ordem rigorosa
+- [ ] 1. Chamadas WebRTC, sinalização privada, entrada global e painel arrastável
+- [ ] 2. Autenticação opcional inicial e aviso de progresso
+- [ ] 3. Aviso global editável no AP
+- [ ] 4. Bloqueios no perfil/chat e aplicação no servidor
+- [ ] 5. Cores e ícones persistentes — aguarda imagens
+- [ ] 6. Limpeza de jogos/AP e Developers externo
+- [ ] 7. Upload completo de jogos sem links e execução de dependências
+- [ ] 8. Contador de tempo autenticado persistente
+- [ ] 9. XP e prémios cada cinco níveis configuráveis no AP
+- [ ] 10. FarlandPass até 30 — aguarda referência
+- [ ] 11. Corrigir roleta e entrega
+- [ ] 12. Olimpíadas — aguarda endereço externo
+- [ ] 13. Importar/escolher cores disponíveis
+- [ ] 14. Notificações nativas, sons e não lidos
+- [ ] 15. Gravação in-game, editor, stories, shorts e feed social
+- [ ] 16. Recordes entre amigos, pokes, presença e bónus XP

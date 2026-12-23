@@ -18,6 +18,7 @@ import { SplashScreen } from '@/components/SplashScreen';
 import { MobileAppNavigation } from '@/components/MobileAppNavigation';
 import { CardFormatToggle } from '@/components/CardFormatToggle';
 
+import { OptionalAuthEntry } from '@/components/OptionalAuthEntry';
 import { BrandImage } from '@/components/BrandImage';
 import { useSiteBranding } from '@/lib/site-branding';
 
@@ -137,7 +138,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className={`app-content min-w-0 pt-16 transition-all ${open ? "md:pl-56 pl-16" : "pl-16"}`}>
-        <main className="mx-auto min-h-[calc(100vh-4rem)] max-w-7xl p-3 sm:p-6"><FestivalAnnouncements />{children}</main>
+        <main className="mx-auto min-h-[calc(100vh-4rem)] max-w-7xl p-3 sm:p-6"><OptionalAuthEntry /><FestivalAnnouncements />{children}</main>
         <footer className="border-t bg-card px-6 py-8">
           <div className="mx-auto flex max-w-7xl flex-col gap-6 md:flex-row md:items-start md:justify-between">
             <div>

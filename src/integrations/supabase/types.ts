@@ -1655,6 +1655,42 @@ export type Database = {
         }
         Relationships: []
       }
+      site_notices: {
+        Row: {
+          author_id: string
+          background_color: string
+          enabled: boolean
+          id: boolean
+          message: string
+          text_color: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id: string
+          background_color?: string
+          enabled?: boolean
+          id?: boolean
+          message?: string
+          text_color?: string
+        }
+        Update: {
+          author_id?: string
+          background_color?: string
+          enabled?: boolean
+          id?: boolean
+          message?: string
+          text_color?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "site_notices_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       site_texts: {
         Row: {
           content: string
@@ -1951,6 +1987,91 @@ export type Database = {
           },
         ]
       }
+      voice_calls: {
+        Row: {
+          answered_at: string | null
+          caller_id: string
+          created_at: string
+          ended_at: string | null
+          id: string
+          recipient_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          answered_at?: string | null
+          caller_id: string
+          created_at?: string
+          ended_at?: string | null
+          id?: string
+          recipient_id: string
+          status?: string
+        }
+        Update: {
+          answered_at?: string | null
+          caller_id?: string
+          created_at?: string
+          ended_at?: string | null
+          id?: string
+          recipient_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "voice_calls_caller_id_fkey"
+            columns: ["caller_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "voice_calls_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      voice_signals: {
+        Row: {
+          call_id: string
+          created_at: string
+          id: string
+          kind: string
+          payload: NonNullable<Json>
+          recipient_id: string
+          sender_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          call_id: string
+          created_at?: string
+          id?: string
+          kind: string
+          payload: NonNullable<Json>
+          recipient_id: string
+          sender_id: string
+        }
+        Update: {
+          call_id?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          payload?: NonNullable<Json>
+          recipient_id?: string
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "voice_signals_call_id_fkey"
+            columns: ["call_id"]
+            isOneToOne: false
+            referencedRelation: "voice_calls"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -2056,6 +2177,16 @@ export type Database = {
         Returns: number
       }
       claim_task_reward: { Args: { _task_id: string }; Returns: number }
+      configure_site_notice: {
+        Args: {
+          _background_color: string
+          _enabled: boolean
+          _message: string
+          _text_color: string
+          _username: string
+        }
+        Returns: undefined
+      }
       consume_admin_ai_credit: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -2351,6 +2482,10 @@ export type Database = {
         Args: { _accept: boolean; _invite_id: string }
         Returns: string
       }
+      respond_voice_call: {
+        Args: { _action: string; _call_id: string }
+        Returns: undefined
+      }
       review_festival_challenge: {
         Args: { _approve: boolean; _entry_id: string }
         Returns: undefined
@@ -2371,10 +2506,15 @@ export type Database = {
         Args: { _friend_id: string; _game_id: string; _note?: string }
         Returns: string
       }
+      send_voice_signal: {
+        Args: { _call_id: string; _kind: string; _payload: Json }
+        Returns: undefined
+      }
       set_creator_support: { Args: { _creator_id: string }; Returns: undefined }
       spin_roulette: { Args: Record<PropertyKey, never>; Returns: Json }
       start_play_session: { Args: { _game_id: string }; Returns: string }
       start_task_session: { Args: { _task_id: string }; Returns: string }
+      start_voice_call: { Args: { _friend_id: string }; Returns: string }
       submit_festival_challenge: {
         Args: { _entry_id: string; _evidence: string }
         Returns: undefined

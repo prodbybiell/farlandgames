@@ -211,6 +211,20 @@
       "when": 1797898275024,
       "tag": "0029_game_store_links_and_monthly_admin_ai",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1797985585134,
+      "tag": "0030_private_voice_calls",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1797985728113,
+      "tag": "0031_global_admin_notice",
+      "breakpoints": true
     }
   ]
 }

@@ -18,6 +18,7 @@ import { TwoFactorGate } from "@/components/TwoFactor";
 import { AuthProvider } from "@/lib/auth";
 import { AppShell } from "@/components/AppShell";
 import { CardFormatProvider } from "@/lib/card-format";
+import { VoiceCallsProvider } from "@/components/VoiceCalls";
 import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
@@ -151,12 +152,12 @@ function RootComponent() {
       <PrefsProvider>
         <CardFormatProvider>
           <AuthProvider>
-            <TwoFactorGate>{bare ? <Outlet /> : (
+            <TwoFactorGate><VoiceCallsProvider>{bare ? <Outlet /> : (
               <AppShell>
                 <Outlet />
               </AppShell>
             )}
-            </TwoFactorGate><Toaster />
+            </VoiceCallsProvider></TwoFactorGate><Toaster />
           </AuthProvider>
         </CardFormatProvider>
       </PrefsProvider>
