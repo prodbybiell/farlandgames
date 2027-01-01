@@ -21,12 +21,15 @@ import { CardFormatToggle } from '@/components/CardFormatToggle';
 import { OptionalAuthEntry } from '@/components/OptionalAuthEntry';
 import { BrandImage } from '@/components/BrandImage';
 import { useSiteBranding } from '@/lib/site-branding';
+import { GlobalNotice } from '@/components/GlobalNotice';
+import { useSiteTheme } from '@/lib/site-theme';
 
 const ICONS: Record<string, typeof Home> = { action: Swords, adventure: Compass, puzzle: Puzzle, racing: Car, sports: Trophy, shooting: Crosshair, casual: Smile, multiplayer: Users };
 const CONTACT = CONTACT_EMAIL;
 
 export function AppShell({ children }: { children: ReactNode }) {
   const branding = useSiteBranding();
+  const { theme: siteTheme } = useSiteTheme();
   const { t, lang, setLang, theme, toggleTheme } = usePrefs();
   const { user, profile, isMod, isAdmin, activeBan, signOut } = useAuth();
   const [open, setOpen] = useState(false);
@@ -52,14 +55,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Button variant="ghost" size="icon" className="app-header-secondary h-8 w-8 shrink-0 sm:h-9 sm:w-9" onClick={() => setOpen((o) => !o)} aria-label="Menu"><Menu className="h-4 w-4 sm:h-5 sm:w-5" /></Button>
         <Link to="/home" search={{}} className="flex shrink-0 items-center gap-0 font-display text-xl font-extrabold">
           <BrandImage
-            color={branding.data?.color}
-            src={branding.data?.mascot || "/mascote.png"}
+            color={siteTheme.id === 'original' ? branding.data?.color : ''}
+            src={siteTheme.iconUrl ?? branding.data?.mascot ?? "/mascote.png"}
             alt="Mascote FarlandGames"
             className="h-9 w-9 rounded-md object-contain sm:h-11 sm:w-11"
           />
           <BrandImage
-            color={branding.data?.color}
-            src="/farlandgamesname.png"
+            color={siteTheme.id === 'original' ? branding.data?.color : ''}
+            src={siteTheme.nameUrl ?? "/farlandgamesname.png"}
             alt="FarlandGames"
             className="-ml-1 h-10 w-auto max-w-44 object-contain sm:-ml-2 sm:h-12 sm:max-w-none"
           />
@@ -138,13 +141,13 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className={`app-content min-w-0 pt-16 transition-all ${open ? "md:pl-56 pl-16" : "pl-16"}`}>
-        <main className="mx-auto min-h-[calc(100vh-4rem)] max-w-7xl p-3 sm:p-6"><OptionalAuthEntry /><FestivalAnnouncements />{children}</main>
+        <GlobalNotice /><main className="mx-auto min-h-[calc(100vh-4rem)] max-w-7xl p-3 sm:p-6"><OptionalAuthEntry /><FestivalAnnouncements />{children}</main>
         <footer className="border-t bg-card px-6 py-8">
           <div className="mx-auto flex max-w-7xl flex-col gap-6 md:flex-row md:items-start md:justify-between">
             <div>
               <BrandImage
-                color={branding.data?.color}
-                src="/farlandgamesname.png"
+                color={siteTheme.id === 'original' ? branding.data?.color : ''}
+                src={siteTheme.nameUrl ?? "/farlandgamesname.png"}
                 alt="FarlandGames"
                 className="h-11 w-auto object-contain"
               />

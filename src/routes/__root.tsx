@@ -20,6 +20,7 @@ import { AppShell } from "@/components/AppShell";
 import { CardFormatProvider } from "@/lib/card-format";
 import { VoiceCallsProvider } from "@/components/VoiceCalls";
 import { Toaster } from "@/components/ui/sonner";
+import { SiteThemeProvider } from "@/lib/site-theme";
 
 function NotFoundComponent() {
   return (
@@ -150,6 +151,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <PrefsProvider>
+        <SiteThemeProvider>
         <CardFormatProvider>
           <AuthProvider>
             <TwoFactorGate><VoiceCallsProvider>{bare ? <Outlet /> : (
@@ -160,6 +162,7 @@ function RootComponent() {
             </VoiceCallsProvider></TwoFactorGate><Toaster />
           </AuthProvider>
         </CardFormatProvider>
+        </SiteThemeProvider>
       </PrefsProvider>
     </QueryClientProvider>
   );

@@ -1941,6 +1941,40 @@ export type Database = {
         }
         Relationships: []
       }
+      user_blocks: {
+        Row: {
+          blocked_id: string
+          blocker_id: string
+          created_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          blocked_id: string
+          blocker_id: string
+          created_at?: string
+        }
+        Update: {
+          blocked_id?: string
+          blocker_id?: string
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_blocks_blocked_id_fkey"
+            columns: ["blocked_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "user_blocks_blocker_id_fkey"
+            columns: ["blocker_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
@@ -2162,6 +2196,10 @@ export type Database = {
       }
       admin_unban_user: {
         Args: { _ban_id: string; _note?: string }
+        Returns: undefined
+      }
+      assert_users_not_blocked: {
+        Args: { _first: string; _second: string }
         Returns: undefined
       }
       buy_membership: { Args: { _plan: string }; Returns: undefined }
@@ -2511,6 +2549,10 @@ export type Database = {
         Returns: undefined
       }
       set_creator_support: { Args: { _creator_id: string }; Returns: undefined }
+      set_user_block: {
+        Args: { _blocked: boolean; _blocked_id: string }
+        Returns: undefined
+      }
       spin_roulette: { Args: Record<PropertyKey, never>; Returns: Json }
       start_play_session: { Args: { _game_id: string }; Returns: string }
       start_task_session: { Args: { _task_id: string }; Returns: string }

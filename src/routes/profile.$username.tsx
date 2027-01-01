@@ -13,6 +13,7 @@ import { FriendsPanel } from '@/components/FriendsPanel';
 import { AchievementsPanel } from '@/components/AchievementsPanel';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { TradesPanel } from '@/components/TradesPanel';
+import { BlockUserButton } from '@/components/BlockUserButton';
 
 export const Route = createFileRoute('/profile/$username')({
   head: () => ({
@@ -105,7 +106,7 @@ function PublicProfilePage() {
         )}
       </section>
 
-      {!isOwn && <FriendsPanel targetUsername={profile.username} />}
+      {!isOwn && <div className="flex flex-wrap items-center gap-2"><FriendsPanel targetUsername={profile.username} /><BlockUserButton blockedId={profile.user_id} username={profile.username} /></div>}
       {isOwn && <Tabs defaultValue="friends" className="space-y-4"><TabsList><TabsTrigger value="friends">Amigos</TabsTrigger><TabsTrigger value="trades">Trocas</TabsTrigger><TabsTrigger value="achievements">Conquistas</TabsTrigger></TabsList><TabsContent value="friends"><FriendsPanel /></TabsContent><TabsContent value="trades"><TradesPanel /></TabsContent><TabsContent value="achievements"><AchievementsPanel /></TabsContent></Tabs>}
       <section className="space-y-3"><h2 className="text-xl font-bold">Tempo de jogo</h2><p className="text-xs text-muted-foreground">Tempo com o jogador aberto e a aba visível, registado a partir de agora. Não comprova ações dentro de jogos externos.</p>{playtime.isError?<p role="alert">Não foi possível carregar o tempo.</p>:playtime.isPending?<p>Carregando…</p>:playtime.data?.length?<div className="grid gap-3 sm:grid-cols-3">{playtime.data.map(g=><article key={g.game_id} className="rounded-xl border bg-card p-4"><Link to="/game/$slug" params={{slug:g.slug}} className="font-bold text-primary">{g.title}</Link><p className="mt-2 text-sm text-muted-foreground">{formatPlaytime(g.seconds)} jogados</p></article>)}</div>:<p>Ainda não há tempo de jogo registado.</p>}</section>
       <section className="space-y-4">

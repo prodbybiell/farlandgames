@@ -41,7 +41,7 @@ export function BrandingAdmin() {
   };
   return <section className="space-y-4 rounded-2xl border bg-card p-5">
     <h2 className="text-xl font-bold">Mascote e cor da marca</h2>
-    <p className="text-sm text-muted-foreground">A cor muda apenas a aparência do mascote e do nome FarlandGames, sem alterar o fundo, os jogos ou o ícone do aplicativo.</p>
+    <p className="text-sm text-muted-foreground">A cor personaliza o mascote e o nome originais. Os visitantes também podem escolher um dos temas com imagens no seletor do site.</p>
     <div className="flex items-center gap-0"><BrandImage src={branding.data?.mascot || '/mascote.png'} color={chosen} alt="Prévia do mascote" width={72} height={72} className="h-16 w-16 object-contain" /><BrandImage src="/farlandgamesname.png" color={chosen} alt="Prévia FarlandGames" className="h-12 max-w-56 object-contain" /></div>
     <div className="grid gap-4 sm:grid-cols-2">
       <div className="space-y-2"><Label htmlFor="brand-mascot">Enviar mascote (PNG, JPG ou WebP)</Label><Input id="brand-mascot" type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={event => setFile(event.target.files?.[0] ?? null)} /></div>

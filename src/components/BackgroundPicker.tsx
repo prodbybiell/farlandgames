@@ -10,6 +10,7 @@ import { useAuth } from '@/lib/auth';
 import { supabase } from '@/integrations/supabase/client';
 import { hasMinRole } from '@/lib/roles';
 import { BackgroundImage } from './BackgroundImage';
+import { SiteThemePicker } from './SiteThemePicker';
 
 export function BackgroundPicker({ showWallpaper = true }: { showWallpaper?: boolean }) {
   const { t } = usePrefs();
@@ -43,6 +44,7 @@ export function BackgroundPicker({ showWallpaper = true }: { showWallpaper?: boo
         {backgrounds.isPending && <p className="text-sm text-muted-foreground">{t('loading')}</p>}
         {backgrounds.isError && <Button variant="outline" onClick={() => backgrounds.refetch()}>{t('retry')}</Button>}
         {backgrounds.data?.length === 0 && <p className="text-sm text-muted-foreground">{t('noBackgrounds')}</p>}
+        <SiteThemePicker />
       </DialogContent>
     </Dialog>
   </>;

@@ -225,3 +225,17 @@ html[data-game-window='true'] .app-bottom-nav { display: none !important; }
   .app-loading-bar { width: 100%; }
   .app-splash { transition-duration: 0.01ms; }
 }
+
+/* Visitor-selected brand themes. The original theme keeps the Admin tint. */
+html[data-site-theme='white'] {
+  --primary: oklch(0.88 0.025 280);
+  --primary-foreground: oklch(0.2 0.03 275);
+  --accent: oklch(0.91 0.015 280);
+  --accent-foreground: oklch(0.3 0.03 280);
+  --ring: oklch(0.75 0.025 280);
+}
+.dark html[data-site-theme='white'],
+html.dark[data-site-theme='white'] {
+  --accent: oklch(0.32 0.02 280);
+  --accent-foreground: oklch(0.95 0.01 280);
+}

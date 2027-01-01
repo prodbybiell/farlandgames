@@ -225,6 +225,13 @@
       "when": 1797985728113,
       "tag": "0031_global_admin_notice",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1798762748208,
+      "tag": "0032_user_blocks_and_interaction_guards",
+      "breakpoints": true
     }
   ]
 }
