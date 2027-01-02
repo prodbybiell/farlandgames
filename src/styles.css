@@ -5,8 +5,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: "Figtree", system-ui, sans-serif;
-  --font-display: "Outfit", system-ui, sans-serif;
+  --font-sans: var(--personal-font, "Figtree"), system-ui, sans-serif;
+  --font-display: var(--personal-font, "Outfit"), system-ui, sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -175,7 +175,7 @@ body { isolation: isolate; }
 [class*="lovable-badge"],
 [data-lovable-badge],
 iframe[src*="lovable.dev"],
-a[href*="lovable.dev"],
+a[href*="lovable.dev"]:not(.privacy-provider-link),
 a[title*="Lovable" i][href*="lovable"] {
   display: none !important;
   visibility: hidden !important;

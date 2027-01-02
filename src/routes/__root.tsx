@@ -20,6 +20,8 @@ import { AppShell } from "@/components/AppShell";
 import { CardFormatProvider } from "@/lib/card-format";
 import { VoiceCallsProvider } from "@/components/VoiceCalls";
 import { Toaster } from "@/components/ui/sonner";
+import { CookieConsent } from '@/components/CookieConsent';
+import { PersonalFontPicker } from '@/components/PersonalFontPicker';
 import { SiteThemeProvider } from "@/lib/site-theme";
 
 function NotFoundComponent() {
@@ -117,6 +119,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Google+Sans:wght@500&display=swap" },
     ],
     scripts: [
+      { children: "window.consentAskEverywhere = true;\nwindow.dataLayer = window.dataLayer || [];\nfunction gtag() {\n  dataLayer.push(arguments);\n}\nvar outsideConsentRegions = window.consentAskEverywhere === true ? \"denied\" : \"granted\";\ngtag(\"consent\", \"default\", {\n  analytics_storage: outsideConsentRegions,\n  ad_storage: outsideConsentRegions,\n  ad_user_data: outsideConsentRegions,\n  ad_personalization: outsideConsentRegions,\n});\ngtag(\"consent\", \"default\", {\n  analytics_storage: \"denied\",\n  ad_storage: \"denied\",\n  ad_user_data: \"denied\",\n  ad_personalization: \"denied\",\n  wait_for_update: 500,\n  region:\n    \"AT,BE,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GR,HU,IE,IT,LV,LT,LU,MT,NL,PL,PT,RO,SK,SI,ES,SE,IS,LI,NO,GB,CH,RE,GP,MQ,GF,YT,MF,AX,CA-QC\".split(\n      \",\",\n    ),\n});\n(function () {\n  var signals = {\n    analytics: [\"analytics_storage\"],\n    advertising: [\"ad_storage\", \"ad_user_data\", \"ad_personalization\"],\n  };\n  for (var purpose in signals) {\n    var choice = null;\n    try {\n      var saved = JSON.parse(localStorage.getItem(\"cookie_consent_\" + purpose) || \"null\");\n      if (\n        saved &&\n        (saved.choice === \"denied\" || (saved.choice === \"granted\" && Date.now() - saved.at < 365 * 86400000))\n      ) {\n        choice = saved.choice;\n      }\n    } catch (e) {}\n    if (navigator.globalPrivacyControl === true) choice = \"denied\";\n    if (!choice) continue;\n    var update = {};\n    signals[purpose].forEach(function (signal) {\n      update[signal] = choice;\n    });\n    gtag(\"consent\", \"update\", update);\n  }\n})();\n" },
       {
         children: `(function(){try{var h=location.hostname;var ok=h==="farlandgames.lovable.app"||h==="localhost"||h==="127.0.0.1"||/(^|\\.)lovable\\.app$/.test(h)&&!/translate|proxy/.test(h)||/\\.lovableproject\\.com$/.test(h)||/\\.lovable\\.dev$/.test(h);if(!ok){var path=location.pathname+location.search+location.hash;if(/translate\\.goog$/.test(h)){path=location.pathname;}(window.top||window).location.replace("https://farlandgames.lovable.app"+path);}}catch(e){location.replace("https://farlandgames.lovable.app/");}})();`,
       },
@@ -153,14 +156,14 @@ function RootComponent() {
       <PrefsProvider>
         <SiteThemeProvider>
         <CardFormatProvider>
-          <AuthProvider>
+          <div id="app-content-root"><PersonalFontPicker restoreOnly /><AuthProvider>
             <TwoFactorGate><VoiceCallsProvider>{bare ? <Outlet /> : (
               <AppShell>
                 <Outlet />
               </AppShell>
             )}
             </VoiceCallsProvider></TwoFactorGate><Toaster />
-          </AuthProvider>
+          </AuthProvider></div><CookieConsent />
         </CardFormatProvider>
         </SiteThemeProvider>
       </PrefsProvider>

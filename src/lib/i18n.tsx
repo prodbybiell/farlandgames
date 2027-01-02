@@ -168,7 +168,6 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
   const texts = useSiteTexts();
   const [lang, setLangState] = useState<Lang>("en");
   const [hue, setHueState] = useState(285);
-  useEffect(() => { document.documentElement.style.setProperty("--hue", String(hue)); }, [hue]);
   const setHue = (h: number) => { setHueState(h); localStorage.setItem("fg-hue", String(h)); };
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   useEffect(() => {

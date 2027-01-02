@@ -19,12 +19,14 @@ import { Route as FarpassRouteImport } from './routes/farpass'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as HomeRouteImport } from './routes/home'
 import { Route as MembershipsRouteImport } from './routes/memberships'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RankingsRouteImport } from './routes/rankings'
 import { Route as RecentRouteImport } from './routes/recent'
 import { Route as ReferralsRouteImport } from './routes/referrals'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RouletteRouteImport } from './routes/roulette'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ApiAdminAiRouteImport } from './routes/api/admin-ai'
 import { Route as EmbedSlugRouteImport } from './routes/embed.$slug'
 import { Route as GameSlugRouteImport } from './routes/game.$slug'
@@ -83,6 +85,11 @@ const MembershipsRoute = MembershipsRouteImport.update({
   path: '/memberships',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RankingsRoute = RankingsRouteImport.update({
   id: '/rankings',
   path: '/rankings',
@@ -111,6 +118,11 @@ const RouletteRoute = RouletteRouteImport.update({
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAdminAiRoute = ApiAdminAiRouteImport.update({
@@ -160,12 +172,14 @@ export interface FileRoutesByFullPath {
   '/forgot-password': typeof ForgotPasswordRoute
   '/home': typeof HomeRoute
   '/memberships': typeof MembershipsRoute
+  '/privacy': typeof PrivacyRoute
   '/rankings': typeof RankingsRoute
   '/recent': typeof RecentRoute
   '/referrals': typeof ReferralsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/roulette': typeof RouletteRoute
   '/settings': typeof SettingsRoute
+  '/terms': typeof TermsRoute
   '/api/admin-ai': typeof ApiAdminAiRoute
   '/embed/$slug': typeof EmbedSlugRoute
   '/game/$slug': typeof GameSlugRoute
@@ -185,12 +199,14 @@ export interface FileRoutesByTo {
   '/forgot-password': typeof ForgotPasswordRoute
   '/home': typeof HomeRoute
   '/memberships': typeof MembershipsRoute
+  '/privacy': typeof PrivacyRoute
   '/rankings': typeof RankingsRoute
   '/recent': typeof RecentRoute
   '/referrals': typeof ReferralsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/roulette': typeof RouletteRoute
   '/settings': typeof SettingsRoute
+  '/terms': typeof TermsRoute
   '/api/admin-ai': typeof ApiAdminAiRoute
   '/embed/$slug': typeof EmbedSlugRoute
   '/game/$slug': typeof GameSlugRoute
@@ -211,12 +227,14 @@ export interface FileRoutesById {
   '/forgot-password': typeof ForgotPasswordRoute
   '/home': typeof HomeRoute
   '/memberships': typeof MembershipsRoute
+  '/privacy': typeof PrivacyRoute
   '/rankings': typeof RankingsRoute
   '/recent': typeof RecentRoute
   '/referrals': typeof ReferralsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/roulette': typeof RouletteRoute
   '/settings': typeof SettingsRoute
+  '/terms': typeof TermsRoute
   '/api/admin-ai': typeof ApiAdminAiRoute
   '/embed/$slug': typeof EmbedSlugRoute
   '/game/$slug': typeof GameSlugRoute
@@ -238,12 +256,14 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/home'
     | '/memberships'
+    | '/privacy'
     | '/rankings'
     | '/recent'
     | '/referrals'
     | '/reset-password'
     | '/roulette'
     | '/settings'
+    | '/terms'
     | '/api/admin-ai'
     | '/embed/$slug'
     | '/game/$slug'
@@ -263,12 +283,14 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/home'
     | '/memberships'
+    | '/privacy'
     | '/rankings'
     | '/recent'
     | '/referrals'
     | '/reset-password'
     | '/roulette'
     | '/settings'
+    | '/terms'
     | '/api/admin-ai'
     | '/embed/$slug'
     | '/game/$slug'
@@ -288,12 +310,14 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/home'
     | '/memberships'
+    | '/privacy'
     | '/rankings'
     | '/recent'
     | '/referrals'
     | '/reset-password'
     | '/roulette'
     | '/settings'
+    | '/terms'
     | '/api/admin-ai'
     | '/embed/$slug'
     | '/game/$slug'
@@ -314,12 +338,14 @@ export interface RootRouteChildren {
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   HomeRoute: typeof HomeRoute
   MembershipsRoute: typeof MembershipsRoute
+  PrivacyRoute: typeof PrivacyRoute
   RankingsRoute: typeof RankingsRoute
   RecentRoute: typeof RecentRoute
   ReferralsRoute: typeof ReferralsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   RouletteRoute: typeof RouletteRoute
   SettingsRoute: typeof SettingsRoute
+  TermsRoute: typeof TermsRoute
   ApiAdminAiRoute: typeof ApiAdminAiRoute
   EmbedSlugRoute: typeof EmbedSlugRoute
   GameSlugRoute: typeof GameSlugRoute
@@ -401,6 +427,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MembershipsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/rankings': {
       id: '/rankings'
       path: '/rankings'
@@ -441,6 +474,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/admin-ai': {
@@ -506,12 +546,14 @@ const rootRouteChildren: RootRouteChildren = {
   ForgotPasswordRoute: ForgotPasswordRoute,
   HomeRoute: HomeRoute,
   MembershipsRoute: MembershipsRoute,
+  PrivacyRoute: PrivacyRoute,
   RankingsRoute: RankingsRoute,
   RecentRoute: RecentRoute,
   ReferralsRoute: ReferralsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   RouletteRoute: RouletteRoute,
   SettingsRoute: SettingsRoute,
+  TermsRoute: TermsRoute,
   ApiAdminAiRoute: ApiAdminAiRoute,
   EmbedSlugRoute: EmbedSlugRoute,
   GameSlugRoute: GameSlugRoute,

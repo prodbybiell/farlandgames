@@ -99,8 +99,8 @@ export function GameRuntime({ game, showLoading = false }: { game: Game; showLoa
   return (
     <div className="relative h-full w-full">
       {error ? <p role="alert" className="p-6">{t('Could not load the game.')}</p> : game.source_type === 'html' && !game.redirect_url ? html === null ? <p className="p-6">{t('Loading game…')}</p> : <iframe ref={frame} title={game.title} srcDoc={html} onLoad={loaded} className="h-full w-full border-0" allow="autoplay; fullscreen; gamepad" sandbox="allow-scripts allow-pointer-lock" allowFullScreen /> : <iframe ref={frame} title={game.title} src={game.redirect_url || game.source_url} onLoad={loaded} className="h-full w-full border-0" allow="autoplay; fullscreen; gamepad" allowFullScreen />}
-      <Button size="sm" variant="secondary" className="absolute bottom-2 left-2" onClick={() => setLogin(true)}>{user ? t('FarlandGames account') : t('Log in to FarlandGames')}</Button>
-      <Dialog open={login} onOpenChange={setLogin}><DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md"><DialogTitle>{t('FarlandGames account')}</DialogTitle><DialogDescription>{t('Your FarlandGames session does not replace accounts for external services.')}</DialogDescription>{user ? <p>{t('Signed in to FarlandGames.')}</p> : <AuthForm onSuccess={() => setLogin(false)} />}</DialogContent></Dialog>
+      {!user && <Button size="sm" variant="secondary" className="absolute bottom-2 left-2 h-auto max-w-[calc(100%-1rem)] whitespace-normal text-left text-xs" onClick={() => setLogin(true)}>Don't want to lose your {game.title} data? Log in!</Button>}
+      <Dialog open={login} onOpenChange={setLogin}><DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md"><DialogTitle>Log in</DialogTitle><DialogDescription>Log in to track play time, XP and rewards. Progress saving depends on the game's support; external game accounts remain separate.</DialogDescription>{user ? <p>You're signed in.</p> : <AuthForm onSuccess={() => setLogin(false)} />}</DialogContent></Dialog>
       {showLoading && !revealed && <GameLoadingScreen title={game.title} leaving={leaving} />}
     </div>
   );

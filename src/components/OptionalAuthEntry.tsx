@@ -6,7 +6,7 @@ export function OptionalAuthEntry() {
   const path = useRouterState({ select: s => s.location.pathname });
   const navigate = useNavigate();
   useEffect(() => {
-    if (!ready || user || path === '/auth' || path.includes('reset-password') || path.startsWith('/embed/') || path.startsWith('/html/')) return;
+    if (!ready || user || path === '/auth' || path === '/privacy' || path === '/terms' || path.includes('reset-password') || path.startsWith('/embed/') || path.startsWith('/html/')) return;
     try { if (sessionStorage.getItem('fg-guest-entry') === 'yes') return; } catch { /* offer login when storage is unavailable */ }
     void navigate({ to: '/auth', replace: true });
   }, [ready, user, path, navigate]);
